@@ -282,8 +282,14 @@ assert allowed == {"allowed": ["Buying", "Manufacturing"]}, allowed
 # Hidden Sidebar never appears, even with an allowed role or Administrator.
 assert home.get_home_sidebar_access(["Hidden"]) == {"allowed": []}
 assert home.get_home_sidebar_access(["Buying", "Hidden"]) == {"allowed": ["Buying"]}
+# Frappe v16 computes a fallback navigation for a Module Def after its
+# Sidebar document is deleted. Boot can still advertise that module,
+# but Customize must never offer it without an existing Sidebar row.
+assert home.get_home_sidebar_access(["Deleted Sidebar"]) == {"allowed": []}
+assert home.get_home_sidebar_access(["Buying", "Deleted Sidebar"]) == {"allowed": ["Buying"]}
 frappe.session.user = "Administrator"
 assert home.get_home_sidebar_access(["Accounting", "Hidden"]) == {"allowed": ["Accounting"]}
+assert home.get_home_sidebar_access(["Deleted Sidebar"]) == {"allowed": []}
 frappe.session.user = "employee@example.com"
 assert home.get_home_sidebar_access('["Buying","Accounting"]') == {"allowed": ["Buying"]}
 assert home.get_home_sidebar_access(["Accounting"]) == {"allowed": []}
