@@ -263,12 +263,29 @@ meta = {
 frappe.get_meta = lambda doctype: meta[doctype]
 frappe.db = types.SimpleNamespace(exists=lambda doctype, name: doctype == "DocType")
 frappe.get_roles = lambda user: ["Employee", "Accounts User"]
+# The physical Sidebar table has an additional record "Not In List".
+# get_all would return it (and ignores permissions), but the user's
+# Sidebar List is permission-filtered, and Home Customize must match it.
+stored_sidebars = ["Buying", "Accounting", "Manufacturing", "Hidden", "Not In List"]
+visible_sidebars = set(stored_sidebars) - {"Not In List"}
 frappe.get_all = lambda doctype, fields=None, filters=None, order_by=None, limit_page_length=None: (
-    [Row({"name": "Buying"}), Row({"name": "Accounting"}),
-     Row({"name": "Manufacturing"}), Row({"name": "Hidden"})]
+    [Row({"name": name}) for name in stored_sidebars]
     if doctype == "Sidebar"
     else [Row(v) for v in audit_rows.get(doctype, [])]
 )
+
+
+def sidebar_list(doctype, fields=None, filters=None, order_by=None, limit_page_length=None):
+    assert doctype == "Sidebar", doctype
+    assert filters and filters[0][:2] == ["name", "in"]
+    names = set(filters[0][2])
+    return [
+        Row({"name": name}) for name in stored_sidebars
+        if name in names and name in visible_sidebars
+    ][:limit_page_length]
+
+
+frappe.get_list = sidebar_list
 docs = {
     ("Sidebar", "Buying"): Row({"custom_allowed_roles": [Row({"role": "Employee"})]}),
     ("Sidebar", "Accounting"): Row({"custom_allowed_roles": [Row({"role": "System Manager"})], "custom_hidden": 0}),
@@ -287,9 +304,16 @@ assert home.get_home_sidebar_access(["Buying", "Hidden"]) == {"allowed": ["Buyin
 # but Customize must never offer it without an existing Sidebar row.
 assert home.get_home_sidebar_access(["Deleted Sidebar"]) == {"allowed": []}
 assert home.get_home_sidebar_access(["Buying", "Deleted Sidebar"]) == {"allowed": ["Buying"]}
+assert home.get_home_sidebar_access(["Not In List"]) == {"allowed": []}, (
+    "An existing DB row hidden from Sidebar List must not appear in Customize"
+)
+assert home.get_home_sidebar_access(["Buying", "Not In List"]) == {"allowed": ["Buying"]}
 frappe.session.user = "Administrator"
 assert home.get_home_sidebar_access(["Accounting", "Hidden"]) == {"allowed": ["Accounting"]}
 assert home.get_home_sidebar_access(["Deleted Sidebar"]) == {"allowed": []}
+# Administrator normally sees all, but a custom List permission query
+# still makes get_list authoritative if it filters any particular row.
+assert home.get_home_sidebar_access(["Not In List"]) == {"allowed": []}
 frappe.session.user = "employee@example.com"
 assert home.get_home_sidebar_access('["Buying","Accounting"]') == {"allowed": ["Buying"]}
 assert home.get_home_sidebar_access(["Accounting"]) == {"allowed": []}
@@ -302,15 +326,23 @@ assert home.get_home_sidebar_access(["Buying"]) == {"allowed": ["Buying"]}
 assert home.get_home_sidebar_access(["Legacy"]) == {"allowed": []}
 # Older Frappe v16 sites without the modern DocType retain the legacy
 # Workspace Sidebar fallback; it still excludes missing records.
-previous_exists, previous_get_all = frappe.db.exists, frappe.get_all
+previous_exists, previous_get_all, previous_get_list = (
+    frappe.db.exists, frappe.get_all, frappe.get_list
+)
 frappe.db.exists = lambda doctype, name: (
     doctype == "DocType" and name == "Workspace Sidebar"
 )
 frappe.get_all = lambda doctype, fields=None, filters=None, limit_page_length=None, **kwargs: (
+    [Row({"name": "Legacy"}), Row({"name": "Legacy Hidden"})]
+    if doctype == "Workspace Sidebar" else []
+)
+frappe.get_list = lambda doctype, fields=None, filters=None, limit_page_length=None, **kwargs: (
     [Row({"name": "Legacy"})] if doctype == "Workspace Sidebar" else []
 )
-assert home.get_home_sidebar_access(["Legacy", "Deleted"]) == {"allowed": ["Legacy"]}
-frappe.db.exists, frappe.get_all = previous_exists, previous_get_all
+assert home.get_home_sidebar_access(["Legacy", "Deleted", "Legacy Hidden"]) == {"allowed": ["Legacy"]}
+frappe.db.exists, frappe.get_all, frappe.get_list = (
+    previous_exists, previous_get_all, previous_get_list
+)
 frappe.get_doc = lambda doctype, name: (_ for _ in ()).throw(ValueError("unreadable roles"))
 assert home.get_home_sidebar_access(["Accounting"]) == {"allowed": []}
 
