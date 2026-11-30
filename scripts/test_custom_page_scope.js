@@ -97,7 +97,7 @@ const win={
 	locals:{Page:{"human-resource-dashboard":{name:"human-resource-dashboard"}}},
 	saas_theme:{},
 };
-const env={window:win,document,frappe,$:jq,requestAnimationFrame(fn){fn();},console};
+const env={window:win,document,frappe,$:jq,MutationObserver:Observer,requestAnimationFrame(fn){fn();},console};
 vm.runInNewContext(script,env);
 const sync=win.saas_theme.custom_page_scope.sync;
 assert.equal(typeof sync,"function");
