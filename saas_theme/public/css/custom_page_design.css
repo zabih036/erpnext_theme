@@ -1,0 +1,268 @@
+/*
+ * Professional Frappe Page surfaces.
+ *
+ * Applied only to .page-container.st-themed-custom-page by
+ * custom_page_scope.js. This deliberately does NOT cover Forms, Lists,
+ * query reports, native Workspaces, or Frappe UI islands.
+ * It improves legacy scripted dashboards such as Human Resource (HR)
+ * without touching their data, charts, events or inner DOM structure.
+ */
+.page-container.st-themed-custom-page {
+	--stcp-bg: var(--st-v7-bg, var(--bg-color, #f6f8fc));
+	--stcp-surface: var(--st-v7-surface, var(--fg-color, #ffffff));
+	--stcp-border: var(--st-v7-border, var(--border-color, #dce5ee));
+	--stcp-text: var(--st-v7-text, var(--text-color, #1d3047));
+	--stcp-muted: var(--st-v7-muted, var(--text-muted, #667991));
+	--stcp-primary: var(--st-v7-primary, var(--primary, #185bd3));
+	--stcp-soft: var(--st-v7-surface-soft, var(--subtle-fg, #f2f6fc));
+	--stcp-radius: 13px;
+	--stcp-shadow: 0 3px 15px rgba(30, 52, 78, .055);
+	color: var(--stcp-text);
+	background: var(--stcp-bg);
+}
+
+/* Page chrome: native top actions, without introducing another navbar. */
+.page-container.st-themed-custom-page .page-head {
+	border-bottom: 1px solid var(--stcp-border);
+	background: var(--stcp-surface);
+}
+.page-container.st-themed-custom-page .page-head .page-title .title-text {
+	font-size: clamp(16px, 1.3vw, 19px);
+	font-weight: 700;
+	letter-spacing: -.015em;
+	color: var(--stcp-text);
+}
+.page-container.st-themed-custom-page .page-head .page-actions {
+	gap: 7px;
+	align-items: center;
+}
+.page-container.st-themed-custom-page .page-body {
+	background: var(--stcp-bg);
+}
+.page-container.st-themed-custom-page .page-body .layout-main-section-wrapper,
+.page-container.st-themed-custom-page .page-body .layout-main-section {
+	min-width: 0;
+}
+.page-container.st-themed-custom-page .page-body .layout-main-section {
+	box-sizing: border-box;
+	padding: clamp(14px, 1.8vw, 24px);
+	color: var(--stcp-text);
+}
+
+/* Frappe's native Page filter bar is not a Form. Treat it as one clear
+ * surface; do not require the custom Page script to use a new wrapper. */
+.page-container.st-themed-custom-page .layout-main-section > .page-form:not(.hide) {
+	display: flex;
+	align-items: end;
+	flex-wrap: wrap;
+	column-gap: 12px;
+	row-gap: 10px;
+	padding: 14px 16px;
+	margin: 0 0 20px;
+	border: 1px solid var(--stcp-border);
+	border-radius: var(--stcp-radius);
+	background: var(--stcp-surface);
+	box-shadow: var(--stcp-shadow);
+}
+.page-container.st-themed-custom-page .page-form > :is(.frappe-control, .form-group) {
+	min-width: 165px;
+	max-width: 100%;
+	margin-bottom: 0;
+}
+.page-container.st-themed-custom-page :is(.page-form, .layout-main-section)
+	.frappe-control .control-label {
+	margin-bottom: 5px;
+	color: var(--stcp-muted);
+	font-size: 12px;
+	font-weight: 650;
+	letter-spacing: .01em;
+}
+.page-container.st-themed-custom-page :is(.page-form, .layout-main-section)
+	:is(.form-control, .input-with-feedback, select, input[type="date"], input[type="month"]) {
+	box-sizing: border-box;
+	max-width: 100%;
+	min-height: 40px;
+	border: 1px solid var(--stcp-border);
+	border-radius: 9px;
+	background: var(--stcp-surface);
+	color: var(--stcp-text);
+	box-shadow: 0 1px 3px rgba(16, 40, 71, .035);
+	transition: border-color .16s ease, box-shadow .16s ease;
+}
+.page-container.st-themed-custom-page :is(.page-form, .layout-main-section)
+	:is(.form-control, .input-with-feedback, select):focus {
+	outline: 0;
+	border-color: var(--stcp-primary);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--stcp-primary) 14%, transparent);
+}
+
+/* Legacy Page scripts use h2/h3/h4 as section headings. Improve the type
+ * scale without rewriting HR or other business-specific headings. */
+.page-container.st-themed-custom-page .layout-main-section h1 {
+	margin-block: 4px 14px;
+	font-size: clamp(21px, 2vw, 26px);
+	line-height: 1.3;
+	font-weight: 750;
+	letter-spacing: -.025em;
+	color: var(--stcp-text);
+}
+.page-container.st-themed-custom-page .layout-main-section h2 {
+	margin-block: 22px 12px;
+	font-size: clamp(18px, 1.6vw, 22px);
+	line-height: 1.32;
+	font-weight: 730;
+	letter-spacing: -.018em;
+	color: var(--stcp-text);
+}
+.page-container.st-themed-custom-page .layout-main-section h3 {
+	margin-block: 20px 10px;
+	font-size: clamp(16px, 1.3vw, 19px);
+	line-height: 1.35;
+	font-weight: 700;
+	color: var(--stcp-text);
+}
+.page-container.st-themed-custom-page .layout-main-section :is(.text-muted, small, .small) {
+	color: var(--stcp-muted) !important;
+	line-height: 1.45;
+}
+
+/* Consistent compact action buttons. All native listeners remain Frappe-
+ * owned; styling does not replace the button's class or event behavior. */
+.page-container.st-themed-custom-page :is(.page-head, .layout-main-section) .btn {
+	border-radius: 9px;
+	min-height: 34px;
+	padding: 6px 12px;
+	font-weight: 620;
+	line-height: 1.25;
+	transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.page-container.st-themed-custom-page .layout-main-section .btn:not(.btn-primary):not(.btn-danger) {
+	background: var(--stcp-surface);
+	border: 1px solid var(--stcp-border);
+	color: var(--stcp-text);
+}
+.page-container.st-themed-custom-page .layout-main-section .btn:not(.btn-primary):not(.btn-danger):hover {
+	background: var(--stcp-soft);
+	border-color: var(--stcp-primary);
+}
+.page-container.st-themed-custom-page :is(.page-head, .layout-main-section) .btn:focus-visible {
+	outline: 2px solid var(--stcp-primary);
+	outline-offset: 2px;
+}
+
+/* Common custom dashboard metric and section-card vocabulary. This avoids
+ * changing unrelated .widget/.dt-cell internals or creating extra layers. */
+.page-container.st-themed-custom-page .layout-main-section :is(
+	.card, .dashboard-card, .metric-card, .kpi-card, .stat-card,
+	.summary-card, .stat-tile, .kpi-tile, .metric-tile, .hr-card,
+	[class*="-stat-card"], [class*="-kpi-card"], [class*="-metric-card"]
+) {
+	box-sizing: border-box;
+	min-width: 0;
+	border: 1px solid var(--stcp-border);
+	border-radius: var(--stcp-radius);
+	background: var(--stcp-surface);
+	box-shadow: var(--stcp-shadow);
+}
+.page-container.st-themed-custom-page .layout-main-section :is(
+	.metric-card, .kpi-card, .stat-card, .stat-tile, .kpi-tile,
+	.metric-tile, [class*="-stat-card"], [class*="-kpi-card"]
+) {
+	padding: 16px;
+}
+.page-container.st-themed-custom-page .layout-main-section :is(
+	.metric-card, .kpi-card, .stat-card, .stat-tile, .kpi-tile
+) :is(.value, .metric-value, .kpi-value, .stat-value) {
+	font-size: clamp(23px, 2vw, 29px);
+	font-weight: 750;
+	letter-spacing: -.03em;
+	line-height: 1.25;
+	font-variant-numeric: tabular-nums;
+	color: var(--stcp-text);
+}
+
+/* Plain HTML tables used by scripted HR, logistics, finance and custom
+ * reports. Real Frappe report/DataTable views are excluded by the
+ * route-scoping controller; never override table cell widths globally. */
+.page-container.st-themed-custom-page .layout-main-section table:not(.dt-table) {
+	width: 100%;
+	max-width: 100%;
+	margin-block: 12px 16px;
+	border: 1px solid var(--stcp-border);
+	border-collapse: separate;
+	border-spacing: 0;
+	border-radius: 11px;
+	background: var(--stcp-surface);
+	color: var(--stcp-text);
+	font-size: 13px;
+	overflow: hidden;
+}
+.page-container.st-themed-custom-page .layout-main-section table:not(.dt-table)
+	:is(th, td) {
+	padding: 11px 13px;
+	border-block-end: 1px solid var(--stcp-border);
+	vertical-align: middle;
+	line-height: 1.45;
+}
+.page-container.st-themed-custom-page .layout-main-section table:not(.dt-table) th {
+	background: var(--stcp-soft);
+	color: var(--stcp-text);
+	font-size: 12px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+.page-container.st-themed-custom-page .layout-main-section table:not(.dt-table)
+	tbody tr:hover td {
+	background: color-mix(in srgb, var(--stcp-primary) 3%, var(--stcp-surface));
+}
+.page-container.st-themed-custom-page .layout-main-section table:not(.dt-table)
+	tr:last-child td {
+	border-bottom: none;
+}
+.page-container.st-themed-custom-page .layout-main-section
+	:is(.table-responsive, .table-wrapper, .report-table-wrap) {
+	max-width: 100%;
+	overflow-x: auto;
+	overscroll-behavior-inline: contain;
+	border-radius: 11px;
+}
+
+/* Accessible focus, dark mode and smaller/RTL screens. */
+.page-container.st-themed-custom-page .layout-main-section :is(a, button):focus-visible {
+	outline: 2px solid var(--stcp-primary);
+	outline-offset: 2px;
+}
+[data-theme="dark"] .page-container.st-themed-custom-page {
+	--stcp-shadow: 0 3px 18px rgba(0, 0, 0, .18);
+}
+@media (max-width: 900px) {
+	.page-container.st-themed-custom-page .page-head .page-actions {
+		flex-wrap: wrap;
+		justify-content: flex-end;
+	}
+	.page-container.st-themed-custom-page .page-body .layout-main-section {
+		padding: 14px;
+	}
+}
+@media (max-width: 600px) {
+	.page-container.st-themed-custom-page .layout-main-section > .page-form:not(.hide) {
+		padding: 12px;
+		gap: 10px;
+	}
+	.page-container.st-themed-custom-page .page-form > :is(.frappe-control, .form-group) {
+		flex: 1 1 100%;
+		width: 100%;
+	}
+	.page-container.st-themed-custom-page .layout-main-section h1 {
+		font-size: 21px;
+	}
+	.page-container.st-themed-custom-page .layout-main-section table:not(.dt-table)
+		:is(th, td) {
+		padding: 9px 10px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.page-container.st-themed-custom-page :is(.btn, .form-control, .input-with-feedback) {
+		transition: none !important;
+	}
+}
