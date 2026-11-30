@@ -26,9 +26,9 @@ for forbidden in ("Flow Session", "frappe.flow", "frappe.call", ".sidebar-item {
     assert forbidden not in css, forbidden
 
 assert "/assets/saas_theme/css/hide_flow_navigation.css?v=1" in assets["app_include_css"]
-assert "/assets/saas_theme/js/home_dashboard.js?v=5" in assets["app_include_js"]
+assert "/assets/saas_theme/js/home_dashboard.js?v=6" in assets["app_include_js"]
 assert "/assets/saas_theme/js/quick_access_preferences.js?v=4" in assets["app_include_js"]
-assert assets["app_include_js"].index("/assets/saas_theme/js/home_dashboard.js?v=5") < (
+assert assets["app_include_js"].index("/assets/saas_theme/js/home_dashboard.js?v=6") < (
     assets["app_include_js"].index("/assets/saas_theme/js/quick_access_preferences.js?v=4")
 )
 print("Flow sidebar-only removal and Quick Access versioned assets passed.")

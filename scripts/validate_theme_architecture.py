@@ -24,6 +24,7 @@ EXPECTED_DESK_CSS = [
     "/assets/saas_theme/css/home.css?v=13",
     "/assets/saas_theme/css/brand_shell.css?v=7",
 	"/assets/saas_theme/css/desk_identity.css?v=1",
+    "/assets/saas_theme/css/custom_page_design.css?v=1",
     "/assets/saas_theme/css/grid_editor_popover.css?v=2",
     "/assets/saas_theme/css/link_control_polish.css?v=1",
     "/assets/saas_theme/css/overlay_link_suggestions.css?v=1",
@@ -64,10 +65,11 @@ EXPECTED_DESK_JS = [
     "/assets/saas_theme/js/saas_theme.js?v=64",
     "/assets/saas_theme/js/professional_ui.js?v=1",
     "/assets/saas_theme/js/list_view.js?v=5",
-    "/assets/saas_theme/js/home_dashboard.js?v=5",
+    "/assets/saas_theme/js/home_dashboard.js?v=6",
     "/assets/saas_theme/js/home_analytics.js?v=13",
     "/assets/saas_theme/js/brand_shell.js?v=5",
     "/assets/saas_theme/js/desk_identity.js?v=2",
+    "/assets/saas_theme/js/custom_page_scope.js?v=1",
     "/assets/saas_theme/js/ui_finish.js?v=1",
     "/assets/saas_theme/js/route_loader.js?v=1",
     "/assets/saas_theme/js/mobile_shell.js?v=3",
@@ -95,6 +97,7 @@ EXPECTED_WEB_JS = [
 KNOWN_CSS_FILES = {
     "brand_shell.css",
     "desk_identity.css",
+    "custom_page_design.css",
     "child_row_editor_finish.css",
     "child_table_ui.css",
     "precision.css",
@@ -174,6 +177,7 @@ KNOWN_JS_FILES = {
     "workspace_sidebar_design.js",
     "desk_header_search.js",
     "desk_identity.js",
+    "custom_page_scope.js",
     "native_dashboard_view.js",
 }
 

@@ -1771,3 +1771,57 @@ or filtered Sidebar List view can still explain discrepancies;
 verify live response of
 `saas_theme.home.get_home_sidebar_access` against the actual
 user's Sidebar List after deployment.
+
+### Authoritative Home Sidebar catalog and scoped custom Page styling (30 Nov 2026)
+
+**Why Geo could still show in Home Customize after PR #11:** In Frappe
+v16, `frappe.boot.module_sidebars` includes *computed* navigational
+entries sourced from `Module Def`, even when a matching
+`Sidebar` record has been deleted. The boot entry includes
+`computed: 1`; it is an intentionally navigable module, not evidence
+of a stored Sidebar. Earlier Home code always started from these boot
+names, passed them back to `get_home_sidebar_access(names)` and then
+treated the resulting set as the picker catalog. Its server filter
+was permission-aware but the source of the catalog was still boot.
+Stale deployed workers, old boot snapshots, or changes between fetches
+could therefore lead to confusing results.
+
+New `get_home_sidebar_catalog()` is an **independent server
+enumeration** of the current user's permission-aware Sidebar *records*
+(`frappe.get_list`), with pagination and a compatibility fallback to
+`Workspace Sidebar` only if the modern DocType does not exist. It
+applies the existing custom_hidden/custom_allowed_roles rules through
+the same access helper. The Home controller requests this catalog with
+**no boot-supplied names**, then intersects it with currently navigable
+boot entries solely for label/icon/route. This removes computed-only
+Geo and deleted modules even if Frappe still advertises them for
+normal navigation. Customize rechecks on every open, clears stale
+cards during revalidation, and fails closed when the endpoint cannot
+be reached. Previous saved selections remain stored but cannot make an
+unlisted sidebar appear.
+
+**Custom Page design:** A native Frappe `Page` (like the user's
+Human Resource (HR) Dashboard) is separate from a DocType Form, List,
+Report, Workspace and Page island. `custom_page_scope.js?v=1`
+marks only registered one-segment Frappe Page routes with an active
+native layout and explicitly excludes transactional views and
+Workspaces. `custom_page_design.css?v=1` styles only that marked
+Page: improved filter and input surfaces, typographic hierarchy,
+action buttons, optional KPI/stat cards, HTML tables, accessible
+focus, responsive spacing, RTL-safe logical properties, dark-mode
+tokens and reduced-motion behavior. It never changes any Page data
+or component event handlers. Existing scripted Page-specific CSS
+remains free to style its business-specific markup.
+
+The new tests model computed Geo in boot but absent from the database
+and check the catalog's output, including role restrictions, legacy
+compatibility, and Guest isolation. The custom Page runtime test checks
+HR scope and Form/Workspace isolation; the full theme regression
+pipeline must pass before merge.
+
+**Deployment:** This changes Python as well as Desk JS/CSS. Pull
+the PR merge on the site, run `bench build --app saas_theme`, clear
+site caches and restart Python web workers; then hard-refresh the browser.
+Merging GitHub alone does not update a running site. Verify Geo is
+absent from Customize, and confirm the HR dashboard's filters/cards/
+tables in both English and RTL on the actual Frappe instance.
