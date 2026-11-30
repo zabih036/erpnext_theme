@@ -49,9 +49,18 @@ const frappe={
 	}},
 	app:{sidebar:{module_landing_route:name=>"/desk/"+name.toLowerCase()}},
 	call:async ({method,args})=>{
-		assert.equal(method,"saas_theme.home.get_home_sidebar_catalog");
-		assert.equal(args,undefined,"Never trust boot module names as list input");
-		return {message:{allowed:["Buying","Manufacturing"]}};
+		if (method==="saas_theme.home.get_home_sidebar_catalog") {
+			assert.equal(args,undefined,"Never trust boot module names as catalog input");
+			// Even if a stale Python worker claims Geo is allowed, the
+			// direct permission-aware Sidebar List must exclude it.
+			return {message:{allowed:["Buying","Geo","Manufacturing"]}};
+		}
+		assert.equal(method,"frappe.client.get_list");
+		assert.equal(args.doctype,"Sidebar");
+		assert.deepEqual(Array.from(args.fields),["name"]);
+		assert.deepEqual(Array.from(args.filters[0].slice(0,2)),["name","in"]);
+		assert.ok(args.filters[0][2].includes("Geo"));
+		return {message:[{name:"Buying"},{name:"Manufacturing"}]};
 	}
 };
 const ctx={allowed_sidebar_names,sidebar_access_request,document,$:jq,
@@ -65,7 +74,7 @@ async function check(){
 	await vm.runInContext("load_allowed_sidebars",ctx)(wrapper);
 	assert.deepEqual(Array.from(vm.runInContext(
 		"get_quick_access().map(item => item.name)",ctx)),["Buying","Manufacturing"],
-		"Computed Geo and stale legacy entries must never enter Quick Access");
+		"Geo excluded even when stale theme backend approves it; legacy entries excluded");
 	assert.equal(html.value,"BuyingManufacturing");
 	assert.equal(hidden,false);
 	assert.ok(calls.includes("saas_home_sidebars_ready"));
