@@ -86,9 +86,12 @@
 				const text = (parent.textContent || "").trim();
 				if (text.length > 220) break;
 				if (!/\d/.test(text)) continue;
-				const labels = Array.from(METRICS.keys()).filter(key =>
-					text.toLowerCase().includes(key));
-				if (labels.length !== 1) break;
+				// A label such as "Non-active Employees" contains the shorter
+				// "active employees" as a substring. That is ONE KPI, not
+				// two: ignore nested prefixes of the exact label.
+				const others = Array.from(METRICS.keys()).filter(key =>
+					key !== label && !label.includes(key) && text.toLowerCase().includes(key));
+				if (others.length) break;
 				parent.classList.add("stcp-metric-card");
 				parent.setAttribute("data-stcp-tone", tone);
 				break;
