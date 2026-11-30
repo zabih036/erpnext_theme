@@ -39,7 +39,7 @@
 			name && !EXCLUDED.has(normalized) && registered &&
 			page?.getAttribute?.("data-page-route") === name &&
 			page.querySelector?.(".layout-main-section") &&
-			!page.querySelector(".form-page, .list-view, .report-wrapper, .datatable")
+			!page.querySelector(".form-page, .list-view, .report-wrapper")
 		);
 		// Remove a class from the previous Page only when we own it; the
 		// native Page remains mounted and untouched for route return.
