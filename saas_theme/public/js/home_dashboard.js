@@ -216,6 +216,27 @@
 		return allowed_sidebar_names instanceof Set;
 	}
 
+	// Confirm each Sidebar against the *live* permission-aware Frappe List
+	// endpoint, not just this app's server catalog. This check also works
+	// when a site has refreshed JS but older Python workers still answer
+	// get_home_sidebar_catalog with obsolete names.
+	async function get_current_sidebar_list_names(candidates) {
+		const names = [...new Set(candidates.map(item => item.name))];
+		if (!names.length) return new Set();
+		const response = await frappe.call({
+			method: "frappe.client.get_list",
+			args: {
+				doctype: "Sidebar",
+				fields: ["name"],
+				filters: [["name", "in", names]],
+				limit_page_length: Math.max(100, names.length),
+			},
+		});
+		const rows = response?.message;
+		if (!Array.isArray(rows)) throw new Error("Sidebar List validation unavailable");
+		return new Set(rows.map(item => item?.name).filter(name => typeof name === "string"));
+	}
+
 	async function load_allowed_sidebars($home) {
 		// Fail closed until the site's custom_allowed_roles child table is
 		// checked server-side. That field is absent from Frappe boot sidebars.
@@ -232,23 +253,29 @@
 			return;
 		}
 		try {
-			const response = await frappe.call({
-				// Read the actual user-visible Sidebar list on the server.
-				// Boot may contain generated Module Def fallback entries even
-				// if a Sidebar was deleted; the picker must never source
-				// choices solely from those computed navigation entries.
-				method: "saas_theme.home.get_home_sidebar_catalog",
-			});
+			const [response, records] = await Promise.all([
+				frappe.call({ method: "saas_theme.home.get_home_sidebar_catalog" }),
+				get_current_sidebar_list_names(candidates),
+			]);
 			if (request !== sidebar_access_request || !$home.closest("body").length) return;
 			const names = response?.message?.allowed;
-			if (!Array.isArray(names)) return; // Do not expose unknown permissions.
-			allowed_sidebar_names = new Set(names);
-			$home.find(".st-hub-quick-grid").first().html(get_quick_access().map(quick_card).join(""));
-			$home.find(".st-hub-quick-section").toggle(allowed_sidebar_names.size > 0);
+			if (!Array.isArray(names)) throw new Error("Sidebar catalog unavailable");
+			// Require BOTH current Sidebar List membership and the custom
+			// backend's role/hidden approval. Computed Geo/Module Def entries
+			// alone, stale cache, and outdated server catalogs cannot approve
+			// a shortcut. Keep the same verified list for the picker.
+			allowed_sidebar_names = new Set(names.filter(name => records.has(name)));
+			const current = get_quick_access();
+			$home.find(".st-hub-quick-grid").first().html(current.map(quick_card).join(""));
+			$home.find(".st-hub-quick-section").toggle(current.length > 0);
 			$(document).trigger("saas_home_sidebars_ready");
 		} catch (error) {
 			if (request !== sidebar_access_request) return;
+			// Fail closed and notify the picker, never reuse stale cards or
+			// cached names from a previous selection on network errors.
+			allowed_sidebar_names = new Set();
 			$home.find(".st-hub-quick-section").hide();
+			$(document).trigger("saas_home_sidebars_ready");
 		}
 	}
 
