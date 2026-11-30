@@ -447,12 +447,14 @@ def _sidebar_allowed_roles(doc, field_names):
 def get_home_sidebar_access(names=None):
     """Return only *existing* site sidebars that the user may navigate.
 
-    Frappe v16 boot can expose computed module sidebars when an actual
-    Sidebar record was deleted. Quick Access is a selection of configured
-    Sidebar records, not every computed Module Def navigation fallback.
-    Revalidating DB existence also prevents stale boot entries or removed
-    sidebar names from lingering in the Customize picker. Never merge
-    retired Workspace Sidebar rows into a modern Sidebar list.
+    Frappe v16 boot includes computed module navigation even when an
+    actual Sidebar record was deleted. Quick Access must match the
+    *permission-aware Sidebar List* for the current user, rather than
+    all database records or computed Module Def fallbacks. In particular,
+    frappe.get_all bypasses document permissions, so it can return a
+    Sidebar absent from the user's list while the Customize picker
+    wrongly includes it. Do not mix retired Workspace Sidebar entries
+    into the modern list.
     """
     user = frappe.session.user
     if not user or user == "Guest":
@@ -480,7 +482,11 @@ def get_home_sidebar_access(names=None):
         else:
             return {"allowed": []}
 
-        rows = frappe.get_all(
+        # Match the user's Sidebar List rather than querying every DB
+        # record with get_all(ignore_permissions=True). Frappe's list
+        # permission conditions can hide records that still physically
+        # exist, and those must not appear in Home Customize either.
+        rows = frappe.get_list(
             doctype,
             fields=["name"],
             filters=[["name", "in", names]],
