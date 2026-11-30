@@ -379,9 +379,20 @@
 		if (desktop) desktop.st_home_dashboard_rendered = true;
 	}
 
+	// The modal must recheck the server on each open: a Sidebar can be
+	// deleted in another tab while this Desk's boot/module_sidebars stays
+	// cached until reload. Never put deleted candidates back in the picker.
+	async function refresh_sidebar_access() {
+		const $home = $(".st-home-dashboard").last();
+		if (!$home.length) return [];
+		await load_allowed_sidebars($home);
+		return get_quick_access();
+	}
+
 	saas_theme.home_dashboard.render = render_home_dashboard;
 	saas_theme.home_dashboard.get_quick_access = get_quick_access;
 	saas_theme.home_dashboard.sidebar_access_ready = sidebar_access_ready;
+	saas_theme.home_dashboard.refresh_sidebar_access = refresh_sidebar_access;
 
 	$(document).off("desktop_screen.saas_home_dashboard").on("desktop_screen.saas_home_dashboard", function (_event, payload) {
 		setTimeout(() => render_home_dashboard(payload?.desktop), 80);
