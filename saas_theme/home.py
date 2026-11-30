@@ -527,6 +527,57 @@ def get_home_sidebar_access(names=None):
 
 
 @frappe.whitelist()
+def get_home_sidebar_catalog():
+    """Authoritative Quick Access choices, not computed Frappe boot modules.
+
+    Boot's module_sidebars includes generated entries for Module Def records
+    even where no Sidebar document exists (e.g. Geo). The Customize picker
+    must enumerate existing Sidebar *list* records independently of boot,
+    then intersect that list with navigable boot entries on the client.
+
+    This also avoids trusting a client-provided list of names as the source
+    for what the user is shown. get_home_sidebar_access still applies the
+    site's custom role/hidden rules without changing any Desk permission.
+    """
+    if not frappe.session.user or frappe.session.user == "Guest":
+        return {"allowed": []}
+
+    try:
+        if frappe.db.exists("DocType", "Sidebar"):
+            doctype = "Sidebar"
+        elif frappe.db.exists("DocType", "Workspace Sidebar"):
+            doctype = "Workspace Sidebar"
+        else:
+            return {"allowed": []}
+
+        names = []
+        # Paginate the *actual* permission-aware list; never fall back to
+        # computed module navigation or the retired DocType when Sidebar
+        # exists. Bound the read to 1000 sidebar records per user.
+        for offset in range(0, 1000, 100):
+            rows = frappe.get_list(
+                doctype,
+                fields=["name"],
+                limit_start=offset,
+                limit_page_length=100,
+                order_by="name asc",
+            )
+            names.extend(row.name for row in rows if row.get("name"))
+            if len(rows) < 100:
+                break
+
+        allowed = []
+        for index in range(0, len(names), 100):
+            allowed.extend(
+                get_home_sidebar_access(names[index:index + 100]).get("allowed", [])
+            )
+        return {"allowed": list(dict.fromkeys(allowed))}
+    except Exception:
+        frappe.logger("saas_theme").warning("Home Sidebar catalog unavailable")
+        return {"allowed": []}
+
+
+@frappe.whitelist()
 def get_recent_activity(limit: int = 10) -> dict:
     """Read activity from Version only, not Comment or workspace navigation.
 
