@@ -1,0 +1,17 @@
+/*
+ * Frappe v16.60+ Flow navigation.
+ *
+ * Frappe builds Flow as a standard Sidebar Button with class
+ * "sidebar-flow" inside the standard-items-band of EVERY module.
+ * It has no sidebar-only visibility preference: its core condition is
+ * can_read("Flow Session"), which would also change user access.
+ *
+ * Hide just the extra navigation shortcut for this themed Desk.
+ * Do not remove the Flow Session role, disable the AI launcher, change
+ * Ctrl+I, or hide a business module that happens to be named "Flow".
+ * Frappe may rebuild sidebar markup on route changes; CSS stays active.
+ */
+body .body-sidebar-container .sidebar-flow,
+body .dock-utilities [aria-label="Flow"] {
+	display: none !important;
+}
