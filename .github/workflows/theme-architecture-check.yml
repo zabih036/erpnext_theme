@@ -30,6 +30,8 @@ on:
       - 'saas_theme/www/login.py'
       - 'saas_theme/public/css/login_production.css'
       - 'scripts/test_home_dashboard.py'
+      - 'scripts/test_home_sidebar_catalog.js'
+      - 'scripts/test_custom_page_scope.js'
       - 'scripts/test_flow_nav_visibility.py'
       - 'scripts/test_home_dashboard_ui.js'
       - 'scripts/test_home_visuals_and_picker.js'
@@ -193,11 +195,16 @@ jobs:
         run: python3 scripts/test_native_dashboard_view.py
       - name: Validate native ERPNext Workspace dashboard styling
         run: python3 scripts/test_native_workspace_dashboard.py
+      - name: Validate custom Frappe Page styling and native view isolation
+        run: |
+          node --check saas_theme/public/js/custom_page_scope.js
+          node scripts/test_custom_page_scope.js
       - name: Validate Home permission and finance analytics
         run: |
           python3 -m py_compile saas_theme/home.py
           python3 scripts/test_home_dashboard.py
           node --check saas_theme/public/js/home_dashboard.js
+          node scripts/test_home_sidebar_catalog.js
           node --check saas_theme/public/js/home_analytics.js
           node scripts/test_home_dashboard_ui.js
           node --check saas_theme/public/js/quick_access_preferences.js
