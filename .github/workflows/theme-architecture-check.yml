@@ -30,6 +30,7 @@ on:
       - 'saas_theme/www/login.py'
       - 'saas_theme/public/css/login_production.css'
       - 'scripts/test_home_dashboard.py'
+      - 'scripts/test_flow_nav_visibility.py'
       - 'scripts/test_home_dashboard_ui.js'
       - 'scripts/test_home_visuals_and_picker.js'
       - 'scripts/test_home_v10_layout.js'
@@ -167,6 +168,8 @@ jobs:
           node --check saas_theme/public/js/workspace_dashboard.js
           node --check saas_theme/public/js/native_dashboard_view.js
           node scripts/test_native_design_v2.js
+      - name: Validate Frappe Flow shortcut hidden only in themed sidebars
+        run: python3 scripts/test_flow_nav_visibility.py
       - name: Validate modern navigation/sidebar search and compact Workspaces
         run: |
           python3 scripts/test_modern_sidebar.py
