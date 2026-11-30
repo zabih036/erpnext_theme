@@ -297,6 +297,20 @@ docs[("Sidebar", "Buying")] = Row({"custom_allowed_roles": [Row({"unknown": "Emp
 assert home.get_home_sidebar_access(["Buying"]) == {"allowed": []}  # fail-closed
 docs[("Sidebar", "Buying")] = Row({"custom_allowed_roles": []})
 assert home.get_home_sidebar_access(["Buying"]) == {"allowed": ["Buying"]}
+# Retired Workspace Sidebar documents must never add back entries deleted
+# from the modern Sidebar list, even if both DocTypes still exist.
+assert home.get_home_sidebar_access(["Legacy"]) == {"allowed": []}
+# Older Frappe v16 sites without the modern DocType retain the legacy
+# Workspace Sidebar fallback; it still excludes missing records.
+previous_exists, previous_get_all = frappe.db.exists, frappe.get_all
+frappe.db.exists = lambda doctype, name: (
+    doctype == "DocType" and name == "Workspace Sidebar"
+)
+frappe.get_all = lambda doctype, fields=None, filters=None, limit_page_length=None, **kwargs: (
+    [Row({"name": "Legacy"})] if doctype == "Workspace Sidebar" else []
+)
+assert home.get_home_sidebar_access(["Legacy", "Deleted"]) == {"allowed": ["Legacy"]}
+frappe.db.exists, frappe.get_all = previous_exists, previous_get_all
 frappe.get_doc = lambda doctype, name: (_ for _ in ()).throw(ValueError("unreadable roles"))
 assert home.get_home_sidebar_access(["Accounting"]) == {"allowed": []}
 
