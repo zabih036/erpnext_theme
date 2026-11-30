@@ -1743,3 +1743,31 @@ Regression tests cover DB-deleted names, Administrator, role
 restrictions and legacy-only compatibility, plus the exact CSS
 selector and versioned assets. The latest theme architecture and
 Home/sidebar tests run in the PR pipeline.
+
+### Quick Access vs Sidebar List visibility — follow-up to PR #10
+
+PR #10 correctly excluded database-deleted `Sidebar` names from the
+Home Customize picker, but an additional mismatch remained:
+`get_home_sidebar_access()` queried existing records using
+`frappe.get_all("Sidebar")`. In Frappe, `get_all` ignores the
+current user's permission query conditions, while the actual
+`Sidebar` list uses a permission-aware `get_list`. Consequently
+the Home picker could still show a sidebar that **exists in the DB
+but is not visible to the user in the Sidebar List**. This is
+different from Frappe's intentional computed Module Def fallback.
+
+The backend now uses `frappe.get_list` with the exact requested
+names and checks custom_hidden/custom_allowed_roles after that
+permission filter. The Home picker continues revalidating on
+each open. No global permission modification, local-storage reset,
+or changes to Frappe Sidebar routing are made.
+
+Regression tests model an extra stored record absent from the
+permission-filtered list (including Administrator with a custom
+query condition), and older Workspace Sidebar compatibility.
+This remains a server-code change and requires a running app
+update/restart to take effect. A stale deployed Python worker
+or filtered Sidebar List view can still explain discrepancies;
+verify live response of
+`saas_theme.home.get_home_sidebar_access` against the actual
+user's Sidebar List after deployment.
