@@ -167,9 +167,15 @@
 	function get_sidebar_candidates() {
 		// The Home navigation column lists the user's Frappe sidebar modules,
 		// not individual Workspace pages. Boot sidebars are scoped to the user.
-		const modern = frappe.boot?.module_sidebars || {};
+		const modern = frappe.boot?.module_sidebars;
 		const legacy = frappe.boot?.workspace_sidebar_item || {};
-		const source = Object.keys(modern).length ? modern : legacy;
+		// Modern Frappe deliberately produces computed module entries (for
+		// example Geo) with no Sidebar document. Never treat boot itself
+		// as the authoritative list: the server catalog below intersects
+		// these navigation entries with the current Sidebar List.
+		// When a modern empty collection exists, do not revive a stale
+		// Workspace Sidebar collection from an old Frappe build.
+		const source = modern && typeof modern === "object" ? modern : legacy;
 		const seen = new Set();
 		const result = [];
 		for (const [key, raw] of Object.entries(source)) {
@@ -215,6 +221,10 @@
 		// checked server-side. That field is absent from Frappe boot sidebars.
 		const request = ++sidebar_access_request;
 		allowed_sidebar_names = null;
+		// Clear previously rendered shortcuts immediately on revalidation:
+		// a stale card must not survive a network failure or Sidebar delete.
+		$home.find(".st-hub-quick-grid").first().empty();
+		$home.find(".st-hub-quick-section").hide();
 		const candidates = get_sidebar_candidates();
 		if (!candidates.length) {
 			allowed_sidebar_names = new Set();
@@ -223,8 +233,11 @@
 		}
 		try {
 			const response = await frappe.call({
-				method: "saas_theme.home.get_home_sidebar_access",
-				args: { names: candidates.map((item) => item.name) },
+				// Read the actual user-visible Sidebar list on the server.
+				// Boot may contain generated Module Def fallback entries even
+				// if a Sidebar was deleted; the picker must never source
+				// choices solely from those computed navigation entries.
+				method: "saas_theme.home.get_home_sidebar_catalog",
 			});
 			if (request !== sidebar_access_request || !$home.closest("body").length) return;
 			const names = response?.message?.allowed;
@@ -384,7 +397,10 @@
 	// cached until reload. Never put deleted candidates back in the picker.
 	async function refresh_sidebar_access() {
 		const $home = $(".st-home-dashboard").last();
-		if (!$home.length) return [];
+		if (!$home.length) {
+			allowed_sidebar_names = null;
+			return [];
+		}
 		await load_allowed_sidebars($home);
 		return get_quick_access();
 	}
