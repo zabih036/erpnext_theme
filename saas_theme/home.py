@@ -445,11 +445,14 @@ def _sidebar_allowed_roles(doc, field_names):
 
 @frappe.whitelist()
 def get_home_sidebar_access(names=None):
-    """Check custom_hidden and custom_allowed_roles for Quick Access modules.
+    """Return only *existing* site sidebars that the user may navigate.
 
-    Frappe boot supplies only visible module candidates, but does not always
-    include the custom Check field and role child-table. The shared permitted
-    response drives both the left Quick Access list and Customize modal.
+    Frappe v16 boot can expose computed module sidebars when an actual
+    Sidebar record was deleted. Quick Access is a selection of configured
+    Sidebar records, not every computed Module Def navigation fallback.
+    Revalidating DB existence also prevents stale boot entries or removed
+    sidebar names from lingering in the Customize picker. Never merge
+    retired Workspace Sidebar rows into a modern Sidebar list.
     """
     user = frappe.session.user
     if not user or user == "Guest":
@@ -461,42 +464,59 @@ def get_home_sidebar_access(names=None):
             return {"allowed": []}
     if not isinstance(names, list):
         return {"allowed": []}
-    names = list(dict.fromkeys(str(name) for name in names if isinstance(name, str) and name.strip()))
+    names = list(dict.fromkeys(
+        name.strip() for name in names if isinstance(name, str) and name.strip()
+    ))
     if not names or len(names) > 100 or any(len(name) > 180 for name in names):
         return {"allowed": []}
 
-    # Administrator bypasses role checks, but not custom_hidden.
-    is_admin = user == "Administrator"
     try:
-        user_roles = set(frappe.get_roles(user)) if not is_admin else set()
-        allowed = set(names)
-        for doctype in ("Sidebar", "Workspace Sidebar"):
-            if not frappe.db.exists("DocType", doctype):
+        # Frappe v16.50+ uses Sidebar; Workspace Sidebar is its retired
+        # predecessor and is read only for installations without Sidebar.
+        if frappe.db.exists("DocType", "Sidebar"):
+            doctype = "Sidebar"
+        elif frappe.db.exists("DocType", "Workspace Sidebar"):
+            doctype = "Workspace Sidebar"
+        else:
+            return {"allowed": []}
+
+        rows = frappe.get_all(
+            doctype,
+            fields=["name"],
+            filters=[["name", "in", names]],
+            limit_page_length=len(names),
+        )
+        existing = {row.name for row in rows}
+        if not existing:
+            return {"allowed": []}
+
+        meta = frappe.get_meta(doctype)
+        hidden_field = meta.get_field("custom_hidden")
+        table_field = meta.get_field("custom_allowed_roles")
+        has_roles = bool(table_field and table_field.fieldtype == "Table")
+        role_fields = _sidebar_role_field_names(table_field) if has_roles else []
+        is_admin = user == "Administrator"
+        user_roles = set(frappe.get_roles(user)) if has_roles and not is_admin else set()
+
+        allowed = set()
+        for name in names:
+            if name not in existing:
                 continue
-            meta = frappe.get_meta(doctype)
-            hidden_field = meta.get_field("custom_hidden")
-            table_field = meta.get_field("custom_allowed_roles")
-            has_roles = bool(table_field and table_field.fieldtype == "Table")
             if not hidden_field and not has_roles:
+                allowed.add(name)
                 continue
-            fields = _sidebar_role_field_names(table_field) if has_roles else []
-            rows = frappe.get_all(
-                doctype, fields=["name"],
-                filters=[["name", "in", names]], limit_page_length=len(names) + 1,
-            )
-            for row in rows:
-                doc = frappe.get_doc(doctype, row.name)
-                if hidden_field and cint(doc.get("custom_hidden")):
-                    allowed.discard(row.name)
+            doc = frappe.get_doc(doctype, name)
+            if hidden_field and cint(doc.get("custom_hidden")):
+                continue
+            if has_roles and not is_admin:
+                configured = _sidebar_allowed_roles(doc, role_fields)
+                if configured is not None and not (configured & user_roles):
                     continue
-                if has_roles and not is_admin:
-                    configured = _sidebar_allowed_roles(doc, fields)
-                    if configured is not None and not (configured & user_roles):
-                        allowed.discard(row.name)
+            allowed.add(name)
         return {"allowed": [name for name in names if name in allowed]}
     except Exception:
         frappe.logger("saas_theme").warning("Home sidebar role check unavailable")
-        # A failure must not show restricted sidebars.
+        # A missing/stale record or failed validation must not leak a shortcut.
         return {"allowed": []}
 
 
