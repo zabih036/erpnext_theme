@@ -60,11 +60,7 @@ const ctx={allowed_sidebar_names,sidebar_access_request,document,$:jq,
 	arrow_icon:()=>"",};
 vm.createContext(ctx);
 vm.runInContext(code,ctx);
-async function run(){
-	assert.deepEqual(Array.from(vm.runInContext("get_quick_access()",ctx)),[]);
-	await vm.runInContext("load_allowed_sidebars(arguments[0])",ctx,{arguments:[wrapper]})
-		.catch(()=>{}); // V8 context does not expose function arguments across vm boundaries
-}
+assert.deepEqual(Array.from(vm.runInContext("get_quick_access()",ctx)),[]);
 async function check(){
 	await vm.runInContext("load_allowed_sidebars",ctx)(wrapper);
 	assert.deepEqual(Array.from(vm.runInContext(
