@@ -275,14 +275,23 @@ frappe.get_all = lambda doctype, fields=None, filters=None, order_by=None, limit
 )
 
 
-def sidebar_list(doctype, fields=None, filters=None, order_by=None, limit_page_length=None):
+def sidebar_list(doctype, fields=None, filters=None, order_by=None,
+                 limit_page_length=None, limit_start=0):
     assert doctype == "Sidebar", doctype
-    assert filters and filters[0][:2] == ["name", "in"]
-    names = set(filters[0][2])
-    return [
+    # Catalog enumerates the actual list independently of boot. The named
+    # access check then filters permissions and roles from that same set.
+    if filters:
+        assert filters[0][:2] == ["name", "in"]
+        names = set(filters[0][2])
+    else:
+        names = set(stored_sidebars)
+    items = [
         Row({"name": name}) for name in stored_sidebars
         if name in names and name in visible_sidebars
-    ][:limit_page_length]
+    ]
+    if order_by == "name asc":
+        items.sort(key=lambda row: row.name)
+    return items[limit_start:limit_start + limit_page_length]
 
 
 frappe.get_list = sidebar_list
@@ -296,6 +305,14 @@ frappe.get_doc = lambda doctype, name: docs[(doctype, name)]
 names = ["Buying", "Accounting", "Manufacturing"]
 allowed = home.get_home_sidebar_access(names)
 assert allowed == {"allowed": ["Buying", "Manufacturing"]}, allowed
+
+# Geo still appears in Frappe's boot because Module Def can produce a
+# computed sidebar when no Sidebar record exists. The Home server catalog
+# must NEVER contain it or a stored row filtered from the Sidebar List.
+assert "Geo" not in stored_sidebars
+assert home.get_home_sidebar_catalog() == {"allowed": ["Buying", "Manufacturing"]}, (
+    "Quick Access must enumerate the Sidebar List, not all boot modules"
+)
 # Hidden Sidebar never appears, even with an allowed role or Administrator.
 assert home.get_home_sidebar_access(["Hidden"]) == {"allowed": []}
 assert home.get_home_sidebar_access(["Buying", "Hidden"]) == {"allowed": ["Buying"]}
@@ -340,6 +357,9 @@ frappe.get_list = lambda doctype, fields=None, filters=None, limit_page_length=N
     [Row({"name": "Legacy"})] if doctype == "Workspace Sidebar" else []
 )
 assert home.get_home_sidebar_access(["Legacy", "Deleted", "Legacy Hidden"]) == {"allowed": ["Legacy"]}
+assert home.get_home_sidebar_catalog() == {"allowed": ["Legacy"]}, (
+    "Legacy-only installations still enumerate their actual Sidebar List"
+)
 frappe.db.exists, frappe.get_all, frappe.get_list = (
     previous_exists, previous_get_all, previous_get_list
 )
@@ -347,6 +367,7 @@ frappe.get_doc = lambda doctype, name: (_ for _ in ()).throw(ValueError("unreada
 assert home.get_home_sidebar_access(["Accounting"]) == {"allowed": []}
 
 frappe.session.user = "Guest"
+assert home.get_home_sidebar_catalog() == {"allowed": []}
 assert home.get_dashboard_overview() == {}
 assert home.get_recent_activity()["items"] == []
 print("Home permission, finance, production, invoice and audit-log tests passed.")
