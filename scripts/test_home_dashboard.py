@@ -282,8 +282,14 @@ assert allowed == {"allowed": ["Buying", "Manufacturing"]}, allowed
 # Hidden Sidebar never appears, even with an allowed role or Administrator.
 assert home.get_home_sidebar_access(["Hidden"]) == {"allowed": []}
 assert home.get_home_sidebar_access(["Buying", "Hidden"]) == {"allowed": ["Buying"]}
+# Frappe v16 computes a fallback navigation for a Module Def after its
+# Sidebar document is deleted. Boot can still advertise that module,
+# but Customize must never offer it without an existing Sidebar row.
+assert home.get_home_sidebar_access(["Deleted Sidebar"]) == {"allowed": []}
+assert home.get_home_sidebar_access(["Buying", "Deleted Sidebar"]) == {"allowed": ["Buying"]}
 frappe.session.user = "Administrator"
 assert home.get_home_sidebar_access(["Accounting", "Hidden"]) == {"allowed": ["Accounting"]}
+assert home.get_home_sidebar_access(["Deleted Sidebar"]) == {"allowed": []}
 frappe.session.user = "employee@example.com"
 assert home.get_home_sidebar_access('["Buying","Accounting"]') == {"allowed": ["Buying"]}
 assert home.get_home_sidebar_access(["Accounting"]) == {"allowed": []}
@@ -291,6 +297,20 @@ docs[("Sidebar", "Buying")] = Row({"custom_allowed_roles": [Row({"unknown": "Emp
 assert home.get_home_sidebar_access(["Buying"]) == {"allowed": []}  # fail-closed
 docs[("Sidebar", "Buying")] = Row({"custom_allowed_roles": []})
 assert home.get_home_sidebar_access(["Buying"]) == {"allowed": ["Buying"]}
+# Retired Workspace Sidebar documents must never add back entries deleted
+# from the modern Sidebar list, even if both DocTypes still exist.
+assert home.get_home_sidebar_access(["Legacy"]) == {"allowed": []}
+# Older Frappe v16 sites without the modern DocType retain the legacy
+# Workspace Sidebar fallback; it still excludes missing records.
+previous_exists, previous_get_all = frappe.db.exists, frappe.get_all
+frappe.db.exists = lambda doctype, name: (
+    doctype == "DocType" and name == "Workspace Sidebar"
+)
+frappe.get_all = lambda doctype, fields=None, filters=None, limit_page_length=None, **kwargs: (
+    [Row({"name": "Legacy"})] if doctype == "Workspace Sidebar" else []
+)
+assert home.get_home_sidebar_access(["Legacy", "Deleted"]) == {"allowed": ["Legacy"]}
+frappe.db.exists, frappe.get_all = previous_exists, previous_get_all
 frappe.get_doc = lambda doctype, name: (_ for _ in ()).throw(ValueError("unreadable roles"))
 assert home.get_home_sidebar_access(["Accounting"]) == {"allowed": []}
 

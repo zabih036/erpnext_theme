@@ -1703,3 +1703,43 @@ select Item, verify its model value and reopen the row. Also check
 Supplier search, quick-entry Link, Advanced Search, English/Pashto/Dari,
 mobile and dark mode. Without the authenticated runtime DOM, the
 exact provider-specific menu markup cannot be independently verified.
+
+### Home Quick Access: deleted Sidebar records and Frappe Flow shortcut (2026-11-30)
+
+**Root cause:** `home_dashboard.js` builds the Customize popup from
+`frappe.boot.module_sidebars`. In newer Frappe v16, deleting a
+`Sidebar` document does not necessarily remove that module from boot:
+Frappe intentionally computes navigation from the existing
+`Module Def` when no Sidebar record exists. Our
+`get_home_sidebar_access` erroneously initialized
+`allowed = set(names)` and only checked records actually returned
+from a database lookup, leaving stale/deleted names allowed. The
+Customize list thus showed nonexistent site Sidebar records, including
+to Administrator users, even after deletion.
+
+**Fix:** The Quick Access permission endpoint now selects the modern
+`Sidebar` DocType (or legacy `Workspace Sidebar` only if the modern
+DocType is not installed), requires the requested name to exist in that
+actual table, and then applies the existing custom_hidden /
+custom_allowed_roles rules. It never mixes stale legacy records into
+the modern list and fails closed on errors. Users' saved selections
+are still intersected with currently allowed records, so no old link
+is restored. The Home controller exposes
+`refresh_sidebar_access()`; the Customize button awaits that
+server revalidation **each time it opens**, so deletions made in another
+tab are reflected without a new Desk login. The main sidebar's
+native computed-navigation behavior is deliberately untouched.
+
+**Flow:** Frappe v16.60+ adds a standard Sidebar Button labelled
+Flow with the class `.sidebar-flow` and condition
+`frappe.model.can_read("Flow Session")`. No independent
+hide-this-sidebar-shortcut setting exists in that code. The theme
+hides only this standard row with
+`hide_flow_navigation.css?v=1`, including module-switch redraws and
+dock utility entry. No permissions, Flow launcher service or Ctrl+I
+hotkey are altered. Other module entries remain visible.
+
+Regression tests cover DB-deleted names, Administrator, role
+restrictions and legacy-only compatibility, plus the exact CSS
+selector and versioned assets. The latest theme architecture and
+Home/sidebar tests run in the PR pipeline.

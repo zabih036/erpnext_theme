@@ -190,10 +190,21 @@
 		</div>`;
 	}
 
-	function open_picker($home) {
+	async function open_picker($home) {
+		// Frappe's boot sidebar collection is an in-memory snapshot. A
+		// deleted Sidebar may still be present there until page reload.
+		// Recheck the current DB-backed access list before rendering each
+		// Customize dialog, rather than offering stale sidebar names.
+		try {
+			await saas_theme.home_dashboard?.refresh_sidebar_access?.();
+		} catch (error) {
+			// get_sidebars stays fail-closed while validation is unavailable.
+			return;
+		}
+		if (!$home?.closest("body").length) return;
 		const items = get_sidebars();
 		if (!items.length) {
-			// There are no accessible sidebars to customize.
+			// There are no existing permitted sidebars to customize.
 			return;
 		}
 

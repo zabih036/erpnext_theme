@@ -42,7 +42,7 @@ for(const needle of ["st-v9-activity-entry","&lt;Admin&gt;","Print Format",
 assert.doesNotMatch(activity.entry,/<Admin>/);
 assert.match(activity.summary,/9 updates/);
 const items=Array.from({length:12},(_,i)=>({name:"Module-"+i,title:"Module "+i,module:"Sidebar",icon:"layout-grid"}));
-const pickerSrc=block(picker,"\tfunction picker_html(","\n\tfunction open_picker(");
+const pickerSrc=block(picker,"\tfunction picker_html(","\n\tasync function open_picker(");
 const markup=vm.runInNewContext(pickerSrc+
     "\npicker_html(items, items.map(x=>x.name));",{
     items,esc:escapeHtml,__:translate,icon:()=>"<svg></svg>",search_icon:()=>"<svg></svg>"
@@ -56,6 +56,8 @@ assert.ok(picker.includes('$checks.prop("checked", true)'));
 assert.ok(picker.includes('$checks.prop("checked", false)'));
 assert.ok(!picker.includes("MAX_ITEMS"));
 assert.ok(picker.includes("const chosen = permitted;"));
+assert.ok(picker.includes("await saas_theme.home_dashboard?.refresh_sidebar_access?.()"),
+    "Customize must revalidate deleted Sidebar records when opened");
 assert.ok(picker.includes("st-quick-empty-selection"));
 const storageSrc=block(picker,"\tfunction storage_key()","\n\tfunction get_sidebars()");
 const memory=new Map();
