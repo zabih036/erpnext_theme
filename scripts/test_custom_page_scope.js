@@ -58,6 +58,18 @@ hero.querySelectorAll=selector=>{
 	throw Error("Unexpected hero selector "+selector);
 };
 hero.querySelector=selector=>selector===".stcp-actions"?actionBar:null;
+// The HR app may paint a single tinted root behind multiple independent
+// metric sections. Only this root should become canvas-transparent,
+// never the native Page or each card's parent.
+const dashboardRoot=elem();
+dashboardRoot.parentElement=main;
+hero.parentElement=dashboardRoot;
+sectionSurface.parentElement=dashboardRoot;
+dashboardRoot.querySelectorAll=selector=>{
+	if(selector===".stcp-section-heading")return [section,elem("Monthly Salary Processing")];
+	throw Error("Unexpected dashboard root selector "+selector);
+};
+dashboardRoot.querySelector=selector=>selector===".stcp-metric-card"?card:null;
 const headingNodes=[header,section];
 const metricNodes=[label];
 main.querySelectorAll=selector=>{
@@ -134,6 +146,8 @@ assert.equal(sectionSurface.classList.contains("stcp-section-surface"),true,
 	"Actual section wrapper must receive a single elevated surface");
 assert.equal(hero.classList.contains("stcp-hero-surface"),true,
 	"Existing heading/actions wrapper must become a unified dashboard hero");
+assert.equal(dashboardRoot.classList.contains("stcp-dashboard-content"),true,
+	"Existing custom HR root background must not hide the single Page canvas");
 assert.equal(main.classList.contains("stcp-section-surface"),false,
 	"Never apply a section card to the whole custom Page");
 assert.equal(observer.target,main);
@@ -178,7 +192,7 @@ for(const required of [
 	".layout-main-section > .page-form",
 	".stcp-dashboard-title", ".stcp-section-heading",
 	".stcp-metric-card", ".stcp-actions",
-	".stcp-section-surface", ".stcp-hero-surface",
+	".stcp-section-surface", ".stcp-hero-surface", ".stcp-dashboard-content",
 	'[data-stcp-tone="success"]', '[data-stcp-tone="warning"]',
 	"table:not(.dt-table)",".btn:focus-visible",
 	"@media (max-width: 600px)",
