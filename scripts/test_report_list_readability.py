@@ -40,16 +40,16 @@ for token in (
 
 for token in (
     ".list-view .list-row-head",
-    ".list-view .list-row-container:not(:first-child) .list-row-col",
+    ".list-view .list-row-container .list-row:not(.list-row-head) .list-row-col",
     ".list-view .page-form .form-control",
     ".list-view .indicator-pill",
     "@media (max-width: 767px)",
 ):
     assert token in list_layer, f"Missing List View readability: {token}"
 
-assert "font-size: 14.25px !important" in report_layer
-assert "font-size: 14px !important" in report_layer
-assert "font-size: 14.25px !important" in list_layer
+assert "font-size: 15.5px !important" in report_layer
+assert "font-size: 15px !important" in report_layer
+assert "font-size: 15.5px !important" in list_layer
 assert "font-variant-numeric: tabular-nums" in report_layer
 assert "font-variant-numeric: tabular-nums" in list_layer
 
@@ -75,7 +75,7 @@ assert "var(--st-list-text)" not in report_layer, "Cross-domain list style leaka
 # Cache-bust both modified stylesheets while keeping hook and architecture
 # registrations in exact agreement.
 for name in ("report_and_form_shell.css", "list_view.css"):
-    path = f"/assets/saas_theme/css/{name}?v=2"
+    path = f"/assets/saas_theme/css/{name}?v=3"
     assert hooks.count(path) == 1, f"Missing Desk stylesheet: {path}"
     assert architecture.count(path) == 1, f"Out-of-sync architecture manifest: {path}"
 

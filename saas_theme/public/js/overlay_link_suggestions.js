@@ -1,5 +1,5 @@
 /*
- * Restore Link suggestions in Frappe v16 dialogs and expanded grid editors.
+ * Restore native Link suggestions in standard forms, dialogs and expanded grid editors.
  *
  * WHY: Awesomplete owns its <ul> inside the field. The theme's expanded
  * child-row sheet clips its .grid-form-body (overflow-y:auto/x:hidden) and
@@ -7,9 +7,9 @@
  * independently scrolling .modal-body. A high z-index INSIDE either clipped
  * subtree cannot show the list above the sheet/dialog.
  *
- * Only for Link/Dynamic Link/Autocomplete inputs inside a visible modal
- * (except Awesome Bar) or expanded grid editor: temporarily move the SAME
- * Awesomplete <ul> to <body> and position above the owning surface. On
+ * For standard form Links and visible dialogs, move the SAME Awesomplete
+ * UL to body; for an expanded native editor promote it to the top layer
+ * without detaching it. On
  * close/route change, return it to its ORIGINAL place with the native
  * listeners, aria attributes and per-field instance unchanged.
  *
@@ -37,7 +37,13 @@
 			return { element: dialog, dialog: true };
 		}
 		const editor = input?.closest?.(GRID_SELECTOR);
-		return editor ? { element: editor, dialog: false } : null;
+		if (editor) return { element: editor, dialog: false };
+		const form = input?.closest?.(".form-page");
+		if (form && !input.closest(".form-grid, .grid-field, .form-in-grid") &&
+			!document.querySelector?.(".modal.show, .form-in-grid.st-v7-grid-editor:popover-open")) {
+			return { element: form, dialog: false, normal: true };
+		}
+		return null;
 	}
 
 	function eligibleInput(input) {
@@ -57,10 +63,12 @@
 
 	function ownList(input) {
 		const wrapper = input.closest(".awesomplete");
-		const controlled = input.getAttribute("aria-controls");
+		const controlled = input.getAttribute("aria-controls") || input.getAttribute("aria-owns");
 		const list = controlled && document.getElementById(controlled);
+		// Explicit native association survives relocation outside the wrapper.
 		if (list?.matches?.("ul, [role='listbox']") &&
-			(wrapper?.contains(list) || portals.get(list)?.input === input)) return list;
+			!list.classList.contains("st-v7-inline-grid-popup") &&
+			(!portals.has(list) || portals.get(list).input === input)) return list;
 		// Frappe creates Awesomplete while the GridRowForm is rendered. A
 		// list can be a direct child of its wrapper, or a sibling placed in
 		// the field's control-input area during the first focus cycle.
@@ -92,14 +100,14 @@
 		const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
 		const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
 		const margin = 10, gap = 5;
-		const field = input.closest(".control-input-wrapper, .control-input, .link-field");
-		const anchorRect = field?.getBoundingClientRect?.();
-		const rect = anchorRect?.width >= inputRect.width && anchorRect?.height < 130
-			? anchorRect : inputRect;
+		// Anchor to the actual input, never a potentially shifted grid wrapper.
+		const rect = inputRect;
 		const width = Math.max(1, Math.min(
 			Math.max(190, Math.round(rect.width)), viewportWidth - margin * 2
 		));
-		const left = Math.max(margin, Math.min(Math.round(rect.left), viewportWidth - width - margin));
+		const rtl = window.getComputedStyle(input).direction === "rtl";
+		const anchorLeft = rtl ? rect.right - width : rect.left;
+		const left = Math.max(margin, Math.min(Math.round(anchorLeft), viewportWidth - width - margin));
 		const below = viewportHeight - rect.bottom - gap - margin;
 		const above = rect.top - gap - margin;
 		const flip = below < 150 && above > below;
@@ -112,8 +120,14 @@
 		const stacking = Number.parseInt(window.getComputedStyle(surface.element).zIndex, 10);
 		const z = surface.dialog
 			? Math.max(20010, (Number.isFinite(stacking) ? stacking : 20000) + 10)
-			: 15020; // Above the 12010 grid editor, below normal dialogs (19990+).
+			: surface.normal ? 1100 : 15020; // Above grid or child sheet, below dialogs.
 		px(list, "position", "fixed");
+		// Neutralize browser popover auto-centering and intrinsic sizing.
+		px(list, "margin", "0");
+		px(list, "box-sizing", "border-box");
+		px(list, "height", "auto");
+		px(list, "min-height", "0");
+		px(list, "direction", rtl ? "rtl" : "ltr");
 		px(list, "top", top + "px");
 		px(list, "left", left + "px");
 		px(list, "right", "auto");
@@ -153,10 +167,10 @@
 	function portal(input) {
 		if (!eligibleInput(input)) return;
 		const list = ownList(input);
-		if (!list || !open(list)) return;
+		if (!list || !open(list) || list.classList.contains("st-v7-inline-grid-popup")) return;
 		const surface = surfaceFor(input);
-		if (!surface) return;
-		const topLayer = !surface.dialog &&
+		if (!surface || (surface.normal && document.activeElement !== input)) return;
+		const topLayer = !surface.dialog && !surface.normal &&
 			surface.element.matches(":popover-open") &&
 			typeof list.showPopover === "function" &&
 			typeof list.hidePopover === "function";
@@ -207,8 +221,11 @@
 	function update() {
 		frame = 0;
 		for (const [list, meta] of Array.from(portals)) {
+			const current = surfaceFor(meta.input);
 			if (!meta.input.isConnected || !meta.surface.element?.isConnected ||
-				!open(list) || !surfaceFor(meta.input)) {
+				!open(list) || !current || current.element !== meta.surface.element ||
+				(meta.surface.normal && document.activeElement !== meta.input) ||
+				!meta.input.getBoundingClientRect().width) {
 				restore(list);
 			} else {
 				position(list, meta);
@@ -221,7 +238,7 @@
 		// focus/open event and AFTER v7 reparents the GridRowForm. Search
 		// only the two affected overlay surfaces for *visible native lists*,
 		// rather than depending on the order of those asynchronous events.
-		// No normal Form or inline grid Link is considered here.
+		// Standard form Links are handled only through their focused input.
 		for (const surface of document.querySelectorAll(
 			".modal.show, body > .form-in-grid.st-v7-grid-editor, " +
 			"body > .form-in-grid.st-grid-row-portal, .grid-row-open .form-in-grid"
@@ -256,7 +273,10 @@
 	}, true);
 
 	document.addEventListener("focusin", event => {
-		if (eligibleInput(event.target)) schedule();
+		for (const [list, meta] of Array.from(portals)) {
+			if (meta.surface.normal && meta.input !== event.target) restore(list);
+		}
+		if (eligibleInput(event.target) || portals.size) schedule();
 	}, true);
 
 	document.addEventListener("input", event => {
@@ -330,7 +350,7 @@
 	window.saas_theme.overlay_link_diagnostics = () => ({
 		open_portals: portals.size,
 		surfaces: Array.from(portals.values()).map(meta =>
-			meta.surface.dialog ? "modal" : "grid-editor"
+			meta.surface.dialog ? "modal" : meta.surface.normal ? "form" : "grid-editor"
 		),
 	});
 })();

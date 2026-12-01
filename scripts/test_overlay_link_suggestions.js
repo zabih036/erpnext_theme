@@ -73,6 +73,7 @@ class HTMLInputElementMock extends FakeNode {
 		if(selector.includes(".modal.show"))return this.surface.nodeName==="MODAL"?this.surface:null;
 		if(selector.includes(".form-in-grid"))return this.surface.nodeName==="EDITOR"?this.surface:null;
 		if(selector.includes(".frappe-control[data-fieldtype"))return ["Link","Dynamic Link","Autocomplete"].includes(this.fieldtype)?this.control:null;
+		if(selector === ".form-page")return this.surface.nodeName==="FORM"?this.surface:null;
 		if(selector.includes(".awesomplete"))return this.wrapper;
 		if(selector.includes(".control-input-wrapper"))return this.control;
 		return null;
@@ -108,7 +109,8 @@ const nestedExpandedItemField=setupField(editor,"Link",true);
 const inlineField=setupField(new FakeNode("GRID"),"Link",true);
 const outside=new HTMLInputElementMock(new FakeNode("NORMAL"),"Link");
 
-const all=[dialogField,gridField,nestedExpandedItemField,inlineField];
+const formField=setupField(new FakeNode("FORM"));
+const all=[dialogField,gridField,nestedExpandedItemField,inlineField,formField];
 modal.querySelectorAll=()=>[dialogField.input];
 editor.querySelectorAll=()=>[gridField.input,nestedExpandedItemField.input];
 const doc={
@@ -206,6 +208,9 @@ async function run(){
 	assert.equal(gridField.ul.matches(":popover-open"),true,
 		"Item options must open in a second native top layer");
 	assert.equal(gridField.ul.getAttribute("popover"),"manual");
+	assert.equal(gridField.ul.style.values.margin[0],"0","popover must not auto-center");
+	assert.equal(gridField.ul.style.values.width[0],"250px","use the real input width");
+	assert.equal(gridField.ul.style.values.left[0],"90px","use viewport input coordinates");
 	gridField.ul.attrs.hidden="";
 	signal("awesomplete-close",gridField.input);
 	assert.equal(gridField.ul.parentNode,gridField.wrapper);
@@ -251,6 +256,18 @@ async function run(){
 	doc.activeElement=outside;
 	flush();
 	assert.equal(win.saas_theme.overlay_link_diagnostics().open_portals,0);
-	console.log("Modal and expanded child-editor dropdown portal runtime checks passed.");
+	// Purchase Invoice Supplier: normal form list is independent of sticky grid cells.
+	await opened(formField);
+	assert.equal(formField.ul.parentNode,body);
+	assert.equal(formField.ul.style.values["z-index"][0],"1100");
+	assert.equal(formField.ul.style.values["left"][0],"90px");
+	assert.equal(formField.ul.style.values["width"][0],"250px");
+	assert.equal(formField.ul.style.values.margin[0],"0");
+	assert.equal(win.saas_theme.overlay_link_diagnostics().surfaces[0],"form");
+	doc.activeElement=outside;
+	signal("focusin",outside);flush();
+	assert.equal(formField.ul.parentNode,formField.wrapper);
+	assert.equal(win.saas_theme.overlay_link_diagnostics().open_portals,0);
+	console.log("Standard form, modal and expanded child-editor dropdown portal checks passed.");
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});
