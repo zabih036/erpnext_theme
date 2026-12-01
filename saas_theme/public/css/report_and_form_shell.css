@@ -595,3 +595,64 @@
 		font-size: 14.75px !important;
 	}
 }
+
+/* REPORT SCROLL VIEWPORT — preserve HyperList's native itemHeight.
+   The legacy report styles impose 40/42px minimums on rows/cells while
+   Frappe calculates the virtual body at 33px (Query Report) or 35px
+   (Report View). On a one-row report the extra height is clipped by the
+   horizontal scrollbar; on long reports rows can overlap. Remove only
+   those minimums; the instance still sets the actual cell height. */
+#page-query-report .report-wrapper .datatable > .dt-scrollable .dt-row:not(.dt-row-header):not(.dt-row-filter),
+#page-query-report .report-wrapper .datatable > .dt-scrollable .dt-row:not(.dt-row-header):not(.dt-row-filter) > .dt-cell,
+.report-view .datatable-wrapper .datatable > .dt-scrollable .dt-row:not(.dt-row-header):not(.dt-row-filter),
+.report-view .datatable-wrapper .datatable > .dt-scrollable .dt-row:not(.dt-row-header):not(.dt-row-filter) > .dt-cell {
+	min-height: 0 !important;
+}
+
+/* Fit the readable text to the native cell, including currency, links and
+   selection cells. Do not alter its width, position or native row height. */
+#page-query-report .report-wrapper .datatable > .dt-scrollable .dt-row:not(.dt-row-header):not(.dt-row-filter) > .dt-cell > .dt-cell__content,
+.report-view .datatable-wrapper .datatable > .dt-scrollable .dt-row:not(.dt-row-header):not(.dt-row-filter) > .dt-cell > .dt-cell__content {
+	box-sizing: border-box !important;
+	min-height: 0 !important;
+	height: 100% !important;
+	padding-block: 0 !important;
+	display: flex !important;
+	align-items: center !important;
+}
+
+/* DataTable owns this inline height and scroll synchronization. Give its
+   native viewport extra room rather than replacing the virtual height.
+   A bottom buffer keeps the final row clear even on overlay-scrollbar
+   platforms; the content-box keeps that buffer outside the native height. */
+#page-query-report .report-wrapper .datatable > .dt-scrollable,
+.report-view .datatable-wrapper .datatable > .dt-scrollable {
+	box-sizing: content-box !important;
+	padding-bottom: 12px !important;
+	overflow-y: auto !important;
+	scrollbar-width: auto !important;
+	scrollbar-color: var(--st-rf-border-strong) var(--st-rf-soft) !important;
+}
+
+#page-query-report .report-wrapper .datatable > .dt-scrollable::-webkit-scrollbar,
+.report-view .datatable-wrapper .datatable > .dt-scrollable::-webkit-scrollbar {
+	width: 12px !important;
+	height: 12px !important;
+}
+
+#page-query-report .report-wrapper .datatable > .dt-scrollable::-webkit-scrollbar-track,
+.report-view .datatable-wrapper .datatable > .dt-scrollable::-webkit-scrollbar-track {
+	background: var(--st-rf-soft) !important;
+}
+
+#page-query-report .report-wrapper .datatable > .dt-scrollable::-webkit-scrollbar-thumb,
+.report-view .datatable-wrapper .datatable > .dt-scrollable::-webkit-scrollbar-thumb {
+	border: 2px solid var(--st-rf-soft) !important;
+	border-radius: 8px !important;
+	background: var(--st-rf-border-strong) !important;
+}
+
+#page-query-report .report-wrapper .datatable > .dt-scrollable::-webkit-scrollbar-thumb:hover,
+.report-view .datatable-wrapper .datatable > .dt-scrollable::-webkit-scrollbar-thumb:hover {
+	background: var(--st-rf-muted) !important;
+}

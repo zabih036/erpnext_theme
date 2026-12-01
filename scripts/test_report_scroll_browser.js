@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+"use strict";
+// Exercise the real frappe-datatable package used by Frappe v16, not
+// merely simulated row dimensions. Run with the system Chromium in CI.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const {chromium} = require("playwright");
+const root = path.join(__dirname, "..");
+const read = name => fs.readFileSync(path.join(root,name),"utf8");
+const hooks = read("saas_theme/hooks.py");
+const assets = [...hooks.split("app_include_css = [")[1].split("]")[0].matchAll(/\/assets\/saas_theme\/css\/([^"?]+\.css)/g)].map(m=>m[1]);
+const late = ["desk_stability.css","child_table_ui.css","control_search_report.css","search_report_refinements.css","ui_consolidation_v7.css"];
+const css = [...assets,...late].map(name=>read("saas_theme/public/css/"+name)).join("\n");
+const dtRoot = path.dirname(require.resolve("frappe-datatable/package.json"));
+const dtAsset = name=>path.join(dtRoot,"dist",name);
+
+async function check(browser, {count, cellHeight, nativeView=false, direction="ltr", width=900, dark=false}) {
+    const page = await browser.newPage({viewport:{width,height:720}});
+    try {
+        await page.setContent('<!doctype html><html dir="'+direction+'"'+(dark?' data-theme="dark"':'')+'><head></head><body><div class="page-container '+(nativeView?'report-view':'')+'" id="'+(nativeView?'native-report':'page-query-report')+'"><div class="'+(nativeView?'datatable-wrapper':'report-wrapper')+'" id="report"></div></div></body></html>');
+        await page.addStyleTag({path:dtAsset("frappe-datatable.css")});
+        await page.addStyleTag({content:css});
+        await page.addStyleTag({content:"body{margin:0;font:14px Arial;} #report{max-width:calc(100vw - 40px);}"});
+        await page.addScriptTag({path:require.resolve("sortablejs/Sortable.min.js")});
+        await page.addScriptTag({path:dtAsset("frappe-datatable.js")});
+        await page.evaluate(({count,cellHeight,direction,nativeView})=>{
+            const columns = Array.from({length:14},(_,i)=>({name:"Column "+i,width:145,editable:false}));
+            const data = Array.from({length:count},(_,r)=>columns.map((_,c)=>"Row "+(r+1)+" / "+(c+1)));
+            window.dt = new DataTable(document.querySelector("#report"),{columns,data,cellHeight,direction,layout:"fixed",inlineFilters:true,checkboxColumn:nativeView,showTotalRow:false});
+        },{count,cellHeight,direction,nativeView});
+        await page.waitForFunction(()=>document.querySelector(".dt-scrollable .dt-row .dt-cell__content"));
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        let info=await page.evaluate(()=>{
+            const s=document.querySelector(".dt-scrollable");
+            const r=s.querySelector(".dt-row"), c=r.querySelector(".dt-cell"), content=c.querySelector(".dt-cell__content");
+            return {row:r.getBoundingClientRect().height,cell:c.getBoundingClientRect().height,content:content.getBoundingClientRect().height, client:s.clientHeight, scroll:s.scrollHeight, horizontal:s.scrollWidth>s.clientWidth, nativeHeight:window.dt.options.cellHeight};
+        });
+        assert.ok(info.horizontal,"fixture must overflow horizontally");
+        assert.ok(Math.abs(info.row-cellHeight)<=1 && Math.abs(info.cell-cellHeight)<=1 && info.content<=cellHeight+1,"native virtual rows must match the render height: "+JSON.stringify(info));
+        await page.evaluate(({direction})=>{
+            const s=document.querySelector(".dt-scrollable"); s.scrollLeft=direction==="rtl"?-s.scrollWidth:s.scrollWidth; s.scrollTop=s.scrollHeight;
+        },{direction});
+        await page.waitForFunction(count=>!!document.querySelector(".dt-scrollable .dt-row-"+(count-1)),count);
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        info=await page.evaluate(count=>{
+            const s=document.querySelector(".dt-scrollable"), r=s.querySelector(".dt-row-"+(count-1));
+            const sr=s.getBoundingClientRect(), rr=r.getBoundingClientRect();
+            const scrollerBottom=sr.top+s.clientTop+s.clientHeight;
+            return {rowTop:rr.top,rowBottom:rr.bottom, viewportTop:sr.top+s.clientTop,viewportBottom:scrollerBottom,clearance:scrollerBottom-rr.bottom,scrollTop:s.scrollTop,scrollHeight:s.scrollHeight,clientHeight:s.clientHeight,scrollLeft:s.scrollLeft};
+        },count);
+        assert.ok(info.rowTop>=info.viewportTop-1 && info.rowBottom<=info.viewportBottom+1,"last row must be fully visible: "+JSON.stringify(info));
+        assert.ok(Math.abs(info.scrollLeft)>0,"horizontal scrolling remains usable");
+        const aligned=await page.evaluate(()=>{
+            const h=document.querySelector(".dt-row-header .dt-cell[data-col-index='1']");
+            const f=document.querySelector(".dt-row-filter .dt-cell[data-col-index='1']");
+            return !h||!f||Math.abs(h.getBoundingClientRect().width-f.getBoundingClientRect().width)<2;
+        });
+        assert.ok(aligned,"header and filter widths must stay aligned");
+        console.log("Report viewport passed:",JSON.stringify({count,cellHeight,nativeView,direction,width,dark,clearance:info.clearance}));
+    } finally {await page.close();}
+}
+(async()=>{
+    const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
+    try {
+        for(const opts of [
+            {count:1,cellHeight:33},
+            {count:2,cellHeight:33,width:480,direction:"rtl",dark:true},
+            {count:80,cellHeight:33},
+            {count:1,cellHeight:35,nativeView:true},
+            {count:80,cellHeight:35,nativeView:true},
+            {count:3,cellHeight:48}
+        ]) await check(browser,opts);
+    } finally {await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

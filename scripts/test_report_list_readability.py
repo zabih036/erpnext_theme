@@ -23,7 +23,7 @@ list_marker = "LIST VIEW READABILITY — Frappe v16 regular document lists"
 assert report.count(report_marker) == 1, "Report readability layer missing/duplicated"
 assert list_view.count(list_marker) == 1, "List readability layer missing/duplicated"
 
-report_layer = report.split(report_marker, 1)[1]
+report_layer, scroll_layer = report.split(report_marker, 1)[1].split("/* REPORT SCROLL VIEWPORT", 1)
 list_layer = list_view.split(list_marker, 1)[1]
 
 # Both DataTable implementations must be covered; the two have different
@@ -75,8 +75,22 @@ assert "var(--st-list-text)" not in report_layer, "Cross-domain list style leaka
 # Cache-bust both modified stylesheets while keeping hook and architecture
 # registrations in exact agreement.
 for name in ("report_and_form_shell.css", "list_view.css"):
-    path = f"/assets/saas_theme/css/{name}?v=3"
+    version = 4 if name == "report_and_form_shell.css" else 3
+    path = f"/assets/saas_theme/css/{name}?v={version}"
     assert hooks.count(path) == 1, f"Missing Desk stylesheet: {path}"
     assert architecture.count(path) == 1, f"Out-of-sync architecture manifest: {path}"
 
-print("Report/Report View/List View readability and filter geometry checks passed.")
+# The dedicated viewport repair may reset historical minimums, but cannot
+# set row/cell heights or widths. Only cell content fills its native parent.
+assert "min-height: 0 !important" in scroll_layer
+assert "padding-bottom: 12px !important" in scroll_layer
+assert "box-sizing: content-box !important" in scroll_layer
+assert "overflow-y: auto !important" in scroll_layer
+for match in re.finditer(r"([^{}]+)\{([^{}]+)\}", scroll_layer, re.S):
+    selector = match.group(1)
+    declarations = match.group(2)
+    if ".dt-row" in selector or ".dt-cell" in selector:
+        assert not re.search(r"(?:^|;)\s*(?:width|max-width|min-width|flex-basis)\s*:", declarations)
+        if ".dt-cell__content" not in selector:
+            assert not re.search(r"(?:^|;)\s*height\s*:", declarations)
+print("Report/Report View/List View readability, native row geometry and viewport checks passed.")
