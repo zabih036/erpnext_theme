@@ -2,14 +2,16 @@
  * Native Awesomplete Link lists portaled from:
  *   1. visible Frappe/Bootstrap dialogs
  *   2. expanded child-table editors
+ *   3. standard form Links above sticky child-grid cells
  * This surface is intentionally scoped to the single temporary class.
  * The lists remain the original Frappe DOM nodes, not duplicate options.
  */
-body > .st-overlay-link-suggestions {
+:is(body > .st-overlay-link-suggestions, .st-overlay-link-suggestions:popover-open) {
 	box-sizing: border-box !important;
 	position: fixed !important;
 	z-index: 15020 !important; /* JS raises dialogs above their own stacking level. */
 	display: block;
+	isolation: isolate !important;
 	list-style: none !important;
 	margin: 0 !important;
 	padding: 6px !important;
@@ -25,12 +27,12 @@ body > .st-overlay-link-suggestions {
 	-webkit-overflow-scrolling: touch;
 }
 
-body > .st-overlay-link-suggestions[hidden],
-body > .st-overlay-link-suggestions.hide {
+:is(body > .st-overlay-link-suggestions, .st-overlay-link-suggestions:popover-open)[hidden],
+:is(body > .st-overlay-link-suggestions, .st-overlay-link-suggestions:popover-open).hide {
 	display: none !important;
 }
 
-body > .st-overlay-link-suggestions > li {
+:is(body > .st-overlay-link-suggestions, .st-overlay-link-suggestions:popover-open) > li {
 	box-sizing: border-box !important;
 	display: block;
 	min-height: 34px;
@@ -45,26 +47,26 @@ body > .st-overlay-link-suggestions > li {
 	overflow-wrap: anywhere;
 }
 
-body > .st-overlay-link-suggestions > li + li {
+:is(body > .st-overlay-link-suggestions, .st-overlay-link-suggestions:popover-open) > li + li {
 	margin-top: 2px !important;
 }
 
-body > .st-overlay-link-suggestions > li:hover,
-body > .st-overlay-link-suggestions > li[aria-selected="true"] {
+:is(body > .st-overlay-link-suggestions, .st-overlay-link-suggestions:popover-open) > li:hover,
+:is(body > .st-overlay-link-suggestions, .st-overlay-link-suggestions:popover-open) > li[aria-selected="true"] {
 	background: var(--st-v7-selected, #eef4ff) !important;
 	color: var(--st-v7-text, var(--text-color, #172033)) !important;
 }
 
-body > .st-overlay-link-suggestions > li :is(strong, p, small, .small) {
+:is(body > .st-overlay-link-suggestions, .st-overlay-link-suggestions:popover-open) > li :is(strong, p, small, .small) {
 	color: inherit !important;
 }
-body > .st-overlay-link-suggestions > li strong {
+:is(body > .st-overlay-link-suggestions, .st-overlay-link-suggestions:popover-open) > li strong {
 	display: block !important;
 	font-weight: 650;
 }
-body > .st-overlay-link-suggestions > li p,
-body > .st-overlay-link-suggestions > li small,
-body > .st-overlay-link-suggestions > li .small {
+:is(body > .st-overlay-link-suggestions, .st-overlay-link-suggestions:popover-open) > li p,
+:is(body > .st-overlay-link-suggestions, .st-overlay-link-suggestions:popover-open) > li small,
+:is(body > .st-overlay-link-suggestions, .st-overlay-link-suggestions:popover-open) > li .small {
 	margin: 2px 0 0;
 	font-size: 12px;
 	line-height: 1.35;

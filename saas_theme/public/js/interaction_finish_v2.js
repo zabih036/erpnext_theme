@@ -229,7 +229,7 @@
 	/* Inline editable-grid Link popup. Frappe v16 moves the UL to .grid-field,
 	   so resolve the REAL list there, then anchor it to input.getBoundingClientRect(). */
 	function isInlineGridInput(input) {
-		return Boolean(input instanceof HTMLInputElement && input.closest(".form-grid .editable-row") && input.closest(".grid-static-col, .grid-field"));
+		return Boolean(input instanceof HTMLInputElement && !input.closest(".form-in-grid") && input.closest(".form-grid .editable-row") && input.closest(".grid-static-col, .grid-field"));
 	}
 
 	function listIsOpen(list) {
@@ -289,7 +289,7 @@
 	}
 
 	function portalGridPopup(input, list) {
-		if (!isInlineGridInput(input) || !listIsOpen(list)) return;
+		if (!isInlineGridInput(input) || !listIsOpen(list) || list.classList.contains("st-overlay-link-suggestions")) return;
 		if (popupPortals.has(list)) {
 			positionGridPopup(list, popupPortals.get(list));
 			return;
@@ -329,7 +329,7 @@
 			if (list && listIsOpen(list)) portalGridPopup(input, list);
 		});
 		for (const [list, meta] of Array.from(popupPortals.entries())) {
-			if (!meta.input?.isConnected || !list.isConnected || !listIsOpen(list)) restoreGridPopup(list);
+			if (!meta.input?.isConnected || !isInlineGridInput(meta.input) || !list.isConnected || !listIsOpen(list)) restoreGridPopup(list);
 		}
 	}
 

@@ -479,7 +479,7 @@
 	background: var(--st-rf-surface) !important;
 	color: var(--st-rf-text) !important;
 	box-shadow: var(--st-rf-shadow-sm) !important;
-	font-size: 14.25px !important;
+	font-size: 15.5px !important;
 }
 
 /* An extra .datatable qualifier ensures the original canonical owner
@@ -492,13 +492,14 @@
 	border-color: var(--st-rf-border) !important;
 }
 
+#page-query-report .report-wrapper .datatable .dt-header .dt-cell__content,
 #page-query-report .report-wrapper .datatable .dt-row-header .dt-cell__content,
 #page-query-report .report-wrapper .datatable .dt-cell--header .dt-cell__content,
 .report-view .datatable-wrapper .dt-row-header .dt-cell__content,
 .report-view .datatable-wrapper .dt-cell--header .dt-cell__content {
 	padding-inline: 10px !important;
 	color: var(--st-rf-title) !important;
-	font-size: 14px !important;
+	font-size: 15px !important;
 	font-weight: 650 !important;
 	line-height: 1.3 !important;
 	letter-spacing: 0 !important;
@@ -510,8 +511,8 @@
 .report-view .datatable-wrapper .dt-row:not(.dt-row-header):not(.dt-row-filter) .dt-cell__content {
 	padding-inline: 9px !important;
 	color: var(--st-rf-text) !important;
-	font-size: 14.25px !important;
-	font-weight: 480 !important;
+	font-size: 15.5px !important;
+	font-weight: 500 !important;
 	line-height: 1.3 !important;
 	font-variant-numeric: tabular-nums !important;
 }
@@ -530,12 +531,21 @@
 	text-underline-offset: 2px !important;
 }
 
+/* Frappe formatters sometimes supply their own smaller text inside cells.
+   Inherit the readable row scale without changing alignment, color, weight,
+   status indicators, or the native virtual row geometry. */
+#page-query-report .report-wrapper .datatable .dt-row:not(.dt-row-header):not(.dt-row-filter) .dt-cell__content :is(a, span, strong, b):not(.indicator-pill),
+.report-view .datatable-wrapper .dt-row:not(.dt-row-header):not(.dt-row-filter) .dt-cell__content :is(a, span, strong, b):not(.indicator-pill) {
+	font-size: inherit !important;
+	line-height: inherit !important;
+}
+
 /* Preserve the dedicated v6.2 zero-padding outer filter cells and utility
    filter hiding. Only the visible input's typography is enlarged. */
 #page-query-report .report-wrapper .datatable .dt-row-filter input.dt-filter,
 .report-view .datatable-wrapper .dt-row-filter input.dt-filter {
 	color: var(--st-rf-text) !important;
-	font-size: 13.5px !important;
+	font-size: 14.5px !important;
 	font-weight: 500 !important;
 	line-height: 1.25 !important;
 }
@@ -562,12 +572,12 @@
 	min-height: 38px !important;
 	height: 38px !important;
 	color: var(--st-rf-text) !important;
-	font-size: 13.5px !important;
+	font-size: 14.5px !important;
 	line-height: 1.35 !important;
 }
 
 .report-view .page-form .btn {
-	font-size: 13.25px !important;
+	font-size: 14px !important;
 }
 
 /* Keep the same readable scale in narrow/RTL report layouts. Let the native
@@ -577,11 +587,11 @@
 	#page-query-report .report-wrapper .datatable .dt-cell--header .dt-cell__content,
 	.report-view .datatable-wrapper .dt-row-header .dt-cell__content,
 	.report-view .datatable-wrapper .dt-cell--header .dt-cell__content {
-		font-size: 13.5px !important;
+		font-size: 14.5px !important;
 	}
 
 	#page-query-report .report-wrapper .datatable .dt-row:not(.dt-row-header):not(.dt-row-filter) .dt-cell__content,
 	.report-view .datatable-wrapper .dt-row:not(.dt-row-header):not(.dt-row-filter) .dt-cell__content {
-		font-size: 13.75px !important;
+		font-size: 14.75px !important;
 	}
 }
