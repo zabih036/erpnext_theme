@@ -157,6 +157,19 @@
 		// card styling without any DOM restructuring.
 		const title = main.querySelector?.(".stcp-dashboard-title");
 		if (!title) return;
+		// A Page script can paint its own pale background on an inner
+		// dashboard root, hiding the Page-wide gradient. Mark only the
+		// closest existing ancestor containing the HR title and at least
+		// two separate metric sections; never mark the Page main itself.
+		let ancestor = title.parentElement;
+		for (let depth = 0; depth < 8 && ancestor && ancestor !== main;
+			depth++, ancestor = ancestor.parentElement) {
+			const sections = ancestor.querySelectorAll?.(".stcp-section-heading") || [];
+			if (sections.length >= 2 && ancestor.querySelector?.(".stcp-metric-card")) {
+				ancestor.classList.add("stcp-dashboard-content");
+				break;
+			}
+		}
 		let parent = title.parentElement;
 		for (let depth = 0; depth < 5 && parent && parent !== main; depth++, parent = parent.parentElement) {
 			if (parent.querySelectorAll?.(".stcp-section-heading")?.length) break;
