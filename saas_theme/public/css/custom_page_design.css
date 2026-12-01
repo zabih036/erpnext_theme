@@ -510,6 +510,18 @@ body .page-container.st-themed-custom-page .page-body .layout-main-section {
 	min-width: 0;
 }
 
+/* Some custom HR scripts add their own tinted inner dashboard root.
+ * Removing that tint on the precisely identified HR content wrapper
+ * prevents it from hiding the one continuous outer Page canvas. */
+body .page-container.st-themed-custom-page .layout-main-section .stcp-dashboard-content {
+	background: transparent !important;
+	background-image: none !important;
+	background-color: transparent !important;
+	box-shadow: none !important;
+	border: 0 !important;
+	min-width: 0;
+}
+
 /* One deliberately raised panel per actual HR section. The JS only
  * marks an existing wrapper containing ONE heading and a genuine
  * metric/table/chart; it never moves DOM nodes or creates nested cards. */
