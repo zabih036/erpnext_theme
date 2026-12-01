@@ -51,12 +51,26 @@ async function check(browser, {count, cellHeight, nativeView=false, direction="l
         },count);
         assert.ok(info.rowTop>=info.viewportTop-1 && info.rowBottom<=info.viewportBottom+1,"last row must be fully visible: "+JSON.stringify(info));
         assert.ok(Math.abs(info.scrollLeft)>0,"horizontal scrolling remains usable");
-        const aligned=await page.evaluate(()=>{
+        // Compare the native header/filter geometry with the exact previous
+        // theme cascade. The standalone DataTable does not include Frappe's
+        // Desk CSS and can have a pre-existing width difference.
+        const geometry=()=>page.evaluate(()=>{
             const h=document.querySelector(".dt-row-header .dt-cell[data-col-index='1']");
             const f=document.querySelector(".dt-row-filter .dt-cell[data-col-index='1']");
-            return !h||!f||Math.abs(h.getBoundingClientRect().width-f.getBoundingClientRect().width)<2;
+            return h&&f ? [h.getBoundingClientRect().width,f.getBoundingClientRect().width] : null;
         });
-        assert.ok(aligned,"header and filter widths must stay aligned");
+        const current=await geometry();
+        // Remove the entire new layer, including its nested comments.
+        const report=read("saas_theme/public/css/report_and_form_shell.css");
+        const newLayer=report.slice(report.indexOf("/* REPORT SCROLL VIEWPORT"));
+        assert.ok(newLayer.length>100);
+        const oldStyle=await page.addStyleTag({content:css.replace(newLayer,"")});
+        const fixedStyle=await page.evaluateHandle(()=>Array.from(document.querySelectorAll("style")).find(s=>s.textContent.includes("REPORT SCROLL VIEWPORT")));
+        await fixedStyle.evaluate(s=>s.disabled=true);
+        const previous=await geometry();
+        await fixedStyle.evaluate(s=>s.disabled=false);
+        await oldStyle.evaluate(s=>s.remove());
+        if(current&&previous) assert.ok(current.every((v,i)=>Math.abs(v-previous[i])<2),"header/filter widths must not change: "+JSON.stringify({current,previous}));
         console.log("Report viewport passed:",JSON.stringify({count,cellHeight,nativeView,direction,width,dark,clearance:info.clearance}));
     } finally {await page.close();}
 }
