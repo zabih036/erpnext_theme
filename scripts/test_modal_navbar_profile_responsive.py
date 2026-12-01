@@ -108,7 +108,7 @@ def main():
     )
     for asset in expected_css:
         assert vals["app_include_css"].count(asset) == 1, asset
-    assert vals["app_include_js"].count("/assets/saas_theme/js/brand_shell.js?v=5") == 1
+    assert vals["app_include_js"].count("/assets/saas_theme/js/brand_shell.js?v=6") == 1
     assert len(set(vals["app_include_css"])) == len(vals["app_include_css"])
     assert len(set(vals["app_include_js"])) == len(vals["app_include_js"])
     assert vals["app_include_css"].index(expected_css[0]) > vals["app_include_css"].index(

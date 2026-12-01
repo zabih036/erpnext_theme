@@ -86,9 +86,10 @@ assert.equal(opened, 1);
 // menus must remain untouched, and reopening must not add duplicate rows.
 let injected = 0;
 let languageRow = null;
+let settingsLabel = "My Settings";
 const settings = {
-    textContent: "Settings",
-    querySelector: () => ({textContent: "Settings"}),
+    get textContent() { return settingsLabel; },
+    querySelector: () => ({textContent: settingsLabel}),
     insertAdjacentElement(position, child) {
         assert.equal(position, "afterend");
         injected++;
@@ -135,6 +136,14 @@ assert.equal(languageRow.className, "es-menu__item st-language-user-menu-item");
 assert.equal(languageRow.children[1].textContent, "Language");
 languageRow.events.click({preventDefault() {},stopPropagation() {}});
 assert.equal(opened, 2, "Both entry points must use the exact same picker");
+settingsLabel = "Settings";
+languageRow = null;
+menuFn(menu);
+assert.equal(injected, 2, "Legacy Settings label remains supported");
+settingsLabel = "Other Settings";
+languageRow = null;
+menuFn(menu);
+assert.equal(injected, 2, "Unrelated menu must not receive a language action");
 
 // A successful server confirmation reloads the whole Desk; exceptions and
 // malformed API responses must never trigger an unconfirmed refresh.

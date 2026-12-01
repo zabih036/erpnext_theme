@@ -113,13 +113,13 @@ def main() -> None:
         "/assets/saas_theme/js/interaction_finish_v2.js?v=13"
     )
     assert css_assets.count("/assets/saas_theme/css/brand_shell.css?v=7") == 1
-    assert js_assets.count("/assets/saas_theme/js/brand_shell.js?v=5") == 1
+    assert js_assets.count("/assets/saas_theme/js/brand_shell.js?v=6") == 1
     assert len(set(css_assets)) == len(css_assets)
     assert len(set(js_assets)) == len(js_assets)
 
     manifest = read(ROOT / "scripts/validate_theme_architecture.py")
     for asset in ("grid_row_selection.css", "grid_row_selection_repair.js",
-                  "brand_shell.css?v=7", "brand_shell.js?v=5"):
+                  "brand_shell.css?v=7", "brand_shell.js?v=6"):
         assert asset in manifest
     print("Grid native selection repair and profile menu identity: source, permission and asset guards passed.")
 

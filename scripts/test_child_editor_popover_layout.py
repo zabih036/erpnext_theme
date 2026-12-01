@@ -41,6 +41,6 @@ assert "/assets/saas_theme/js/desk_identity.js?v=2" in assets["app_include_js"]
 assert assets["app_include_js"].index(
     "/assets/saas_theme/js/interaction_finish_v2.js?v=13"
 ) < assets["app_include_js"].index(
-    "/assets/saas_theme/js/overlay_link_suggestions.js?v=4"
+    "/assets/saas_theme/js/overlay_link_suggestions.js?v=5"
 )
 print("Centered editor, Item Link controls, card styling, and native popup ownership passed.")
