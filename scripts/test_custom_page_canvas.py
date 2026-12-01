@@ -39,6 +39,7 @@ assert "background-image: none !important;" in css
 for token in (
     ".stcp-section-surface {",
     ".stcp-hero-surface {",
+    ".stcp-dashboard-content {",
     ".stcp-section-surface .stcp-metric-card",
     "margin-block: 0 20px !important;",
     "box-shadow: var(--stcp-shadow) !important;",
