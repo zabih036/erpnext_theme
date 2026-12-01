@@ -1825,3 +1825,55 @@ site caches and restart Python web workers; then hard-refresh the browser.
 Merging GitHub alone does not update a running site. Verify Geo is
 absent from Customize, and confirm the HR dashboard's filters/cards/
 tables in both English and RTL on the actual Frappe instance.
+
+### Home: verify the live Sidebar List even with stale theme backend (2026-11-30)
+
+The Home picker previously intersected Frappe boot module entries with
+`saas_theme.home.get_home_sidebar_catalog`, but the live site could
+still display Geo after PRs #10–#12. A computed `Module Def` boot
+entry is **not proof of a Sidebar record**, and a stale custom Python
+worker or outdated cached response must not reauthorize it.
+
+`home_dashboard.js?v=7` now requires two separate approvals, fetched
+together on every Home access refresh: (1) the theme's existing
+`get_home_sidebar_catalog` with custom role and hidden checks; and
+(2) Frappe's built-in permission-aware
+`frappe.client.get_list("Sidebar", fields=["name"], filters=...)`
+for the exact current boot candidates. Only the intersection is
+shown in both Quick Access cards and the Customize modal. No direct
+client navigation to an unlisted Sidebar is introduced. Either
+response failing causes Quick Access to fail closed, never show old
+cards, and notify the picker. Frappe's own computed module navigation
+is unchanged. Custom server permissions and stored preferences remain.
+
+### Custom Pages: semantic presentation of existing HTML
+
+`custom_page_scope.js?v=2` recognizes Frappe Page registration even
+before `locals.Page` has populated, while excluding actual Forms,
+Lists, Reports, Workspaces and Page islands. It uses existing native
+markup **without replacing, moving or wrapping nodes**. A targeted
+childList-only observer rechecks asynchronously rendered sections.
+For HR dashboards it labels section headings, individual numeric KPI
+tiles (by one exact recognized label plus a visible number) and
+the existing multi-button action group. It never changes text,
+data sources, query parameters, events or Page scripts.
+
+`custom_page_design.css?v=2` gives those labels a visible enterprise
+dashboard treatment: colored KPI top rules and consistent tile
+shadows, accent section headings, a grouped action toolbar, refined
+filters and tables, responsive two-column action wrapping, dark
+tokens, RTL logical properties and reduced-motion controls.
+Generic custom Page styles still work when no HR-specific label is
+present. Both files are versioned to avoid cached older presentation.
+
+New regression tests cover a stale server returning Geo while
+`frappe.client.get_list` excludes it, positive Sidebar matches,
+custom Page detection before Page model loading, asynchronous metric
+updates, the action band, and strict Form/Workspace isolation. Full
+GitHub CI must pass before merge.
+
+**Deployment caveat:** Only a real authenticated site can confirm
+which Sidebar records its current user is permitted to list and what
+CSS the HR Page itself injects. The live UX still needs a post-merge
+hard refresh and check after assets rebuild; merely merging GitHub
+does not activate a new asset on the server.

@@ -1,13 +1,11 @@
 /*
- * SaaS Theme — native Frappe Page (custom/scripted Page) styling scope.
+ * Theme-only styling for native scripted Frappe Pages (v16).
  *
- * Frappe v16 Page scripts are registered in locals.Page or
- * frappe.standard_pages and rendered in frappe.pages[route].
- * Unlike Form/List/Report/Workspace, those pages frequently provide their
- * own KPI, form-filter, action and table markup. Mark only an actual Page
- * route so our generic modern surfaces never alter transactional views.
- *
- * No DOM reparenting, injected controls, API overrides or Page script edits.
+ * Classify the current Frappe Page by its route/wrapper, never by title
+ * alone, and enhance the existing DOM presentation in place. Custom pages
+ * often render asynchronously, and each app uses its own metric-card
+ * class names. Semantic labels let us style genuine KPIs and action bands
+ * without rewriting page HTML or touching business logic.
  */
 (() => {
 	"use strict";
@@ -21,32 +19,132 @@
 		"kanban", "gantt", "image", "print", "printview", "login",
 		"flow", "user-settings", "permission-manager", "website",
 	]);
+	const METRICS = new Map(Object.entries({
+		"total employees": "neutral",
+		"active employees": "success",
+		"non-active employees": "neutral",
+		"employees with salary due": "warning",
+		"present": "success",
+		"absent": "warning",
+		"on leave": "neutral",
+		"half day": "neutral",
+		"day off": "neutral",
+		"not marked": "warning",
+	}));
+	const ACTION_LABELS = new Set([
+		"employees", "mark attendance", "leaves", "generate salaries",
+		"salary slips", "salary payable report", "salary payment history",
+	]);
 	let pending = false;
+	let observed = null;
+	let observer = null;
+
+	function eligiblePage() {
+		const page = frappe.container?.page;
+		const route = frappe.get_route?.() || [];
+		const name = route.length === 1 ? String(route[0] || "") : "";
+		if (!name || EXCLUDED.has(name.toLowerCase())) return null;
+		if (page?.getAttribute?.("data-page-route") !== name) return null;
+		const main = page.querySelector?.(".layout-main-section");
+		if (!main || page.querySelector(".form-page, .list-view, .report-wrapper")) return null;
+		const record = window.locals?.Page?.[name];
+		// The router can show the wrapper before locals.Page is populated.
+		// Frappe registers a real Page in frappe.pages[name] when created;
+		// either registration is sufficient, but a mere boot module isn't.
+		const registered = !!(record || frappe.standard_pages?.[name] ||
+			frappe.pages?.[name] === page);
+		// Page islands own their internal component design.
+		if (!registered || record?.island || page.querySelector(".island-page-body")) return null;
+		return {page, main};
+	}
+
+	function decorate(main) {
+		// Only change classes. No node wrapping, moving, cloning, replacing,
+		// synthetic events or overriding Page APIs.
+		main.querySelectorAll("h1, h2, h3, h4").forEach(heading => {
+			const name = (heading.textContent || "").trim();
+			if (!name) return;
+			if (/human resource.*(?:hr|dashboard)/i.test(name)) {
+				heading.classList.add("stcp-dashboard-title");
+			} else {
+				heading.classList.add("stcp-section-heading");
+			}
+		});
+
+		// A customer Page can name its KPI cards 'hr-count', 'summary-box',
+		// or bare <div>s. Find only a compact block containing ONE exact HR
+		// metric label and a displayed numeric value; never style a whole
+		// attendance table or a row containing several metrics.
+		const elements = main.querySelectorAll("span, small, strong, p, div, label");
+		for (const node of elements) {
+			if (node.children.length > 1) continue;
+			const label = (node.textContent || "").trim().replace(/\s+/g, " ").toLowerCase();
+			const tone = METRICS.get(label);
+			if (!tone) continue;
+			let parent = node.parentElement;
+			for (let depth = 0; depth < 4 && parent && parent !== main; depth++, parent = parent.parentElement) {
+				const text = (parent.textContent || "").trim();
+				if (text.length > 220) break;
+				if (!/\d/.test(text)) continue;
+				// A label such as "Non-active Employees" contains the shorter
+				// "active employees" as a substring. That is ONE KPI, not
+				// two: ignore nested prefixes of the exact label.
+				const others = Array.from(METRICS.keys()).filter(key =>
+					key !== label && !label.includes(key) && text.toLowerCase().includes(key));
+				if (others.length) break;
+				parent.classList.add("stcp-metric-card");
+				parent.setAttribute("data-stcp-tone", tone);
+				break;
+			}
+		}
+
+		// The HR action bar is often hand-written rather than Page actions.
+		// Style its EXISTING button container, preserving every listener.
+		const buttons = Array.from(main.querySelectorAll("button, a.btn"));
+		const actions = buttons.filter(btn => ACTION_LABELS.has(
+			(btn.textContent || "").trim().replace(/\s+/g, " ").toLowerCase()));
+		if (actions.length >= 3) {
+			let parent = actions[0].parentElement;
+			for (let depth = 0; depth < 4 && parent && parent !== main; depth++, parent = parent.parentElement) {
+				const found = actions.filter(btn => parent.contains(btn));
+				if (found.length >= 3) {
+					parent.classList.add("stcp-actions");
+					break;
+				}
+			}
+		}
+	}
+
+	function detach() {
+		if (observer) observer.disconnect();
+		observer = null;
+		observed = null;
+	}
 
 	function sync() {
 		pending = false;
-		const page = frappe.container?.page;
-		const route = frappe.get_route?.() || [];
-		// More than one segment belongs to a resource/list/report route, or
-		// a Page island with nested routing that owns its own layout.
-		const name = route.length === 1 ? String(route[0] || "") : "";
-		const normalized = name.toLowerCase();
-		const registered = !!(
-			(window.locals?.Page && window.locals.Page[name]) ||
-			frappe.standard_pages?.[name]
-		);
-		const eligible = !!(
-			name && !EXCLUDED.has(normalized) && registered &&
-			page?.getAttribute?.("data-page-route") === name &&
-			page.querySelector?.(".layout-main-section") &&
-			!page.querySelector(".form-page, .list-view, .report-wrapper")
-		);
-		// Remove a class from the previous Page only when we own it; the
-		// native Page remains mounted and untouched for route return.
+		const result = eligiblePage();
 		document.querySelectorAll(".page-container." + CLASS).forEach(node => {
-			if (node !== page || !eligible) node.classList.remove(CLASS);
+			if (node !== result?.page) node.classList.remove(CLASS);
 		});
-		if (eligible) page.classList.add(CLASS);
+		if (!result) {
+			detach();
+			return;
+		}
+		result.page.classList.add(CLASS);
+		decorate(result.main);
+		if (observed === result.main || !window.MutationObserver) return;
+		detach();
+		observed = result.main;
+		observer = new MutationObserver(records => {
+			// Ignore our own class/attribute styling; only page scripts
+			// adding/replacing actual content require re-decoration.
+			if (records.some(record => record.type === "childList" &&
+				(record.addedNodes.length || record.removedNodes.length))) {
+				schedule();
+			}
+		});
+		observer.observe(result.main, { childList: true, subtree: true });
 	}
 
 	function schedule() {

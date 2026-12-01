@@ -266,3 +266,198 @@
 		transition: none !important;
 	}
 }
+
+/*
+ * Custom Page v2: semantic dashboard presentation.
+ * Supports KPI tiles and action groups rendered without any Frappe card
+ * class, including dynamic HTML sections on the HR dashboard. The paired
+ * controller labels those existing nodes; events/data are never changed.
+ */
+.page-container.st-themed-custom-page .stcp-dashboard-title {
+	display: inline-flex;
+	align-items: center;
+	gap: 9px;
+	margin-block: 4px 13px !important;
+	color: var(--stcp-text);
+	font-size: clamp(23px, 2vw, 28px) !important;
+	font-weight: 780 !important;
+	letter-spacing: -.025em;
+	line-height: 1.25;
+}
+
+.page-container.st-themed-custom-page .stcp-dashboard-title::before {
+	content: "";
+	display: inline-block;
+	flex: 0 0 5px;
+	width: 5px;
+	height: 25px;
+	border-radius: 5px;
+	background: linear-gradient(180deg, var(--stcp-primary), #55b5e0);
+}
+
+.page-container.st-themed-custom-page .stcp-section-heading {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding-block: 2px 4px;
+	padding-inline-start: 13px;
+	margin-block: 27px 11px !important;
+	border-inline-start: 4px solid var(--stcp-primary);
+	border-bottom: none;
+	color: var(--stcp-text);
+	font-size: clamp(16px, 1.4vw, 19px) !important;
+	font-weight: 750 !important;
+	letter-spacing: -.01em;
+	line-height: 1.35;
+}
+
+.page-container.st-themed-custom-page .stcp-actions {
+	display: flex !important;
+	align-items: center;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: 8px !important;
+	max-width: 100%;
+	padding: 12px 14px !important;
+	margin-block: 12px 18px !important;
+	border: 1px solid var(--stcp-border);
+	border-radius: 12px;
+	background: var(--stcp-surface);
+	box-shadow: var(--stcp-shadow);
+}
+
+.page-container.st-themed-custom-page .stcp-actions :is(button, a.btn) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	white-space: normal;
+	min-height: 36px;
+	padding: 7px 13px;
+	border: 1px solid var(--stcp-border);
+	border-radius: 8px;
+	background: var(--stcp-soft);
+	color: var(--stcp-text);
+	font-size: 12.5px;
+	font-weight: 700;
+	line-height: 1.25;
+	box-shadow: none;
+}
+
+.page-container.st-themed-custom-page .stcp-actions :is(button, a.btn):hover {
+	border-color: var(--stcp-primary);
+	background: color-mix(in srgb, var(--stcp-primary) 7%, var(--stcp-surface));
+	color: var(--stcp-primary);
+}
+
+.page-container.st-themed-custom-page .stcp-actions :is(button, a.btn):focus-visible {
+	outline: 2px solid var(--stcp-primary);
+	outline-offset: 2px;
+}
+
+/* One accent and one subtle shadow per metric; avoid the old repeated
+ * inset cards/shadows visible in the screenshot. A semantic tile is never
+ * a row wrapper or a report table because its text is individually checked
+ * by custom_page_scope.js. */
+.page-container.st-themed-custom-page .layout-main-section .stcp-metric-card {
+	--stcp-tone: var(--stcp-primary);
+	box-sizing: border-box;
+	position: relative;
+	min-width: 0;
+	padding: 16px 18px !important;
+	border: 1px solid var(--stcp-border) !important;
+	border-radius: 12px !important;
+	background: linear-gradient(145deg,
+		color-mix(in srgb, var(--stcp-tone) 4%, var(--stcp-surface)),
+		var(--stcp-surface) 48%) !important;
+	box-shadow: 0 2px 11px rgba(23, 45, 77, .055) !important;
+	transition: border-color .18s ease, box-shadow .18s ease !important;
+	overflow: hidden;
+}
+.page-container.st-themed-custom-page .layout-main-section .stcp-metric-card::before {
+	content: "";
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline: 0;
+	height: 3px;
+	background: var(--stcp-tone);
+	opacity: .85;
+}
+.page-container.st-themed-custom-page .layout-main-section .stcp-metric-card[data-stcp-tone="success"] {
+	--stcp-tone: #12866c;
+}
+.page-container.st-themed-custom-page .layout-main-section .stcp-metric-card[data-stcp-tone="warning"] {
+	--stcp-tone: #d97706;
+}
+.page-container.st-themed-custom-page .layout-main-section .stcp-metric-card[data-stcp-tone="neutral"] {
+	--stcp-tone: var(--stcp-primary);
+}
+.page-container.st-themed-custom-page .layout-main-section .stcp-metric-card:hover {
+	border-color: color-mix(in srgb, var(--stcp-tone) 28%, var(--stcp-border)) !important;
+	box-shadow: 0 6px 22px rgba(23, 45, 77, .09) !important;
+}
+.page-container.st-themed-custom-page .layout-main-section .stcp-metric-card :is(
+	.stat-value, .metric-value, .kpi-value, .count, .value, .number
+) {
+	color: var(--stcp-text);
+	font-variant-numeric: tabular-nums;
+	font-size: clamp(24px, 1.9vw, 30px);
+	font-weight: 800;
+	letter-spacing: -.035em;
+	line-height: 1.25;
+}
+.page-container.st-themed-custom-page .layout-main-section .stcp-metric-card :is(
+	.stat-title, .metric-title, .kpi-label, .stat-label, .label
+) {
+	color: var(--stcp-muted);
+	font-size: 12px;
+	font-weight: 650;
+	line-height: 1.4;
+}
+
+.page-container.st-themed-custom-page .layout-main-section > .page-form:not(.hide) {
+	row-gap: 12px;
+	border-color: color-mix(in srgb, var(--stcp-primary) 11%, var(--stcp-border));
+	box-shadow: 0 4px 17px rgba(23, 45, 77, .052);
+}
+
+.page-container.st-themed-custom-page .layout-main-section table:not(.dt-table) {
+	box-shadow: 0 2px 12px rgba(23, 45, 77, .04);
+}
+.page-container.st-themed-custom-page .layout-main-section table:not(.dt-table) thead th {
+	background: color-mix(in srgb, var(--stcp-primary) 5%, var(--stcp-surface));
+	font-size: 12.5px;
+	border-block-end: 1px solid var(--stcp-border);
+}
+.page-container.st-themed-custom-page .layout-main-section table:not(.dt-table) tbody tr:nth-child(even) td {
+	background: color-mix(in srgb, var(--stcp-primary) 1.5%, var(--stcp-surface));
+}
+
+@media (max-width: 900px) {
+	.page-container.st-themed-custom-page .stcp-actions {
+		justify-content: flex-start;
+	}
+	.page-container.st-themed-custom-page .stcp-actions :is(button, a.btn) {
+		flex: 0 1 auto;
+	}
+}
+@media (max-width: 600px) {
+	.page-container.st-themed-custom-page .stcp-actions {
+		padding: 10px !important;
+	}
+	.page-container.st-themed-custom-page .stcp-actions :is(button, a.btn) {
+		flex: 1 1 calc(50% - 8px);
+		min-width: 0;
+	}
+	.page-container.st-themed-custom-page .layout-main-section .stcp-metric-card {
+		padding: 13px 14px !important;
+	}
+	.page-container.st-themed-custom-page .stcp-section-heading {
+		margin-block: 21px 9px !important;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.page-container.st-themed-custom-page .stcp-metric-card {
+		transition: none !important;
+	}
+}

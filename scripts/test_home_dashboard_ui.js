@@ -40,8 +40,11 @@ assert.deepEqual(Array.from(nav, (v) => v.name), []);
 assert.equal(context.saas_theme.home_dashboard.sidebar_access_ready(), false);
 assert.ok(hub.includes('method: "saas_theme.home.get_home_sidebar_catalog"'),
     "Home Quick Access must enumerate actual Sidebar List records on the backend");
-assert.ok(hub.includes("allowed_sidebar_names = new Set(names)"),
-    "Use only the server-approved sidebar identities");
+assert.ok(hub.includes("allowed_sidebar_names = new Set(names.filter(name => records.has(name)))"),
+    "Intersect theme role approval with actual permission-aware Sidebar List records");
+assert.ok(hub.includes('method: "frappe.client.get_list"') &&
+          hub.includes('doctype: "Sidebar"'),
+    "Never trust computed boot modules or stale custom backend alone");
 assert.ok(hub.includes('const quick = [];'),
     "Never briefly display unauthorized sidebar links");
 assert.ok(hub.includes("Your available sidebar modules"));
