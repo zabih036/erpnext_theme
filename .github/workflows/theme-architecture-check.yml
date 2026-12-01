@@ -32,6 +32,7 @@ on:
       - 'scripts/test_home_dashboard.py'
       - 'scripts/test_home_sidebar_catalog.js'
       - 'scripts/test_custom_page_scope.js'
+      - 'scripts/test_custom_page_canvas.py'
       - 'scripts/test_flow_nav_visibility.py'
       - 'scripts/test_home_dashboard_ui.js'
       - 'scripts/test_home_visuals_and_picker.js'
@@ -199,6 +200,7 @@ jobs:
         run: |
           node --check saas_theme/public/js/custom_page_scope.js
           node scripts/test_custom_page_scope.js
+          python3 scripts/test_custom_page_canvas.py
       - name: Validate Home permission and finance analytics
         run: |
           python3 -m py_compile saas_theme/home.py
