@@ -98,6 +98,7 @@ function setupField(surface,type="Link",inline=false){
 	ul.attrs.hidden="";
 	input.attrs["aria-controls"]=ul.attrs.id;
 	input.awesomplete=ul;
+	control.fieldobj={input,awesomplete:{ul}};
 	wrapper.appendChild(ul);control.appendChild(wrapper);
 	surface.appendChild(control);
 	return {input,ul,wrapper,control,surface};
@@ -180,14 +181,14 @@ async function run(){
 	assert.equal(gridField.ul.style.values["z-index"][0],"15020","grid UL is below real dialogs");
 	assert.equal(win.saas_theme.overlay_link_diagnostics().surfaces[0],"grid-editor");
 	// Item suggestions can arrive while the editor is still being opened.
-	// They must migrate from body z-index to their ORIGINAL wrapper when
-	// the editor enters its own top layer, without losing option handlers.
+	// The exact same body UL must enter the browser top layer when
+	// the editor does, without losing option handlers.
 	editor.popoverOpen=true;
 	doc.activeElement=gridField.input;
 	signal("focusin",gridField.input);
 	flush();
-	assert.equal(gridField.ul.parentNode,gridField.wrapper,
-		"pending Link list upgrades from body to native nested popover");
+	assert.equal(gridField.ul.parentNode,body,
+		"pending Link list upgrades to an independent body top-layer popup");
 	assert.equal(gridField.ul.matches(":popover-open"),true);
 	editor.popoverOpen=false;
 	signal("focusin",gridField.input);
@@ -198,13 +199,12 @@ async function run(){
 	flush();
 	signal("awesomplete-close",gridField.input);
 	assert.equal(gridField.ul.parentNode,gridField.wrapper,"hidden grid suggestions return to field");
-	// A native popover GridRowForm must keep its Awesomplete UL INSIDE
-	// its original wrapper; a second top-layer popover gives options
-	// visual priority without detaching native Frappe click handlers.
+	// The original UL must escape the transformed/clipped editor ancestry
+	// while the native input and option handlers remain unchanged.
 	editor.popoverOpen=true;
 	await opened(gridField);
-	assert.equal(gridField.ul.parentNode,gridField.wrapper,
-		"native editor's Link list must not be moved to body");
+	assert.equal(gridField.ul.parentNode,body,
+		"native editor's Link list must be moved to body and promoted");
 	assert.equal(gridField.ul.matches(":popover-open"),true,
 		"Item options must open in a second native top layer");
 	assert.equal(gridField.ul.getAttribute("popover"),"manual");
@@ -221,6 +221,7 @@ async function run(){
 	// The Purchase Invoice Item field can open before Frappe has finished
 	// moving the GridRowForm from an editable table row to <body>. It is
 	// an expanded child editor despite having an .editable-row ancestor.
+	delete nestedExpandedItemField.input.attrs["aria-controls"];
 	await opened(nestedExpandedItemField);
 	assert.equal(nestedExpandedItemField.ul.parentNode,body,
 		"Item Link suggestions must be portaled even in the editor's initial nested state");

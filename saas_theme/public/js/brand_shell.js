@@ -423,20 +423,22 @@
 			const menu = this;
 			if (menu.querySelector(".st-language-user-menu-item")) return;
 			const rows = Array.from(menu.querySelectorAll(".es-menu__item"));
-			const settings = String(__("Settings")).trim();
+			const settings = [__("My Settings"), __("Settings")].map(value => String(value).trim());
 			const reload = String(__("Reload")).trim();
 			const logout = String(__("Logout")).trim();
 			const labels = rows.map((row) => String(
 				row.querySelector(".es-menu__label")?.textContent || row.textContent || ""
 			).replace(/\s+/g, " ").trim());
-			if (!labels.includes(settings) || !labels.includes(reload) || !labels.includes(logout)) {
+			const settings_index = labels.findIndex(value => settings.includes(value));
+			if (settings_index < 0 || !labels.includes(reload) || !labels.includes(logout)) {
 				return; // Never insert into an unrelated Frappe menu.
 			}
-			const settings_row = rows[labels.indexOf(settings)];
+			const settings_row = rows[settings_index];
 			const row = document.createElement("button");
 			row.type = "button";
 			row.className = "es-menu__item st-language-user-menu-item";
 			row.setAttribute("role", "menuitem");
+			row.setAttribute("tabindex", "-1");
 			const icon = document.createElement("span");
 			icon.className = "st-language-user-menu-icon";
 			icon.innerHTML = language_icon();

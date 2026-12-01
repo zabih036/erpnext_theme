@@ -7,11 +7,11 @@
  * independently scrolling .modal-body. A high z-index INSIDE either clipped
  * subtree cannot show the list above the sheet/dialog.
  *
- * For standard form Links and visible dialogs, move the SAME Awesomplete
- * UL to body; for an expanded native editor promote it to the top layer
- * without detaching it. On
- * close/route change, return it to its ORIGINAL place with the native
- * listeners, aria attributes and per-field instance unchanged.
+ * Move only the SAME native Awesomplete UL to body. For an expanded
+ * native editor, also promote that UL to its own browser top layer.
+ * This escapes transformed, clipped grid ancestors and avoids inheriting
+ * their width constraints. The input/editor never move. Restore the UL
+ * to its original parent on close; native selection handlers survive.
  *
  * Do not touch inline editable grid popups: interaction_finish_v2.js owns
  * their independent portal lifecycle.
@@ -37,7 +37,10 @@
 			return { element: dialog, dialog: true };
 		}
 		const editor = input?.closest?.(GRID_SELECTOR);
-		if (editor) return { element: editor, dialog: false };
+		if (editor) {
+			if (window.getComputedStyle(editor).visibility === "hidden") return null;
+			return { element: editor, dialog: false };
+		}
 		const form = input?.closest?.(".form-page");
 		if (form && !input.closest(".form-grid, .grid-field, .form-in-grid") &&
 			!document.querySelector?.(".modal.show, .form-in-grid.st-v7-grid-editor:popover-open")) {
@@ -48,7 +51,9 @@
 
 	function eligibleInput(input) {
 		if (!(input instanceof HTMLInputElement) || !input.isConnected) return false;
-		if (!input.closest(FIELD_SELECTOR)) return false;
+		if (!input.closest(FIELD_SELECTOR) &&
+			!(input.closest(".form-in-grid") && input.closest(".awesomplete") &&
+				input.hasAttribute("data-target"))) return false;
 		// An expanded GridRowForm can still be nested beneath .editable-row
 		// during the first Frappe paint, before interaction_finish_v2 portals
 		// its editor to <body>. Do not reject its Item Link as an inline cell.
@@ -63,6 +68,13 @@
 
 	function ownList(input) {
 		const wrapper = input.closest(".awesomplete");
+		// Frappe BaseControl exposes wrapper.fieldobj; the Link instance
+		// owns the exact Awesomplete list even when its DOM has moved.
+		// Do not accidentally choose the background inline Item list.
+		const field = input.closest(FIELD_SELECTOR)?.fieldobj;
+		const native = field?.awesomplete?.ul;
+		if (native?.isConnected && (field.input === input || field.$input?.[0] === input) &&
+			!native.classList.contains("st-v7-inline-grid-popup")) return native;
 		const controlled = input.getAttribute("aria-controls") || input.getAttribute("aria-owns");
 		const list = controlled && document.getElementById(controlled);
 		// Explicit native association survives relocation outside the wrapper.
@@ -149,16 +161,12 @@
 			if (list.matches(":popover-open")) list.hidePopover();
 			if (meta.previousPopover == null) list.removeAttribute("popover");
 			else list.setAttribute("popover", meta.previousPopover);
-		} else {
-			if (meta.marker.parentNode === meta.parent) {
-				meta.parent.insertBefore(list, meta.marker);
-			} else if (meta.parent.isConnected) {
-				meta.parent.appendChild(list);
-			} else {
-				list.remove();
-			}
-			meta.marker.remove();
 		}
+		if (meta.parent.isConnected) {
+			if (meta.marker.parentNode === meta.parent) meta.parent.insertBefore(list, meta.marker);
+			else meta.parent.appendChild(list);
+		} else list.remove();
+		meta.marker.remove();
 		list.classList.remove(PORTAL_CLASS, "st-overlay-from-modal");
 		if (meta.style === null) list.removeAttribute("style");
 		else list.setAttribute("style", meta.style);
@@ -169,7 +177,7 @@
 		const list = ownList(input);
 		if (!list || !open(list) || list.classList.contains("st-v7-inline-grid-popup")) return;
 		const surface = surfaceFor(input);
-		if (!surface || (surface.normal && document.activeElement !== input)) return;
+		if (!surface || (!surface.dialog && document.activeElement !== input)) return;
 		const topLayer = !surface.dialog && !surface.normal &&
 			surface.element.matches(":popover-open") &&
 			typeof list.showPopover === "function" &&
@@ -177,10 +185,11 @@
 		const known = portals.get(list);
 		if (known) {
 			if (known.input !== input || known.surface.element !== surface.element ||
-				known.topLayer !== topLayer) {
+				known.topLayer !== topLayer || (topLayer && !list.matches(":popover-open")) ||
+				list.parentNode !== document.body) {
 				// An async Link lookup may open just before GridRowForm enters
 				// the browser top layer. Upgrade that existing body popup
-				// to a nested top-layer UL rather than leaving it behind.
+				// to an independent body top-layer UL rather than leaving it behind.
 				restore(list);
 			} else {
 				position(list, known);
@@ -191,13 +200,16 @@
 		const parent = list.parentNode;
 		const style = list.getAttribute("style");
 		const previousPopover = topLayer ? list.getAttribute("popover") : null;
-		const meta = { input, surface, parent, style, topLayer: false, marker: null };
+		const marker = document.createComment("st-overlay-native-awesomplete");
+		const meta = { input, surface, parent, style, topLayer: false, marker };
+		parent.insertBefore(marker, list);
 		list.classList.add(PORTAL_CLASS);
 		if (surface.dialog) list.classList.add("st-overlay-from-modal");
+		// Move the list, never the input. Frappe's option click handlers
+		// and Awesomplete.ul are attached to this same node.
+		document.body.appendChild(list);
+		position(list, meta);
 		if (topLayer) {
-			// Keep Awesomplete's UL inside its ORIGINAL wrapper so the
-			// Frappe input's DOM ancestry and native option events remain
-			// intact. A second top-layer popover stacks above the editor.
 			list.setAttribute("popover", "manual");
 			try {
 				list.showPopover();
@@ -207,12 +219,6 @@
 				if (previousPopover == null) list.removeAttribute("popover");
 				else list.setAttribute("popover", previousPopover);
 			}
-		}
-		if (!meta.topLayer) {
-			const marker = document.createComment("st-overlay-native-awesomplete");
-			parent.insertBefore(marker, list);
-			meta.marker = marker;
-			document.body.appendChild(list);
 		}
 		portals.set(list, meta);
 		position(list, meta);
@@ -224,7 +230,7 @@
 			const current = surfaceFor(meta.input);
 			if (!meta.input.isConnected || !meta.surface.element?.isConnected ||
 				!open(list) || !current || current.element !== meta.surface.element ||
-				(meta.surface.normal && document.activeElement !== meta.input) ||
+				(!meta.surface.dialog && document.activeElement !== meta.input) ||
 				!meta.input.getBoundingClientRect().width) {
 				restore(list);
 			} else {
@@ -274,9 +280,14 @@
 
 	document.addEventListener("focusin", event => {
 		for (const [list, meta] of Array.from(portals)) {
-			if (meta.surface.normal && meta.input !== event.target) restore(list);
+			if (!meta.surface.dialog && meta.input !== event.target) restore(list);
 		}
 		if (eligibleInput(event.target) || portals.size) schedule();
+	}, true);
+
+	// A row editor can enter/leave the top layer after async Link results.
+	document.addEventListener("toggle", event => {
+		if (event.target?.matches?.(".form-in-grid")) schedule();
 	}, true);
 
 	document.addEventListener("input", event => {
@@ -321,7 +332,9 @@
 			if (records.some(record => {
 				const target = record.target;
 				if (record.type === "attributes") {
-					return target?.matches?.("ul, [role='listbox']") &&
+					if (target?.matches?.(".form-in-grid, .modal")) return true;
+					return record.attributeName === "hidden" &&
+						target?.matches?.("ul, [role='listbox']") &&
 						(target.closest?.(".awesomplete") || portals.has(target));
 				}
 				return Array.from(record.addedNodes || []).some(node =>
@@ -334,7 +347,7 @@
 		});
 		observer.observe(document.body, {
 			subtree: true, childList: true, attributes: true,
-			attributeFilter: ["hidden"],
+			attributeFilter: ["hidden", "class", "popover"],
 		});
 	}
 
@@ -352,5 +365,12 @@
 		surfaces: Array.from(portals.values()).map(meta =>
 			meta.surface.dialog ? "modal" : meta.surface.normal ? "form" : "grid-editor"
 		),
+		menus: Array.from(portals, ([list, meta]) => ({
+			field: meta.input.getAttribute("data-fieldname"),
+			top_layer: meta.topLayer && list.matches(":popover-open"),
+			body_portal: list.parentNode === document.body,
+			input_rect: meta.input.getBoundingClientRect(),
+			menu_rect: list.getBoundingClientRect(),
+		})),
 	});
 })();

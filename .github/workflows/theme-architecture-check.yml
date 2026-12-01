@@ -17,6 +17,7 @@ on:
       - 'scripts/test_report_list_readability.py'
       - 'scripts/test_grid_currency_link_icon_visibility.py'
       - 'scripts/test_overlay_link_suggestions.js'
+      - 'scripts/test_expanded_link_browser.js'
       - 'scripts/test_grid_external_link_popup.js'
       - 'scripts/test_native_grid_editor_popover.js'
       - 'scripts/test_desk_identity.js'
@@ -155,6 +156,10 @@ jobs:
           node --check saas_theme/public/js/overlay_link_suggestions.js
           node scripts/test_native_grid_editor_popover.js
           node scripts/test_grid_editor_focus.js
+      - name: Verify actual Chromium expanded Link popup geometry and selection
+        run: |
+          npm install --prefix "$RUNNER_TEMP/theme-browser" --no-package-lock playwright@1.56.1
+          NODE_PATH="$RUNNER_TEMP/theme-browser/node_modules" CHROME_BIN="$(command -v google-chrome || command -v chromium)" node scripts/test_expanded_link_browser.js
       - name: Verify Item Link focus and caret survive grid editor portal
         run: |
           node --check saas_theme/public/js/interaction_finish_v2.js
