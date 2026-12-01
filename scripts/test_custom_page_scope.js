@@ -39,15 +39,35 @@ const buttons=["Employees","Mark Attendance","Leaves","Generate Salaries"].map(l
 });
 actionBar.contains=button=>buttons.includes(button);
 const main=elem();
-card.parentElement=main;actionBar.parentElement=main;
+const sectionSurface=elem("Today's Attendance\\nPresent 0");
+sectionSurface.parentElement=main;
+section.parentElement=sectionSurface;
+card.parentElement=sectionSurface;
+sectionSurface.querySelectorAll=selector=>{
+	if(selector===".stcp-section-heading")return [section];
+	throw Error("Unexpected section selector "+selector);
+};
+sectionSurface.querySelector=selector=>{
+	if(selector.includes(".stcp-metric-card"))return card;
+	return null;
+};
+const hero=elem("Human Resource (HR) Dashboard");
+hero.parentElement=main;header.parentElement=hero;actionBar.parentElement=hero;
+hero.querySelectorAll=selector=>{
+	if(selector===".stcp-section-heading")return [];
+	throw Error("Unexpected hero selector "+selector);
+};
+hero.querySelector=selector=>selector===".stcp-actions"?actionBar:null;
 const headingNodes=[header,section];
 const metricNodes=[label];
 main.querySelectorAll=selector=>{
 	if(selector==="h1, h2, h3, h4")return headingNodes;
 	if(selector==="span, small, strong, p, div, label")return metricNodes;
 	if(selector==="button, a.btn")return buttons;
+	if(selector===".stcp-section-heading")return [section];
 	throw Error("Unexpected custom Page selector "+selector);
 };
+main.querySelector=selector=>selector===".stcp-dashboard-title"?header:null;
 
 function page(name,body) {
 	const p=elem();
@@ -110,6 +130,12 @@ assert.equal(card.classList.contains("stcp-metric-card"),true,
 assert.equal(card.attrs["data-stcp-tone"],"success");
 assert.equal(actionBar.classList.contains("stcp-actions"),true,
 	"Existing HR navigation actions must be styled as one responsive group");
+assert.equal(sectionSurface.classList.contains("stcp-section-surface"),true,
+	"Actual section wrapper must receive a single elevated surface");
+assert.equal(hero.classList.contains("stcp-hero-surface"),true,
+	"Existing heading/actions wrapper must become a unified dashboard hero");
+assert.equal(main.classList.contains("stcp-section-surface"),false,
+	"Never apply a section card to the whole custom Page");
 assert.equal(observer.target,main);
 assert.equal(observer.opts.subtree,true);
 assert.equal(observer.opts.childList,true);
@@ -152,6 +178,7 @@ for(const required of [
 	".layout-main-section > .page-form",
 	".stcp-dashboard-title", ".stcp-section-heading",
 	".stcp-metric-card", ".stcp-actions",
+	".stcp-section-surface", ".stcp-hero-surface",
 	'[data-stcp-tone="success"]', '[data-stcp-tone="warning"]',
 	"table:not(.dt-table)",".btn:focus-visible",
 	"@media (max-width: 600px)",
