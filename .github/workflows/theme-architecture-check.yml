@@ -15,6 +15,7 @@ on:
       - 'scripts/test_stability_runtime.js'
       - 'scripts/test_report_filter_geometry.js'
       - 'scripts/test_report_list_readability.py'
+      - 'scripts/test_report_scroll_browser.js'
       - 'scripts/test_grid_currency_link_icon_visibility.py'
       - 'scripts/test_overlay_link_suggestions.js'
       - 'scripts/test_expanded_link_browser.js'
@@ -140,6 +141,10 @@ jobs:
           node scripts/test_report_filter_geometry.js
       - name: Validate List and Report View readability without DataTable geometry changes
         run: python3 scripts/test_report_list_readability.py
+      - name: Verify real Frappe DataTable report scroll viewport
+        run: |
+          npm install --prefix "$RUNNER_TEMP/report-browser" --no-package-lock playwright@1.56.1 frappe-datatable@1.22.0 sortablejs@1.15.6
+          NODE_PATH="$RUNNER_TEMP/report-browser/node_modules" CHROME_BIN="$(command -v google-chrome || command -v chromium)" node scripts/test_report_scroll_browser.js
       - name: Validate inline Currency amounts and Link Clear icons
         run: python3 scripts/test_grid_currency_link_icon_visibility.py
       - name: Validate native dropdown options over modals and expanded child-row editors
