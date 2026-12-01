@@ -1877,3 +1877,55 @@ which Sidebar records its current user is permitted to list and what
 CSS the HR Page itself injects. The live UX still needs a post-merge
 hard refresh and check after assets rebuild; merely merging GitHub
 does not activate a new asset on the server.
+
+### Custom Page v3 — coherent background canvas and independent HR panels (1 Dec 2026)
+
+After PR #13, the HR dashboard displayed improved KPI colors and headings
+but its sections were still floating on a large, flat pale background.
+The theme's late `precision.css` declares
+`[data-theme="light"] .page-container/.page-body/.layout-main-section
+{ background-color:#fff!important; }`, while the earlier custom
+Page design attempted to set a shared `--stcp-bg` surface. Those
+competing styles and nested Page wrappers prevented a consistent
+background. PR #13 also styled **individual metric tiles** but never
+contained their parent sections as coherent panels.
+
+`custom_page_design.css?v=3` gives only
+`.page-container.st-themed-custom-page` a subdued, professional
+off-white gradient canvas with a high-specificity
+`background-color:...!important` rule. Its inner Frappe Page
+wrappers are made transparent at equal/higher specificity, allowing
+one continuous background instead of disjoint layers. The existing
+Page header remains unchanged.
+
+`custom_page_scope.js?v=3` classifies a section **only when an
+existing ancestor contains exactly one decorated section heading and
+a real metric, table or chart**. It adds `stcp-section-surface` to that
+existing wrapper; it never creates, moves, duplicates or replaces
+nodes. This avoids painting the entire dashboard as an enormous
+nested white card. It also tags an existing heading-and-actions
+container as `stcp-hero-surface` when one exists and doesn't contain
+any later KPI section; otherwise the original title/action bar is
+left separate. When the Page app adds its own tinted root that contains
+the HR title and multiple metric sections, the controller labels
+that closest original wrapper `stcp-dashboard-content` and makes
+its background transparent so it cannot mask the outer gradient.
+No Frappe nodes are moved or recreated. Section cards have one border, white surface, gentle
+shadow, compact heading/description rhythm and inset understated KPI
+tiles. The payroll summary/processing labels are included so those
+metrics receive consistent visual treatment beyond the first screen.
+Light/dark, desktop/mobile, RTL logical alignment, reduced-motion and
+print are covered without changing business calculations.
+
+The full theme architecture validator still owns stylesheet ordering;
+no protected asset was reordered. Runtime tests exercise section
+tagging, existing HR controls and Form/Workspace exclusion.
+`scripts/test_custom_page_canvas.py` explicitly tests the scoped
+background override against `precision.css` and verifies dark,
+mobile and print isolation.
+
+**Acceptance:** Merge and deploy the theme assets, hard-refresh,
+then inspect the HR dashboard from the first filter row through
+the final payroll summary in English and Pashto. The exact site
+Page HTML is not in this theme repository, so a successful CI run
+does not establish live pixel fidelity.

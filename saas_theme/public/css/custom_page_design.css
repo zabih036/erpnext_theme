@@ -461,3 +461,207 @@
 		transition: none !important;
 	}
 }
+
+/* ================================================================
+ * CUSTOM PAGE V3 — COHESIVE ENTERPRISE CANVAS AND SECTION SURFACES
+ *
+ * The theme's late precision.css explicitly paints .page-container,
+ * .page-body and .layout-main-section WHITE with !important. Those
+ * overrides defeated the earlier custom page background declarations
+ * and created the inconsistent, flat canvas in the HR screenshots.
+ *
+ * Override the background only on an active scripted Page, with a
+ * higher-specificity rule. No changes to Forms, Lists, Reports,
+ * native Workspaces, standard Page headers or Frappe table logic.
+ * ================================================================ */
+body .page-container.st-themed-custom-page {
+	--stcp-bg: #f7f9fc;
+	--stcp-surface: #fff;
+	--stcp-soft: #f5f8fd;
+	--stcp-border: #e2e9f2;
+	--stcp-shadow: 0 7px 24px rgba(24, 45, 72, .055), 0 1px 3px rgba(24, 45, 72, .025);
+	background-color: var(--stcp-bg) !important;
+	background-image:
+		radial-gradient(ellipse 58% 330px at 12% 0%, rgba(205, 227, 255, .38), transparent 86%),
+		linear-gradient(180deg, #f9fbff 0%, #f5f8fc 50%, #f7f9fc 100%) !important;
+	background-repeat: no-repeat !important;
+	background-size: 100% auto !important;
+	color: var(--stcp-text);
+}
+
+/* precision.css and dark.css paint each inner Page container separately
+ * using !important; turn those layers transparent only for this Page
+ * so the single professional canvas above remains continuous. */
+body .page-container.st-themed-custom-page :is(
+	.page-body, .page-body > .container, .layout-main,
+	.layout-main-section-wrapper, .layout-main-section
+) {
+	background-color: transparent !important;
+	background-image: none !important;
+}
+
+body .page-container.st-themed-custom-page .page-body {
+	min-height: calc(100dvh - 60px);
+}
+body .page-container.st-themed-custom-page .page-body .layout-main-section {
+	box-sizing: border-box;
+	padding: clamp(15px, 1.7vw, 28px) !important;
+	padding-block-end: 36px !important;
+	min-width: 0;
+}
+
+/* Some custom HR scripts add their own tinted inner dashboard root.
+ * Removing that tint on the precisely identified HR content wrapper
+ * prevents it from hiding the one continuous outer Page canvas. */
+body .page-container.st-themed-custom-page .layout-main-section .stcp-dashboard-content {
+	background: transparent !important;
+	background-image: none !important;
+	background-color: transparent !important;
+	box-shadow: none !important;
+	border: 0 !important;
+	min-width: 0;
+}
+
+/* One deliberately raised panel per actual HR section. The JS only
+ * marks an existing wrapper containing ONE heading and a genuine
+ * metric/table/chart; it never moves DOM nodes or creates nested cards. */
+body .page-container.st-themed-custom-page .layout-main-section .stcp-section-surface {
+	box-sizing: border-box;
+	min-width: 0;
+	max-width: 100%;
+	padding: clamp(16px, 1.6vw, 24px) !important;
+	margin-block: 0 20px !important;
+	border: 1px solid var(--stcp-border) !important;
+	border-radius: 16px !important;
+	background: var(--stcp-surface) !important;
+	box-shadow: var(--stcp-shadow) !important;
+	overflow: visible;
+}
+
+/* Avoid the old repeated blue side bars and large blank vertical spaces.
+ * The section title lives within its panel, then body copy and metrics
+ * follow with an intentional, compact rhythm. */
+body .page-container.st-themed-custom-page .stcp-section-surface > .stcp-section-heading,
+body .page-container.st-themed-custom-page .stcp-section-surface .stcp-section-heading {
+	margin-block: 0 8px !important;
+	padding-inline-start: 12px;
+	font-size: clamp(16px, 1.25vw, 19px) !important;
+	border-inline-start-width: 3px;
+}
+body .page-container.st-themed-custom-page .stcp-section-surface .stcp-section-heading + :is(p, small, .text-muted) {
+	margin-block: 0 16px !important;
+	font-size: 12.5px;
+	line-height: 1.6;
+}
+body .page-container.st-themed-custom-page .stcp-section-surface .stcp-metric-card {
+	border: 1px solid color-mix(in srgb, var(--stcp-border) 82%, var(--stcp-surface)) !important;
+	background: linear-gradient(155deg,
+		color-mix(in srgb, var(--stcp-tone, var(--stcp-primary)) 3%, var(--stcp-soft)),
+		var(--stcp-surface) 80%) !important;
+	box-shadow: 0 1px 4px rgba(24, 45, 72, .04) !important;
+}
+body .page-container.st-themed-custom-page .stcp-section-surface .stcp-metric-card:hover {
+	box-shadow: 0 5px 14px rgba(24, 45, 72, .085) !important;
+}
+
+/* A supplied Page header wrapper is used as a proper hero surface.
+ * On Pages without one, the original heading and toolbar remain intact,
+ * and the section styling still applies independently. */
+body .page-container.st-themed-custom-page .layout-main-section .stcp-hero-surface {
+	box-sizing: border-box;
+	min-width: 0;
+	max-width: 100%;
+	margin-block: 0 20px !important;
+	padding: clamp(16px, 1.8vw, 24px) !important;
+	border: 1px solid var(--stcp-border) !important;
+	border-radius: 16px !important;
+	background:
+		radial-gradient(ellipse at 100% 0%, rgba(208, 229, 255, .33), transparent 52%),
+		var(--stcp-surface) !important;
+	box-shadow: var(--stcp-shadow) !important;
+}
+body .page-container.st-themed-custom-page .stcp-hero-surface .stcp-dashboard-title {
+	margin-block: 0 8px !important;
+}
+body .page-container.st-themed-custom-page .stcp-hero-surface .stcp-actions {
+	margin-block: 12px 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+/* Where the HR script does not offer a common hero wrapper, the existing
+ * action bar itself reads as a contained, subtle white toolbar. */
+body .page-container.st-themed-custom-page .layout-main-section .stcp-actions:not(.stcp-hero-surface *) {
+	background: var(--stcp-surface) !important;
+	border-color: var(--stcp-border) !important;
+	box-shadow: 0 2px 12px rgba(24, 45, 72, .045) !important;
+}
+body .page-container.st-themed-custom-page .stcp-dashboard-title {
+	margin-block-start: 3px !important;
+}
+body .page-container.st-themed-custom-page .layout-main-section > .page-form:not(.hide) {
+	margin-block: 0 18px !important;
+	background: var(--stcp-surface) !important;
+	border: 1px solid var(--stcp-border) !important;
+	box-shadow: var(--stcp-shadow) !important;
+}
+
+/* Keep tables inside one elevated section, not a card inside a card
+ * with another thick outline and shadow. */
+body .page-container.st-themed-custom-page .stcp-section-surface table:not(.dt-table) {
+	margin-block: 12px !important;
+	box-shadow: none !important;
+	border-color: var(--stcp-border) !important;
+}
+
+/* Frappe dark mode inherits its palette, instead of forcing the light
+ * canvas, pale cards or low-contrast blue overlays onto dark screens. */
+[data-theme="dark"] body .page-container.st-themed-custom-page {
+	--stcp-bg: #111b2b;
+	--stcp-surface: var(--fg-color, #1d293b);
+	--stcp-soft: #243247;
+	--stcp-border: #334155;
+	--stcp-shadow: 0 9px 24px rgba(0, 0, 0, .22);
+	background-color: var(--stcp-bg) !important;
+	background-image:
+		radial-gradient(ellipse 60% 350px at 15% 0%, rgba(38, 80, 130, .2), transparent 85%),
+		linear-gradient(180deg, #172338 0%, #111b2b 78%) !important;
+}
+[data-theme="dark"] body .page-container.st-themed-custom-page .stcp-hero-surface {
+	background: linear-gradient(130deg, var(--stcp-surface), #1d3048) !important;
+}
+[data-theme="dark"] body .page-container.st-themed-custom-page .stcp-section-surface .stcp-metric-card {
+	background: linear-gradient(145deg, var(--stcp-soft), var(--stcp-surface)) !important;
+}
+@media (max-width: 900px) {
+	body .page-container.st-themed-custom-page .layout-main-section .stcp-section-surface,
+	body .page-container.st-themed-custom-page .layout-main-section .stcp-hero-surface {
+		margin-block-end: 14px !important;
+		padding: 16px !important;
+	}
+}
+@media (max-width: 600px) {
+	body .page-container.st-themed-custom-page .page-body .layout-main-section {
+		padding: 12px !important;
+	}
+	body .page-container.st-themed-custom-page .layout-main-section .stcp-section-surface,
+	body .page-container.st-themed-custom-page .layout-main-section .stcp-hero-surface {
+		padding: 13px !important;
+		border-radius: 12px !important;
+	}
+	body .page-container.st-themed-custom-page .stcp-section-surface .stcp-metric-card {
+		min-width: 0;
+	}
+}
+@media print {
+	body .page-container.st-themed-custom-page {
+		background: #fff !important;
+	}
+	body .page-container.st-themed-custom-page .stcp-section-surface,
+	body .page-container.st-themed-custom-page .stcp-hero-surface {
+		box-shadow: none !important;
+		break-inside: avoid;
+	}
+}

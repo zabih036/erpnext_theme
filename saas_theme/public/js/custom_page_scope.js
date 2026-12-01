@@ -30,6 +30,19 @@
 		"half day": "neutral",
 		"day off": "neutral",
 		"not marked": "warning",
+		"expected monthly ctc": "neutral",
+		"total salary earned": "neutral",
+		"total paid on month's slips": "success",
+		"month outstanding": "warning",
+		"attendance deductions": "warning",
+		"other settlements": "neutral",
+		"paid during selected month": "neutral",
+		"all months outstanding": "warning",
+		"all months credits": "neutral",
+		"employees with posted salary": "success",
+		"draft slips": "neutral",
+		"active employees without slip": "warning",
+		"active employees missing salary setup": "warning",
 	}));
 	const ACTION_LABELS = new Set([
 		"employees", "mark attendance", "leaves", "generate salaries",
@@ -111,6 +124,58 @@
 					parent.classList.add("stcp-actions");
 					break;
 				}
+			}
+		}
+		decorateSurfaces(main);
+	}
+
+	// Most scripted Pages build their sections in plain divs, not cards.
+	// Group the original section wrapper when it contains exactly one
+	// section heading plus actual metrics, tables or charts. Do not move
+	// content, wrap form fields or treat the entire Page as one panel.
+	function decorateSurfaces(main) {
+		for (const heading of main.querySelectorAll(".stcp-section-heading")) {
+			let parent = heading.parentElement;
+			for (let depth = 0; depth < 6 && parent && parent !== main; depth++, parent = parent.parentElement) {
+				const headings = parent.querySelectorAll?.(".stcp-section-heading") || [];
+				// Never decorate an ancestor that contains multiple HR
+				// sections; that would recreate the giant nested sheet.
+				if (headings.length > 1) break;
+				const content = parent.querySelector?.(
+					".stcp-metric-card, table, .datatable, .chart-container, canvas"
+				);
+				if (headings.length === 1 && content) {
+					parent.classList.add("stcp-section-surface");
+					break;
+				}
+			}
+		}
+
+		// Prefer one coherent heading-and-actions hero if the Page script
+		// already provides a wrapper. Avoid a wrapper containing later KPI
+		// sections. If it doesn't exist, heading/actions retain their own
+		// card styling without any DOM restructuring.
+		const title = main.querySelector?.(".stcp-dashboard-title");
+		if (!title) return;
+		// A Page script can paint its own pale background on an inner
+		// dashboard root, hiding the Page-wide gradient. Mark only the
+		// closest existing ancestor containing the HR title and at least
+		// two separate metric sections; never mark the Page main itself.
+		let ancestor = title.parentElement;
+		for (let depth = 0; depth < 8 && ancestor && ancestor !== main;
+			depth++, ancestor = ancestor.parentElement) {
+			const sections = ancestor.querySelectorAll?.(".stcp-section-heading") || [];
+			if (sections.length >= 2 && ancestor.querySelector?.(".stcp-metric-card")) {
+				ancestor.classList.add("stcp-dashboard-content");
+				break;
+			}
+		}
+		let parent = title.parentElement;
+		for (let depth = 0; depth < 5 && parent && parent !== main; depth++, parent = parent.parentElement) {
+			if (parent.querySelectorAll?.(".stcp-section-heading")?.length) break;
+			if (parent.querySelector?.(".stcp-actions")) {
+				parent.classList.add("stcp-hero-surface");
+				break;
 			}
 		}
 	}
