@@ -1906,7 +1906,11 @@ nodes. This avoids painting the entire dashboard as an enormous
 nested white card. It also tags an existing heading-and-actions
 container as `stcp-hero-surface` when one exists and doesn't contain
 any later KPI section; otherwise the original title/action bar is
-left separate. Section cards have one border, white surface, gentle
+left separate. When the Page app adds its own tinted root that contains
+the HR title and multiple metric sections, the controller labels
+that closest original wrapper `stcp-dashboard-content` and makes
+its background transparent so it cannot mask the outer gradient.
+No Frappe nodes are moved or recreated. Section cards have one border, white surface, gentle
 shadow, compact heading/description rhythm and inset understated KPI
 tiles. The payroll summary/processing labels are included so those
 metrics receive consistent visual treatment beyond the first screen.
