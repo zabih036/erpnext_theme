@@ -181,15 +181,14 @@
    DATE / DATETIME / TIME
    Add the visual cue shown in the reference without JS.
    ========================================================= */
-.form-page .frappe-control[data-fieldtype="Date"] input.form-control,
-.form-layout .frappe-control[data-fieldtype="Date"] input.form-control,
-.form-page .frappe-control[data-fieldtype="Datetime"] input.form-control,
-.form-layout .frappe-control[data-fieldtype="Datetime"] input.form-control {
-	padding-left: 36px !important;
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7c90' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E") !important;
-	background-repeat: no-repeat !important;
-	background-position: 11px center !important;
-	background-size: 15px 15px !important;
+/* Date/Datetime are native text controls. Do not reserve an invisible
+   calendar-icon gutter. Keep the same inset as adjacent text fields.
+   Exclude compact inline cells, which have their own grid padding. */
+body :is(.form-page, .form-layout, .std-form-layout, .modal, .form-in-grid, .page-form)
+.frappe-control:is([data-fieldtype="Date"], [data-fieldtype="Datetime"])
+input:is(.form-control, .input-with-feedback):not(.grid-static-col *) {
+	padding-inline: 10px !important;
+	background-image: none !important;
 }
 
 .form-page .frappe-control[data-fieldtype="Time"] input.form-control,
@@ -208,6 +207,16 @@
 [data-theme="dark"] .form-page .frappe-control[data-fieldtype="Time"] input.form-control,
 [data-theme="dark"] .form-layout .frappe-control[data-fieldtype="Time"] input.form-control {
 	filter: none;
+}
+
+/* Only the shared Air Datepicker host of an ACTIVE modal date field
+   is lifted. The native popup remains in its original DOM/coordinate
+   system, so month navigation, autoClose and onSelect stay native. */
+body > #datepickers-container.st-modal-datepicker-layer {
+	z-index: var(--st-modal-datepicker-z, 20010) !important;
+}
+body > .datepicker.st-modal-datepicker-layer {
+	z-index: var(--st-modal-datepicker-z, 20010) !important;
 }
 
 /* Datepicker popup */
