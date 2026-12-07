@@ -26,6 +26,9 @@
 	const GRID_SELECTOR = ".form-in-grid.st-v7-grid-editor, .form-in-grid.st-grid-row-portal, .grid-row-open .form-in-grid";
 	const FIELD_SELECTOR = '.frappe-control[data-fieldtype="Link"], .frappe-control[data-fieldtype="Dynamic Link"], .frappe-control[data-fieldtype="Autocomplete"]';
 	const portals = new Map();
+	// New Frappe Link Combobox has its own body panel and lifecycle.
+	// Its awesomplete.ul compatibility shim is NOT a classic UL.
+	const nativePanels = new Map();
 	let frame = 0;
 	let observer;
 
@@ -51,6 +54,7 @@
 
 	function eligibleInput(input) {
 		if (!(input instanceof HTMLInputElement) || !input.isConnected) return false;
+		if (input.closest(".es-combobox") || input.closest(FIELD_SELECTOR)?.fieldobj?.combobox) return false;
 		if (!input.closest(FIELD_SELECTOR) &&
 			!(input.closest(".form-in-grid") && input.closest(".awesomplete") &&
 				input.hasAttribute("data-target"))) return false;
@@ -72,13 +76,14 @@
 		// owns the exact Awesomplete list even when its DOM has moved.
 		// Do not accidentally choose the background inline Item list.
 		const field = input.closest(FIELD_SELECTOR)?.fieldobj;
-		const native = field?.awesomplete?.ul;
-		if (native?.isConnected && (field.input === input || field.$input?.[0] === input) &&
+		const native = field?.combobox ? null : field?.awesomplete?.ul;
+		if (native?.isConnected && !native.closest?.(".es-combobox__panel") &&
+			(field.input === input || field.$input?.[0] === input) &&
 			!native.classList.contains("st-v7-inline-grid-popup")) return native;
 		const controlled = input.getAttribute("aria-controls") || input.getAttribute("aria-owns");
 		const list = controlled && document.getElementById(controlled);
 		// Explicit native association survives relocation outside the wrapper.
-		if (list?.matches?.("ul, [role='listbox']") &&
+		if (list?.matches?.("ul, [role='listbox']") && !list.closest?.(".es-combobox__panel") &&
 			!list.classList.contains("st-v7-inline-grid-popup") &&
 			(!portals.has(list) || portals.get(list).input === input)) return list;
 		// Frappe creates Awesomplete while the GridRowForm is rendered. A
@@ -90,7 +95,8 @@
 				".awesomplete > ul, .awesomplete > [role='listbox']"
 			) || []),
 		];
-		return candidates.find(node => node.matches?.("ul, [role='listbox']")) || null;
+		return candidates.find(node => node.matches?.("ul, [role='listbox']") &&
+			!node.closest?.(".es-combobox__panel")) || null;
 	}
 
 	function open(list) {
@@ -224,8 +230,78 @@
 		position(list, meta);
 	}
 
+	// The native Combobox owns selection, outside click, Escape, paging,
+	// focus and removal. Never move its list, call its Awesomplete shim,
+	// or replace its search/selection handlers. Only layer the whole panel.
+	function releaseNative(panel, meta) {
+		nativePanels.delete(panel);
+		if (meta.promoted) {
+			try { if (panel.matches(":popover-open")) panel.hidePopover(); } catch (_) {}
+			if (meta.popover == null) panel.removeAttribute("popover");
+			else panel.setAttribute("popover", meta.popover);
+		}
+		// Keep the closed-state class until the native exit animation removes
+		// the element, so a demoted panel cannot flash behind its editor.
+		if (panel.getAttribute("data-state") !== "closed") {
+			panel.classList.remove("st-native-link-panel", "st-native-link-top-layer");
+			panel.style.removeProperty("--st-native-link-z");
+		}
+	}
+
+	function syncNativePanels() {
+		// Older Frappe (and minimal unit-test DOMs) have no Combobox.
+		if (typeof document.querySelector !== "function") return;
+		const seen = new Set();
+		for (const trigger of document.querySelectorAll(".es-combobox[aria-expanded='true'][aria-controls]")) {
+			const field = trigger.closest(FIELD_SELECTOR);
+			if (!field || trigger.classList.contains("es-combobox--multi")) continue;
+			const panel = document.getElementById(trigger.getAttribute("aria-controls"));
+			if (!panel?.matches(".es-combobox__panel") || panel.parentNode !== document.body ||
+				panel.getAttribute("data-state") === "closed") continue;
+			const dialog = trigger.closest(".modal.show");
+			if (dialog?.querySelector(".navbar-modal-wrapper")) continue;
+			const editor = trigger.closest(GRID_SELECTOR);
+			const form = trigger.closest(".form-page, .form-layout, .std-form-layout, .form-grid");
+			if (!dialog && !editor && !form) continue;
+			const top = !dialog && !!editor?.matches(":popover-open") &&
+				!document.querySelector(".modal.show:not(:has(.navbar-modal-wrapper))");
+			const z = dialog ? Math.max(20010, (parseInt(window.getComputedStyle(dialog).zIndex, 10) || 20000) + 10) : 15020;
+			let meta = nativePanels.get(panel);
+			if (meta && (meta.trigger !== trigger || meta.top !== top)) {
+				releaseNative(panel, meta);
+				meta = null;
+			}
+			if (!meta) {
+				meta = {trigger, top, promoted:false, popover:panel.getAttribute("popover")};
+				nativePanels.set(panel, meta);
+				panel.classList.add("st-native-link-panel");
+				panel.style.setProperty("--st-native-link-z", String(z));
+				if (top && typeof panel.showPopover === "function" && !panel.matches(":popover-open")) {
+					const focus = document.activeElement;
+					panel.classList.add("st-native-link-top-layer");
+					panel.setAttribute("popover", "manual");
+					try {
+						panel.showPopover();
+						meta.promoted = true;
+						// Native search/keyboard focus must remain inside the same panel.
+						if (focus && panel.contains(focus) && document.activeElement !== focus) focus.focus({preventScroll:true});
+					} catch (_) {
+						panel.classList.remove("st-native-link-top-layer");
+						if (meta.popover == null) panel.removeAttribute("popover");
+						else panel.setAttribute("popover", meta.popover);
+					}
+				}
+			}
+			seen.add(panel);
+		}
+		for (const [panel, meta] of Array.from(nativePanels)) {
+			if (!seen.has(panel) || !meta.trigger.isConnected) releaseNative(panel, meta);
+		}
+	}
+
 	function update() {
 		frame = 0;
+		syncNativePanels();
 		for (const [list, meta] of Array.from(portals)) {
 			const current = surfaceFor(meta.input);
 			if (!meta.input.isConnected || !meta.surface.element?.isConnected ||
@@ -262,6 +338,7 @@
 
 	function clearAll() {
 		for (const list of Array.from(portals.keys())) restore(list);
+		for (const [panel, meta] of Array.from(nativePanels)) releaseNative(panel, meta);
 	}
 
 	document.addEventListener("awesomplete-open", event => {
@@ -282,7 +359,7 @@
 		for (const [list, meta] of Array.from(portals)) {
 			if (!meta.surface.dialog && meta.input !== event.target) restore(list);
 		}
-		if (eligibleInput(event.target) || portals.size) schedule();
+		if (eligibleInput(event.target) || portals.size || event.target?.closest?.(".es-combobox, .es-combobox__panel")) schedule();
 	}, true);
 
 	// A row editor can enter/leave the top layer after async Link results.
@@ -333,13 +410,16 @@
 				const target = record.target;
 				if (record.type === "attributes") {
 					if (target?.matches?.(".form-in-grid, .modal")) return true;
+					if (["aria-expanded", "aria-controls", "data-state"].includes(record.attributeName) &&
+						target?.matches?.(".es-combobox, .es-combobox__panel")) return true;
 					return record.attributeName === "hidden" &&
 						target?.matches?.("ul, [role='listbox']") &&
 						(target.closest?.(".awesomplete") || portals.has(target));
 				}
+				if (nativePanels.size && record.removedNodes?.length) return true;
 				return Array.from(record.addedNodes || []).some(node =>
 					node.nodeType === 1 && (
-						node.matches?.(".awesomplete, .modal.show, .form-in-grid, ul[role='listbox']") ||
+						node.matches?.(".awesomplete, .modal.show, .form-in-grid, ul[role='listbox'], .es-combobox__panel") ||
 						node.querySelector?.(".awesomplete, ul[role='listbox']")
 					)
 				);
@@ -347,7 +427,7 @@
 		});
 		observer.observe(document.body, {
 			subtree: true, childList: true, attributes: true,
-			attributeFilter: ["hidden", "class", "popover"],
+			attributeFilter: ["hidden", "class", "popover", "aria-expanded", "aria-controls", "data-state"],
 		});
 	}
 
@@ -362,6 +442,7 @@
 	window.saas_theme = window.saas_theme || {};
 	window.saas_theme.overlay_link_diagnostics = () => ({
 		open_portals: portals.size,
+		native_combobox_panels: nativePanels.size,
 		surfaces: Array.from(portals.values()).map(meta =>
 			meta.surface.dialog ? "modal" : meta.surface.normal ? "form" : "grid-editor"
 		),

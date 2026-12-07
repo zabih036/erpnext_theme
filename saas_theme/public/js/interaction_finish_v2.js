@@ -229,7 +229,7 @@
 	/* Inline editable-grid Link popup. Frappe v16 moves the UL to .grid-field,
 	   so resolve the REAL list there, then anchor it to input.getBoundingClientRect(). */
 	function isInlineGridInput(input) {
-		return Boolean(input instanceof HTMLInputElement && !input.closest(".form-in-grid") && input.closest(".form-grid .editable-row") && input.closest(".grid-static-col, .grid-field"));
+		return Boolean(input instanceof HTMLInputElement && !input.closest(".es-combobox, .es-combobox__panel") && !input.closest(".form-in-grid") && input.closest(".form-grid .editable-row") && input.closest(".grid-static-col, .grid-field"));
 	}
 
 	function listIsOpen(list) {
@@ -241,7 +241,7 @@
 		const controlsId = input.getAttribute("aria-controls");
 		if (controlsId) {
 			const controlled = document.getElementById(controlsId);
-			if (controlled?.matches?.("ul, [role='listbox']")) return controlled;
+			if (controlled?.matches?.("ul, [role='listbox']") && !controlled.closest?.(".es-combobox__panel")) return controlled;
 		}
 		const ownWrapper = input.parentElement?.classList.contains("awesomplete") ? input.parentElement : null;
 		const own = ownWrapper ? Array.from(ownWrapper.children).find((node) => node.matches?.("ul, [role='listbox']")) : null;
