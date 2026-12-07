@@ -20,6 +20,7 @@ on:
       - 'scripts/test_overlay_link_suggestions.js'
       - 'scripts/test_expanded_link_browser.js'
       - 'scripts/test_native_combobox_link_browser.js'
+      - 'scripts/test_modal_date_journal_browser.js'
       - 'scripts/test_grid_external_link_popup.js'
       - 'scripts/test_native_grid_editor_popover.js'
       - 'scripts/test_desk_identity.js'
@@ -167,6 +168,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/theme-browser" --no-package-lock playwright@1.56.1
           NODE_PATH="$RUNNER_TEMP/theme-browser/node_modules" CHROME_BIN="$(command -v google-chrome || command -v chromium)" node scripts/test_expanded_link_browser.js
           NODE_PATH="$RUNNER_TEMP/theme-browser/node_modules" CHROME_BIN="$(command -v google-chrome || command -v chromium)" node scripts/test_native_combobox_link_browser.js
+          NODE_PATH="$RUNNER_TEMP/theme-browser/node_modules" CHROME_BIN="$(command -v google-chrome || command -v chromium)" node scripts/test_modal_date_journal_browser.js
       - name: Verify Item Link focus and caret survive grid editor portal
         run: |
           node --check saas_theme/public/js/interaction_finish_v2.js

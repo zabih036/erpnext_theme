@@ -376,35 +376,91 @@
 	}
 
 
-	/* Repair an inconsistent Frappe v16 inline-grid state: Journal Entry may
-	   show Debit/Credit columns while their row-level Currency docfields remain
-	   hidden. Never override field permissions, dependencies, or other grids. */
+	/* Air Datepicker places each popup under a shared body-level host.
+	   Its own z-index cannot escape that host's stacking context. Track
+	   only the picker belonging to the focused modal Date/Datetime field;
+	   never move the picker or change its native coordinates/events. */
+	let modalDateInput = null;
+	let modalDateLayer = null;
+	const DATE_INPUT = '.frappe-control[data-fieldtype="Date"] input, .frappe-control[data-fieldtype="Datetime"] input';
+
+	function clearModalDatePickerLayer() {
+		if (!modalDateLayer) return;
+		modalDateLayer.classList.remove("st-modal-datepicker-layer");
+		modalDateLayer.style.removeProperty("--st-modal-datepicker-z");
+		modalDateLayer = null;
+	}
+
+	function syncModalDatePickerLayer() {
+		const input = modalDateInput;
+		const modal = input?.closest?.(".modal.show");
+		if (!input?.isConnected || !modal || typeof window.jQuery !== "function") {
+			clearModalDatePickerLayer();
+			modalDateInput = null;
+			return;
+		}
+		const picker = window.jQuery(input).data("datepicker")?.$datepicker?.[0];
+		// Air Datepicker can rewrite its class list during repositioning.
+		// The host is stable; use the actual instance's active flag/element.
+		const host = picker?.closest?.("#datepickers-container") ||
+			(picker?.parentNode === document.body ? picker : null);
+		if (!host?.isConnected || !picker.classList.contains("active")) {
+			clearModalDatePickerLayer();
+			return;
+		}
+		if (modalDateLayer !== host) clearModalDatePickerLayer();
+		modalDateLayer = host;
+		const z = (parseInt(window.getComputedStyle(modal).zIndex, 10) || 20000) + 10;
+		host.style.setProperty("--st-modal-datepicker-z", String(z));
+		host.classList.add("st-modal-datepicker-layer");
+	}
+
+	/* Journal Entry: the header metadata, row metadata and existing input
+	   can be different objects in v16. Repair the contradictory hidden
+	   flag at the affected row only, and refresh the already-made native
+	   control. Never toggle the entire grid or force read-only controls. */
 	function repairJournalEntryAmountColumns() {
 		const frm = window.cur_frm;
 		if (frm?.doctype !== "Journal Entry" || Number(frm.doc?.docstatus) !== 0 || frm.doc?.reversal_of) return;
 
 		const grid = frm.fields_dict?.accounts?.grid;
-		if (
-			!grid?.is_editable?.() ||
-			!grid?.allow_on_grid_editing?.() ||
-			!Array.isArray(grid.visible_columns) ||
-			!Array.isArray(grid.grid_rows) ||
-			typeof grid.toggle_display !== "function"
-		) return;
+		if (!grid?.is_editable?.() || !grid?.allow_on_grid_editing?.() ||
+			grid.display_status === "Read" || grid.display_status === "None" ||
+			!Array.isArray(grid.visible_columns) || !Array.isArray(grid.grid_rows)) return;
 
-		const visible = new Set(grid.visible_columns.map(([df]) => df?.fieldname));
-		for (const fieldname of ["debit_in_account_currency", "credit_in_account_currency"]) {
-			if (!visible.has(fieldname)) continue;
-
-			const stale = grid.grid_rows.some((row) =>
-				row?.doc && row.columns_list?.some((column) =>
-					column.df?.fieldname === fieldname &&
-					Boolean(column.df.hidden) &&
-					!column.df.hidden_due_to_dependency &&
-					!column.df.read_only
-				)
-			);
-			if (stale) grid.toggle_display(fieldname, true);
+		const amounts = new Set(["debit_in_account_currency", "credit_in_account_currency"]);
+		const locked = df => !df || df.read_only || df.read_only_due_to_dependency ||
+			df.hidden_due_to_dependency || df.depends_on || df.read_only_depends_on ||
+			df.is_virtual || df.get_status || (df.fieldtype && df.fieldtype !== "Currency");
+		const allowed = new Set(grid.visible_columns.filter(([df]) => amounts.has(df?.fieldname) && !df.hidden && !locked(df)).map(([df]) => df.fieldname));
+		for (const row of grid.grid_rows) {
+			if (!row?.doc) continue;
+			for (const column of row.columns_list || []) {
+				const fieldname = column.df?.fieldname;
+				if (!allowed.has(fieldname)) continue;
+				const parent = grid.fields_map?.[fieldname] || grid.docfields?.find(df => df.fieldname === fieldname);
+				if (!parent || parent.hidden || locked(parent)) continue;
+				if (typeof frm.get_perm === "function" && !frm.get_perm(parent.permlevel || 0, "write")) continue;
+				const field = column.field || row.on_grid_fields_dict?.[fieldname];
+				const rowDF = row.docfields?.find(df => df.fieldname === fieldname);
+				const metadata = [...new Set([column.df, rowDF, field?.df].filter(Boolean))];
+				if (!metadata.length || metadata.some(locked)) continue;
+				const hidden = metadata.filter(df => Boolean(Number(df.hidden)));
+				// A stale live control may remain hidden after the row metadata
+				// has already been restored by Frappe's grid refresh.
+				if (!hidden.length && field?.disp_status !== "None") continue;
+				const previous = hidden.map(df => [df, df.hidden]);
+				hidden.forEach(df => { df.hidden = 0; });
+				// Respect the framework's actual field permission/status check.
+				// Do not override permission-driven or dependency-driven hiding.
+				if (field && typeof field.get_status === "function" && field.get_status() !== "Write") {
+					previous.forEach(([df, value]) => { df.hidden = value; });
+					continue;
+				}
+				if (field && typeof field.refresh === "function") field.refresh();
+				// If the control has not yet been created, the normal
+				// GridRow.make_control() will use the repaired row metadata.
+			}
 		}
 	}
 
@@ -417,6 +473,7 @@
 		bindScrollContainers();
 		syncTabsAtTop();
 		syncModalLayers();
+		syncModalDatePickerLayer();
 		scheduleStyleLast(0);
 	}
 
@@ -431,7 +488,7 @@
 				if (mutation.type === "childList") return mutation.addedNodes.length || mutation.removedNodes.length;
 				if (mutation.type === "attributes") {
 					const target = mutation.target;
-					return target?.classList?.contains("grid-row") || target?.classList?.contains("form-tabs-list") || target?.matches?.("ul, [role='listbox'], .modal, .modal-backdrop");
+					return target?.classList?.contains("grid-row") || target?.classList?.contains("form-tabs-list") || target?.matches?.("ul, [role='listbox'], .modal, .modal-backdrop, .datepicker");
 				}
 				return false;
 			});
@@ -441,6 +498,10 @@
 	}
 
 	document.addEventListener("focusin", (event) => {
+		if (event.target?.matches?.(DATE_INPUT) && event.target.closest(".modal.show")) {
+			modalDateInput = event.target;
+			scheduleScan();
+		}
 		if (!isInlineGridInput(event.target)) return;
 		scheduleScan();
 		setTimeout(scheduleScan, 20);
@@ -460,6 +521,8 @@
 		window.jQuery(document).off("page-change.saasUiV7").on("page-change.saasUiV7", () => {
 			restoreAllGridPopups();
 			restoreAllEditors();
+			clearModalDatePickerLayer();
+			modalDateInput = null;
 			setTimeout(scheduleScan, 0);
 			setTimeout(scheduleScan, 120);
 		});

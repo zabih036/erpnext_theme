@@ -1,87 +1,48 @@
 #!/usr/bin/env node
 "use strict";
-
-// Regression coverage for Frappe v16 Journal Entry inline-grid Currency fields.
-// Checks field visibility repair, permissions, scope, and idempotence without Frappe.
+// Exercise the actual repair with separate header/row/control docfields,
+// including inputs already built before an asynchronous grid refresh.
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-const vm = require("node:vm");
-
-const source = fs.readFileSync(
-	path.join(__dirname, "../saas_theme/public/js/interaction_finish_v2.js"),
-	"utf8"
-);
+const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
+const source = fs.readFileSync(path.join(__dirname,"../saas_theme/public/js/interaction_finish_v2.js"),"utf8");
 new vm.Script(source);
-
-const name = "function repairJournalEntryAmountColumns() {";
-const begin = source.indexOf(name);
-const end = source.indexOf("\n\tfunction scan()", begin);
-assert.ok(begin !== -1 && end > begin, "Expected the repair in the canonical interaction controller");
-const implementation = source.slice(begin, end);
-
-function simulate({
-	doctype = "Journal Entry",
-	docstatus = 0,
-	reversal_of = "",
-	editable = true,
-	inline = true,
-	visible = ["debit_in_account_currency", "credit_in_account_currency"],
-	hidden = ["debit_in_account_currency", "credit_in_account_currency"],
-	dependent = [],
-	read_only = [],
-} = {}) {
-	const columns_list = visible.map((fieldname) => ({
-		df: {
-			fieldname,
-			hidden: Number(hidden.includes(fieldname)),
-			hidden_due_to_dependency: Number(dependent.includes(fieldname)),
-			read_only: Number(read_only.includes(fieldname)),
-		},
-	}));
-	const calls = [];
-	const grid = {
-		is_editable: () => editable,
-		allow_on_grid_editing: () => inline,
-		visible_columns: visible.map((fieldname) => [{ fieldname }, 100]),
-		grid_rows: [{ doc: { name: "test-row" }, columns_list }],
-		toggle_display(fieldname, show) {
-			calls.push([fieldname, show]);
-			columns_list
-				.filter((column) => column.df.fieldname === fieldname)
-				.forEach((column) => { column.df.hidden = Number(!show); });
-		},
-	};
-	const sandbox = {
-		window: {
-			cur_frm: {
-				doctype,
-				doc: { docstatus, reversal_of },
-				fields_dict: { accounts: { grid } },
-			},
-		},
-	};
-	vm.runInNewContext(
-		implementation + "\nrepairJournalEntryAmountColumns();\nrepairJournalEntryAmountColumns();",
-		sandbox
-	);
-	return calls;
+const begin = source.indexOf("function repairJournalEntryAmountColumns() {");
+const end = source.indexOf("\n\tfunction scan()",begin);
+assert.ok(begin>=0 && end>begin);
+const amounts=["debit_in_account_currency","credit_in_account_currency"];
+function simulate(opts={}) {
+	const {doctype="Journal Entry",docstatus=0,reversal_of="",editable=true,inline=true,
+		hiddenRow=amounts,hiddenField=amounts,hiddenColumn=amounts,visible=amounts,
+		parentHidden=[],dependency=[],readOnly=[],permission=true,nativeStatus="Write",
+		staleStatus=false,existing=true}=opts;
+	const calls=[];
+	const meta=name=>({fieldname:name,fieldtype:"Currency",permlevel:0});
+	const parents=amounts.map(meta);
+	parents.forEach(df=>{df.hidden=Number(parentHidden.includes(df.fieldname));});
+	const rows=amounts.map(n=>({...meta(n),hidden:Number(hiddenRow.includes(n)),depends_on:dependency.includes(n)?"eval:doc.test":undefined,read_only:Number(readOnly.includes(n))}));
+	const columns=amounts.map(n=>{
+		const field={df:{...meta(n),hidden:Number(hiddenField.includes(n))},disp_status:staleStatus?"None":"Write",
+			get_status(){return this.df.hidden?"None":nativeStatus;},
+			refresh(){calls.push(n);this.disp_status=this.get_status();}};
+		return {df:{...meta(n),hidden:Number(hiddenColumn.includes(n))},field:existing?field:undefined};
+	});
+	const grid={is_editable:()=>editable,allow_on_grid_editing:()=>inline,display_status:"Write",
+		docfields:parents,visible_columns:visible.map(n=>[meta(n),100]),
+		grid_rows:[{doc:{name:"row"},docfields:rows,columns_list:columns}]};
+	const frm={doctype,doc:{docstatus,reversal_of},get_perm:()=>permission,fields_dict:{accounts:{grid}}};
+	vm.runInNewContext(source.slice(begin,end)+"\nrepairJournalEntryAmountColumns();repairJournalEntryAmountColumns();",{window:{cur_frm:frm}});
+	return {calls,hidden:rows.map(x=>x.hidden),fieldHidden:columns.map(x=>x.field?.df.hidden),parentHidden:parents.map(x=>x.hidden)};
 }
-
-const amounts = ["debit_in_account_currency", "credit_in_account_currency"];
-assert.deepEqual(simulate(), amounts.map((field) => [field, true]), "Repair only once");
-assert.deepEqual(simulate({ hidden: [] }), [], "Healthy grid is untouched");
-assert.deepEqual(simulate({ doctype: "Purchase Invoice" }), [], "Other doctypes are untouched");
-assert.deepEqual(simulate({ docstatus: 1 }), [], "Submitted documents are unchanged");
-assert.deepEqual(simulate({ reversal_of: "ACC-JV-123" }), [], "Reversals remain locked");
-assert.deepEqual(simulate({ editable: false }), [], "Grid permissions are respected");
-assert.deepEqual(simulate({ inline: false }), [], "Inline-edit settings are respected");
-assert.deepEqual(simulate({ visible: ["account"] }), [], "Hidden/unselected columns are respected");
-assert.deepEqual(
-	simulate({ hidden: [amounts[0]] }),
-	[[amounts[0], true]],
-	"Only the stale amount column is repaired"
-);
-assert.deepEqual(simulate({ dependent: amounts }), [], "Dependency-driven visibility is respected");
-assert.deepEqual(simulate({ read_only: amounts }), [], "Read-only settings are respected");
-console.log("Journal Entry amount-grid visibility regression checks passed.");
+assert.deepEqual(simulate().calls,amounts,"refresh existing native fields exactly once");
+assert.deepEqual(simulate().hidden,[0,0]);
+assert.deepEqual(simulate().fieldHidden,[0,0]);
+assert.deepEqual(simulate({hiddenRow:[],hiddenColumn:[],hiddenField:amounts}).calls,amounts,"repair cached input even when row metadata is healthy");
+assert.deepEqual(simulate({hiddenRow:[],hiddenColumn:[],hiddenField:[],staleStatus:true}).calls,amounts,"refresh stale None status");
+assert.deepEqual(simulate({existing:false}).hidden,[0,0],"fix metadata before native creation");
+assert.deepEqual(simulate({hiddenRow:[],hiddenColumn:[],hiddenField:[]}).calls,[]);
+for(const opts of [{doctype:"Purchase Invoice"},{docstatus:1},{docstatus:2},{reversal_of:"JV-1"},{editable:false},{inline:false},{visible:["account"]},{dependency:amounts},{readOnly:amounts},{permission:false},{nativeStatus:"Read"},{nativeStatus:"None"},{parentHidden:amounts}]){
+	const result=simulate(opts);assert.deepEqual(result.calls,[],JSON.stringify(opts));assert.deepEqual(result.hidden,[1,1]);
+}
+assert.deepEqual(simulate({parentHidden:[amounts[0]]}).calls,[amounts[1]]);
+assert.deepEqual(simulate({parentHidden:[amounts[0]]}).parentHidden,[1,0],"never change parent metadata");
+console.log("Journal Entry amount grid: separate row/control metadata, refresh, idempotence, scope and native permissions passed.");

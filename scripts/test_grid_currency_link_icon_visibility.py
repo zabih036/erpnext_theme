@@ -125,7 +125,7 @@ assert ".link-btn > .btn-clear:is(.hide," in rtl
 assert "display: none !important;" in rtl
 
 # Cache versions and canonical runtime architecture must be in lockstep.
-for file in ("form.css?v=4", "grid_and_action_alignment.css?v=5"):
+for file in ("form.css?v=5", "grid_and_action_alignment.css?v=5"):
     path = "/assets/saas_theme/css/" + file
     assert hooks.count(path) == 1, f"Missing stylesheet URL: {path}"
     assert arch.count(path) == 1, f"Missing manifest URL: {path}"
