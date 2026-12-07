@@ -432,13 +432,12 @@
 		const locked = df => !df || df.read_only || df.read_only_due_to_dependency ||
 			df.hidden_due_to_dependency || df.depends_on || df.read_only_depends_on ||
 			df.is_virtual || df.get_status || (df.fieldtype && df.fieldtype !== "Currency");
-		const allowed = new Map(grid.visible_columns.filter(([df]) => amounts.has(df?.fieldname) && !df.hidden && !locked(df)));
+		const allowed = new Set(grid.visible_columns.filter(([df]) => amounts.has(df?.fieldname) && !df.hidden && !locked(df)).map(([df]) => df.fieldname));
 		for (const row of grid.grid_rows) {
 			if (!row?.doc) continue;
 			for (const column of row.columns_list || []) {
 				const fieldname = column.df?.fieldname;
 				if (!allowed.has(fieldname)) continue;
-				const header = grid.visible_columns.find(([df]) => df.fieldname === fieldname)?.[0];
 				const parent = grid.fields_map?.[fieldname] || grid.docfields?.find(df => df.fieldname === fieldname);
 				if (!parent || parent.hidden || locked(parent)) continue;
 				if (typeof frm.get_perm === "function" && !frm.get_perm(parent.permlevel || 0, "write")) continue;
