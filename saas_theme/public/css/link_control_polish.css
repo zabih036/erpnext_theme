@@ -217,3 +217,84 @@ body .st-grid-external-link-popup:popover-open {
 		min-height: 42px !important;
 	}
 }
+
+/* Frappe v16 optional Link Combobox: the TRIGGER is the field, not its
+   nested input-with-feedback. Do not give the inner value a second border,
+   shadow or external gutters. Classic Link, Select, multi-value controls,
+   and compact inline-grid geometry retain their current styling. */
+body :is(.form-page, .form-layout, .std-form-layout, .modal, .form-in-grid, .page-form)
+.frappe-control:is([data-fieldtype="Link"], [data-fieldtype="Dynamic Link"], [data-fieldtype="Autocomplete"])
+.es-combobox:not(.es-combobox--multi):not(.grid-static-col *) {
+	box-sizing: border-box !important;
+	display: flex !important;
+	align-items: center !important;
+	width: 100% !important;
+	min-width: 0 !important;
+	max-width: 100% !important;
+	height: 36px !important;
+	min-height: 36px !important;
+	gap: 5px !important;
+	margin: 0 !important;
+	padding: 0 8px !important;
+	border: 1px solid var(--st-v7-border-strong, var(--border-color, #d9e2ec)) !important;
+	border-radius: 9px !important;
+	background: var(--st-v7-surface, var(--fg-color, #fff)) !important;
+	color: var(--st-v7-text, var(--text-color, #172033)) !important;
+	box-shadow: 0 1px 3px rgba(15,23,42,.07) !important;
+}
+body :is(.form-page, .form-layout, .std-form-layout, .modal, .form-in-grid, .page-form)
+.frappe-control:is([data-fieldtype="Link"], [data-fieldtype="Dynamic Link"], [data-fieldtype="Autocomplete"])
+.es-combobox:not(.es-combobox--multi):not(.grid-static-col *):is(:focus-within, [data-state="open"]) {
+	border-color: var(--st-v7-primary, #0759e6) !important;
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-v7-primary, #0759e6) 13%, transparent) !important;
+	outline: none !important;
+}
+body :is(.form-page, .form-layout, .std-form-layout, .modal, .form-in-grid, .page-form)
+.frappe-control:is([data-fieldtype="Link"], [data-fieldtype="Dynamic Link"], [data-fieldtype="Autocomplete"])
+.es-combobox:not(.es-combobox--multi):not(.grid-static-col *) > input.es-combobox__value.input-with-feedback {
+	box-sizing: border-box !important;
+	flex: 1 1 0 !important;
+	width: 0 !important;
+	min-width: 0 !important;
+	max-width: 100% !important;
+	height: 100% !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	color: inherit !important;
+	box-shadow: none !important;
+	outline: none !important;
+	text-align: start !important;
+}
+body :is(.form-page, .form-layout, .std-form-layout, .modal, .form-in-grid, .page-form)
+.frappe-control:is([data-fieldtype="Link"], [data-fieldtype="Dynamic Link"], [data-fieldtype="Autocomplete"])
+.es-combobox:not(.es-combobox--multi):not(.grid-static-col *) > :is(.es-combobox__actions, .es-combobox__chevron) {
+	flex-shrink: 0 !important;
+	margin: 0 !important;
+}
+body :is(.form-page, .form-layout, .std-form-layout, .modal, .form-in-grid, .page-form)
+.frappe-control:is([data-fieldtype="Link"], [data-fieldtype="Dynamic Link"], [data-fieldtype="Autocomplete"])
+.es-combobox:not(.es-combobox--multi):not(.grid-static-col *) [hidden] {
+	display: none !important;
+}
+body :is(.form-page, .form-layout, .std-form-layout, .modal, .form-in-grid, .page-form)
+.frappe-control:is([data-fieldtype="Link"], [data-fieldtype="Dynamic Link"], [data-fieldtype="Autocomplete"])
+.es-combobox:not(.es-combobox--multi):not(.grid-static-col *):not(:hover):not(:focus-within):not([data-state="open"]) > .es-combobox__actions {
+	display: none !important;
+}
+body > .es-combobox__panel.st-native-link-panel {
+	z-index: var(--st-native-link-z, 15020) !important;
+}
+body > .es-combobox__panel.st-native-link-top-layer:popover-open {
+	position: fixed !important;
+	margin: 0 !important;
+	right: auto !important;
+	bottom: auto !important;
+}
+body > .es-combobox__panel.st-native-link-panel[data-state="closed"] {
+	display: none !important;
+	pointer-events: none !important;
+}

@@ -42,7 +42,7 @@
 
 	function isLink(input) {
 		return input instanceof HTMLInputElement &&
-			input.isConnected &&
+			input.isConnected && !input.closest(".es-combobox, .es-combobox__panel") &&
 			(input.closest(FIELD) ||
 				(input.hasAttribute("data-target") && input.closest(".link-field")));
 	}
@@ -77,6 +77,7 @@
 
 	function isOwnedPopup(node, input) {
 		if (!node || node === input || node.closest(".modal.show") ||
+			node.closest(".es-combobox__panel") ||
 			node.classList.contains("st-overlay-link-suggestions") ||
 			node.classList.contains("st-v7-inline-grid-popup") ||
 			node.matches(".awesomplete > ul, .awesomplete > [role='listbox']") ||
