@@ -1,8 +1,8 @@
 app_name = "saas_theme"
-app_title = "Saas Theme by CommitStreet"
+app_title = "theme by hamdard"
 app_publisher = "CommitStreet"
-app_description = "A modern, polished SaaS UI theme for Frappe Framework — featuring a dual sidebar with workspace rail, redesigned form inputs, slide-in child table editor, enhanced attachments, and a refined dashboard experience."
-app_email = "vineyrawat@yahoo.com"
+app_description = "A modern, polished SaaS UI theme for Frappe Framework "
+app_email = "zabih036@mail.com"
 app_license = "MIT"
 frappe_version = ">=16.0.0 <17.0.0"
 categories = ["Customization", "UI/UX"]
@@ -103,3 +103,36 @@ web_include_js = [
 update_website_context = [
 	"saas_theme.branding.update_desk_branding_context",
 ]
+
+
+
+
+
+def _version_assets(assets):
+    public_dir = _Path(__file__).resolve().parent / "public"
+    prefix = "/assets/saas_theme/"
+    result = []
+
+    for asset in assets:
+        if not asset.startswith(prefix):
+            result.append(asset)
+            continue
+
+        clean_url = asset.split("?", 1)[0]
+        relative_path = clean_url[len(prefix):]
+        file_path = public_dir / relative_path
+
+        if file_path.is_file():
+            version = _sha256(
+                file_path.read_bytes()
+            ).hexdigest()[:12]
+
+            result.append(f"{clean_url}?v={version}")
+        else:
+            result.append(asset)
+
+    return result
+
+
+app_include_css = _version_assets(app_include_css)
+app_include_js = _version_assets(app_include_js)
