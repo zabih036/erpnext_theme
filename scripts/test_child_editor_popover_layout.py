@@ -39,7 +39,7 @@ for token in (
 assert "/assets/saas_theme/css/grid_editor_popover.css?v=2" in assets["app_include_css"]
 assert "/assets/saas_theme/js/desk_identity.js?v=2" in assets["app_include_js"]
 assert assets["app_include_js"].index(
-    "/assets/saas_theme/js/interaction_finish_v2.js?v=15"
+    "/assets/saas_theme/js/interaction_finish_v2.js?v=16"
 ) < assets["app_include_js"].index(
     "/assets/saas_theme/js/overlay_link_suggestions.js?v=6"
 )

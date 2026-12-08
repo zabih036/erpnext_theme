@@ -65,6 +65,8 @@ async function check(browser,direction,width){
     });
     const grid={is_editable:()=>true,allow_on_grid_editing:()=>true,display_status:"Write",docfields:fields.map(meta),visible_columns:fields.map(n=>[meta(n),100]),grid_rows:[{doc:{name:"row"},columns_list:columns,docfields:fields.map(meta)}]};
     window.cur_frm={doctype:"Journal Entry",doc:{docstatus:0},get_perm:()=>true,fields_dict:{accounts:{grid}}};
+    window.frappe={meta:{docfield_map:{"Journal Entry Account":Object.fromEntries(fields.map(n=>[n,meta(n)]))}},perm:{get_field_display_status:()=>"Write"}};
+    grid.toggle_display=(n,show)=>{grid.docfields.find(df=>df.fieldname===n).hidden=Number(!show);grid.grid_rows[0].docfields.find(df=>df.fieldname===n).hidden=Number(!show);};
     window.testTheme.repair();
   });
   assert.ok(await page.locator("#debit").isVisible());
