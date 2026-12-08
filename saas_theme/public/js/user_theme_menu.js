@@ -60,7 +60,7 @@
 			const link = document.createElement("link");
 			link.id = "st-ui-precision-v6-css";
 			link.rel = "stylesheet";
-			link.href = "/assets/saas_theme/css/control_search_report.css?v=1";
+			link.href = "/assets/saas_theme/css/control_search_report.css?v=2";
 			document.head.appendChild(link);
 		}
 
