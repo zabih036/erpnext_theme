@@ -75,7 +75,7 @@ assert "var(--st-list-text)" not in report_layer, "Cross-domain list style leaka
 # Cache-bust both modified stylesheets while keeping hook and architecture
 # registrations in exact agreement.
 for name in ("report_and_form_shell.css", "list_view.css"):
-    version = 4 if name == "report_and_form_shell.css" else 3
+    version = 5 if name == "report_and_form_shell.css" else 3
     path = f"/assets/saas_theme/css/{name}?v={version}"
     assert hooks.count(path) == 1, f"Missing Desk stylesheet: {path}"
     assert architecture.count(path) == 1, f"Out-of-sync architecture manifest: {path}"

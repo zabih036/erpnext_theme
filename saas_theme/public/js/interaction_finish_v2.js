@@ -444,8 +444,12 @@
 			if (locked(base) || flag(base.hidden) || masked.includes(name) ||
 				flag(grid.column_disp_overrides?.[name]) ||
 				!frm.get_perm(base.permlevel || 0, "write")) continue;
+			// The expanded GridRowForm owns all child fields, not only the
+			// selected inline columns. Repair its actual field and section
+			// before evaluating the inline-column gate below.
+			repairExpandedJournalAmount(frm, grid, name, base, locked, flag);
 			const header = grid.visible_columns.find(([df]) => df?.fieldname === name)?.[0];
-			// Honor the user's selected grid columns; do not add columns.
+			// Honor the user's selected inline columns; do not add columns.
 			if (!header || locked(header)) continue;
 			const parent = grid.docfields?.find(df => df.fieldname === name);
 			const mapped = grid.fields_map?.[name] || parent;
@@ -498,6 +502,7 @@
 					control.refresh?.();
 					if (control === item.field && control.$input) control.$input.addClass?.("input-sm");
 				}
+				if (item.expanded) item.row.grid_form?.layout?.refresh_sections?.();
 				// Restore native inline/static area visibility, not CSS-forced
 				// display. The framework still owns edit mode and input values.
 				const active = frappe.ui?.form?.editable_row === item.row || item.row.row?.hasClass?.("editable-row");
@@ -514,11 +519,97 @@
 		}
 	}
 
+	/* A Frappe expanded GridRowForm refreshes fields AND their section
+	   visibility. A section previously marked empty-section stays hidden
+	   if only field.refresh() is called. Use its native layout refresh.
+	   Do not unhide configured hidden fields, structural dependencies,
+	   masked fields or read-only records. Never modify document values. */
+	function repairExpandedJournalAmount(frm, grid, name, base, locked, flag) {
+		const frappe = window.frappe;
+		for (const row of grid.grid_rows) {
+			const form = row?.grid_form;
+			const control = form?.fields_dict?.[name];
+			if (!row?.doc || !control || !form.layout) continue;
+			const rowDF = row.docfields?.find(df => df.fieldname === name);
+			const metadata = [...new Set([rowDF, control.df].filter(Boolean))];
+			if (!rowDF || metadata.some(df => locked(df) || !frm.get_perm(df.permlevel || 0, "write"))) continue;
+			if (metadata.some(df => typeof frappe.perm?.get_field_display_status === "function" &&
+				frappe.perm.get_field_display_status({...df, hidden:0}, row.doc, frm.perm) !== "Write")) continue;
+			const section = control.$wrapper?.[0]?.closest?.(".form-section");
+			const sectionControl = form.fields_dict?.sec_break1;
+			const sectionDF = row.docfields?.find(df => df.fieldname === "sec_break1");
+			// The amount section itself must not be intentionally restricted.
+			if ([sectionDF, sectionControl?.df].some(df => df && (flag(df.hidden) || flag(df.hidden_due_to_dependency) || df.depends_on))) continue;
+			const stale = metadata.some(df => flag(df.hidden)) || control.disp_status === "None" ||
+				control.$wrapper?.hasClass?.("hide-control") || section?.classList?.contains("empty-section");
+			if (!stale) continue;
+			const previous = metadata.filter(df => df !== base && flag(df.hidden)).map(df => [df,df.hidden]);
+			previous.forEach(([df]) => { df.hidden = 0; });
+			if (typeof control.get_status === "function" && control.get_status() !== "Write") {
+				previous.forEach(([df,value]) => { df.hidden = value; });
+				continue;
+			}
+			control.refresh?.();
+			form.layout.refresh_dependency?.();
+			form.layout.refresh_sections?.();
+		}
+	}
+
+	/* Query Report uses fixed widths supplied by the report definition.
+	   The theme's readable font is wider than those legacy defaults.
+	   Expand via the native DataTable column/style API, not independent
+	   CSS widths. Measure rendered (already permission-filtered) text.
+	   Preserve manual widths, utility cells, row height and report data. */
+	const fittedReportTables = new WeakMap();
+	function fitReportColumnWidths(table) {
+		if (!table?.wrapper?.closest?.("#page-query-report") ||
+			!table.wrapper.getBoundingClientRect().width ||
+			table.options?.layout !== "fixed" ||
+			typeof table.style?.refreshColumnWidth !== "function" ||
+			typeof table.style?.setBodyStyle !== "function") return;
+		const columns = table.datamanager?.getColumns?.();
+		const header = table.header?.querySelector?.(".dt-row-header");
+		const body = table.bodyScrollable;
+		if (!Array.isArray(columns) || !header || !body) return;
+		if (fittedReportTables.get(table) === header) return;
+		const canvas = document.createElement("canvas");
+		const ctx = canvas.getContext("2d");
+		if (!ctx) return;
+		const measure = (element, text) => {
+			const style = window.getComputedStyle(element);
+			ctx.font = [style.fontWeight, style.fontSize, style.fontFamily].join(" ");
+			return Math.ceil(ctx.measureText(String(text || "").trim()).width);
+		};
+		let changed = false;
+		for (const col of columns) {
+			if (["_rowIndex", "_checkbox"].includes(col.id) || col.resizable === false ||
+				table.resizedColumnWidths?.has?.(col.id) || !Number.isFinite(Number(col.colIndex))) continue;
+			const label = header.querySelector(`.dt-cell--col-${col.colIndex} .dt-cell__content`);
+			if (!label) continue;
+			const title = String(label.textContent || col.name || "").trim();
+			if (!title) continue;
+			// Header allowance includes padding and the native dropdown/sort affordance.
+			let target = Math.max(86, Math.min(650, measure(label,title) + 44));
+			const cells = body.querySelectorAll(`.dt-cell--col-${col.colIndex} .dt-cell__content`);
+			for (const cell of Array.from(cells).slice(0,30)) {
+				const value = String(cell.textContent || "").trim();
+				if (value) target = Math.max(target, Math.min(440, measure(cell,value) + 26));
+			}
+			if (target > Number(col.width || 0)) { col.width = target; changed = true; }
+		}
+		fittedReportTables.set(table, header);
+		if (changed) {
+			table.style.refreshColumnWidth();
+			table.style.setBodyStyle();
+		}
+	}
+
 	function scan() {
 		scanRaf = 0;
 		patchLinkSelector();
 		scanEditors();
 		repairJournalEntryAmountColumns();
+		fitReportColumnWidths(window.frappe?.query_report?.datatable);
 		scanGridPopups();
 		bindScrollContainers();
 		syncTabsAtTop();

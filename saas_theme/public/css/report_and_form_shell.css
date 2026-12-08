@@ -617,8 +617,11 @@
 	min-height: 0 !important;
 	height: 100% !important;
 	padding-block: 0 !important;
-	display: flex !important;
-	align-items: center !important;
+	display: block !important;
+	align-content: center;
+	white-space: nowrap !important;
+	text-overflow: ellipsis !important;
+	overflow: hidden !important;
 }
 
 /* DataTable owns this inline height and scroll synchronization. Give its
@@ -655,4 +658,68 @@
 #page-query-report .report-wrapper .datatable > .dt-scrollable::-webkit-scrollbar-thumb:hover,
 .report-view .datatable-wrapper .datatable > .dt-scrollable::-webkit-scrollbar-thumb:hover {
 	background: var(--st-rf-muted) !important;
+}
+
+/* REPORT FILTER COMBOBOX — the outer trigger is the only field border.
+   Report-specific generic .form-control rules previously repainted the
+   native inner value after link_control_polish.css had reset it. */
+#page-query-report .page-form .frappe-control
+.es-combobox:not(.es-combobox--multi) {
+	box-sizing: border-box !important;
+	display: flex !important;
+	align-items: center !important;
+	width: 100% !important;
+	min-width: 0 !important;
+	height: 38px !important;
+	min-height: 38px !important;
+	padding: 0 10px !important;
+	gap: 4px !important;
+	margin: 0 !important;
+	border: 1px solid var(--st-rf-border-strong) !important;
+	border-radius: 8px !important;
+	background: var(--st-rf-soft) !important;
+	box-shadow: none !important;
+}
+#page-query-report .page-form .frappe-control
+.es-combobox:not(.es-combobox--multi) > input.es-combobox__value:is(.form-control, .input-with-feedback),
+#page-query-report .page-form .frappe-control
+.es-combobox:not(.es-combobox--multi) > input.es-combobox__value:is(.form-control, .input-with-feedback):is(:hover,:focus) {
+	box-sizing: border-box !important;
+	flex: 1 1 0 !important;
+	width: 0 !important;
+	min-width: 0 !important;
+	max-width: 100% !important;
+	height: 100% !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	outline: none !important;
+	color: var(--st-rf-text) !important;
+	font-size: 14px !important;
+}
+#page-query-report .page-form .frappe-control
+.es-combobox:not(.es-combobox--multi):focus-within {
+	border-color: var(--st-rf-primary) !important;
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-rf-primary) 11%, transparent) !important;
+}
+#page-query-report .page-form .frappe-control
+.es-combobox:not(.es-combobox--multi) [hidden] {
+	display: none !important;
+}
+#page-query-report .page-form .frappe-control
+.es-combobox:not(.es-combobox--multi):not(:hover):not(:focus-within):not([data-state="open"]) > .es-combobox__actions {
+	display: none !important;
+}
+
+/* Quiet alternating rows, without recoloring financial values or links.
+   Native column widths are fitted by DataTable's own style API. */
+#page-query-report .report-wrapper .datatable .dt-scrollable .dt-row:nth-child(even) > .dt-cell {
+	background: var(--st-rf-soft) !important;
+}
+#page-query-report .report-wrapper .datatable .dt-scrollable .dt-row:hover > .dt-cell {
+	background: var(--st-rf-soft-blue) !important;
 }
