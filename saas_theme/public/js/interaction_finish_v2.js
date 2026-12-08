@@ -426,7 +426,7 @@
 		if (frm?.doctype !== "Journal Entry" || Number(frm.doc?.docstatus) !== 0 ||
 			frm.doc?.reversal_of || Number(frm.read_only)) return;
 		const grid = frm.fields_dict?.accounts?.grid;
-		if (!grid?.is_editable?.() || !grid?.allow_on_grid_editing?.() ||
+		if (!grid?.is_editable?.() ||
 			grid.display_status === "Read" || grid.display_status === "None" ||
 			!Array.isArray(grid.visible_columns) || !Array.isArray(grid.grid_rows)) return;
 
@@ -442,12 +442,12 @@
 		for (const name of ["debit_in_account_currency", "credit_in_account_currency"]) {
 			const base = original[name];
 			if (locked(base) || flag(base.hidden) || masked.includes(name) ||
-				flag(grid.column_disp_overrides?.[name]) ||
 				!frm.get_perm(base.permlevel || 0, "write")) continue;
 			// The expanded GridRowForm owns all child fields, not only the
 			// selected inline columns. Repair its actual field and section
 			// before evaluating the inline-column gate below.
 			repairExpandedJournalAmount(frm, grid, name, base, locked, flag);
+			if (!grid.allow_on_grid_editing?.() || flag(grid.column_disp_overrides?.[name])) continue;
 			const header = grid.visible_columns.find(([df]) => df?.fieldname === name)?.[0];
 			// Honor the user's selected inline columns; do not add columns.
 			if (!header || locked(header)) continue;
@@ -538,10 +538,20 @@
 			const section = control.$wrapper?.[0]?.closest?.(".form-section");
 			const sectionControl = form.fields_dict?.sec_break1;
 			const sectionDF = row.docfields?.find(df => df.fieldname === "sec_break1");
-			// The amount section itself must not be intentionally restricted.
-			if ([sectionDF, sectionControl?.df].some(df => df && (flag(df.hidden) || flag(df.hidden_due_to_dependency) || df.depends_on))) continue;
+			const sectionOriginal = frappe.meta?.docfield_map?.["Journal Entry Account"]?.sec_break1;
+			// Never unhide a configured or dependent section. A cached
+			// row-local hidden bit is recoverable only when the original
+			// section is explicitly available and unrestricted.
+			const sectionMetadata = [...new Set([sectionDF, sectionControl?.df].filter(Boolean))];
+			const sectionLocked = df => df && (flag(df.hidden_due_to_dependency) || df.depends_on ||
+				flag(df.disabled) || flag(df.read_only_due_to_dependency));
+			if (sectionLocked(sectionOriginal) || flag(sectionOriginal?.hidden) ||
+				sectionMetadata.some(sectionLocked)) continue;
+			const hiddenSection = sectionMetadata.filter(df => flag(df.hidden));
+			if (hiddenSection.length && (!sectionOriginal || hiddenSection.includes(sectionOriginal))) continue;
 			const stale = metadata.some(df => flag(df.hidden)) || control.disp_status === "None" ||
-				control.$wrapper?.hasClass?.("hide-control") || section?.classList?.contains("empty-section");
+				control.$wrapper?.hasClass?.("hide-control") || section?.classList?.contains("empty-section") ||
+				hiddenSection.length;
 			if (!stale) continue;
 			const previous = metadata.filter(df => df !== base && flag(df.hidden)).map(df => [df,df.hidden]);
 			previous.forEach(([df]) => { df.hidden = 0; });
@@ -549,6 +559,8 @@
 				previous.forEach(([df,value]) => { df.hidden = value; });
 				continue;
 			}
+			hiddenSection.forEach(df => { df.hidden = 0; });
+			if (hiddenSection.length) sectionControl?.refresh?.();
 			control.refresh?.();
 			form.layout.refresh_dependency?.();
 			form.layout.refresh_sections?.();
@@ -563,7 +575,7 @@
 	const fittedReportTables = new WeakMap();
 	function fitReportColumnWidths(table) {
 		if (!table?.wrapper?.closest?.("#page-query-report") ||
-			!table.wrapper.getBoundingClientRect().width ||
+			!table.wrapper.getBoundingClientRect().width || !table.wrapper.getBoundingClientRect().height ||
 			table.options?.layout !== "fixed" ||
 			typeof table.style?.refreshColumnWidth !== "function" ||
 			typeof table.style?.setBodyStyle !== "function") return;

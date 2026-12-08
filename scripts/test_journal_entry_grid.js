@@ -52,3 +52,36 @@ assert.deepEqual(simulate({parentHidden:amounts,headerHidden:amounts}).parentHid
 assert.deepEqual(simulate({parentHidden:amounts,headerHidden:amounts}).originalHidden,[0,0],"never mutate canonical metadata");
 assert.deepEqual(simulate({originalHidden:[amounts[0]]}).calls,[amounts[1]],"respect explicit DocType hidden configuration");
 console.log("Journal Entry amount grid: separate row/control metadata, refresh, idempotence, scope and native permissions passed.");
+
+
+// Expanded row layout is independent of selected inline columns, and may
+// be available even when inline editing is disabled. Recompute section
+// visibility after the two native controls are restored.
+function expandedFixture({inline=false,sectionHidden=0,baseSectionHidden=0,permission=true,baseAmountHidden=0}={}) {
+    const calls=[], fields={};
+    const meta=n=>({fieldname:n,fieldtype:"Currency",permlevel:0});
+    const original=Object.fromEntries(amounts.map(n=>[n,{...meta(n),hidden:baseAmountHidden}]));
+    original.sec_break1={fieldname:"sec_break1",fieldtype:"Section Break",hidden:baseSectionHidden};
+    const rowDF=amounts.map(n=>({...meta(n),hidden:1}));
+    const section={fieldname:"sec_break1",fieldtype:"Section Break",hidden:sectionHidden};
+    for(const df of rowDF) fields[df.fieldname]={df:{...df},disp_status:"None",
+        get_status(){return this.df.hidden?"None":"Write";},
+        refresh(){calls.push(this.df.fieldname);this.disp_status=this.get_status();}};
+    fields.sec_break1={df:{...section},refresh(){calls.push("section");}};
+    let sectionRefresh=0,dependencies=0;
+    const form={fields_dict:fields,layout:{refresh_dependency(){dependencies++;},refresh_sections(){sectionRefresh++;}}};
+    const grid={is_editable:()=>true,allow_on_grid_editing:()=>inline,display_status:"Write",
+        docfields:amounts.map(meta),visible_columns:[],column_disp_overrides:{debit_in_account_currency:1},
+        grid_rows:[{doc:{name:"row",docstatus:0},docfields:[...rowDF,section],columns_list:[],grid_form:form}]};
+    const frm={doctype:"Journal Entry",doc:{docstatus:0},get_perm:()=>permission,fields_dict:{accounts:{grid}}};
+    vm.runInNewContext(source.slice(begin,end)+"\nrepairJournalEntryAmountColumns();repairJournalEntryAmountColumns();",{window:{cur_frm:frm,frappe:{meta:{docfield_map:{"Journal Entry Account":original}},perm:{get_field_display_status:()=>permission?"Write":"None"}}}});
+    return {calls,sectionRefresh,dependencies,hidden:amounts.map(n=>fields[n].df.hidden),sectionHidden:fields.sec_break1.df.hidden};
+}
+assert.deepEqual(expandedFixture().hidden,[0,0]);
+assert.equal(expandedFixture().sectionRefresh,2,"empty section recomputed after each restored field");
+assert.deepEqual(expandedFixture({sectionHidden:1}).hidden,[0,0]);
+assert.equal(expandedFixture({sectionHidden:1}).sectionHidden,0);
+assert.deepEqual(expandedFixture({baseSectionHidden:1,sectionHidden:1}).hidden,[1,1]);
+assert.deepEqual(expandedFixture({baseAmountHidden:1}).hidden,[1,1]);
+assert.deepEqual(expandedFixture({permission:false}).hidden,[1,1]);
+console.log("Expanded Journal Entry amount section and independent field visibility checks passed.");
