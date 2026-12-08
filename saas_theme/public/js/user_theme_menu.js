@@ -8,7 +8,7 @@
 			const link = document.createElement("link");
 			link.id = "st-stability-refinement-v3-css";
 			link.rel = "stylesheet";
-			link.href = "/assets/saas_theme/css/desk_stability.css?v=1";
+			link.href = "/assets/saas_theme/css/desk_stability.css?v=2";
 			document.head.appendChild(link);
 		}
 
