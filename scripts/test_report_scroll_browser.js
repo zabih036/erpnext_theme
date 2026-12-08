@@ -14,6 +14,9 @@ const late = ["desk_stability.css","child_table_ui.css","control_search_report.c
 const css = [...assets,...late].map(name=>read("saas_theme/public/css/"+name)).join("\n");
 const dtRoot = path.dirname(require.resolve("frappe-datatable/package.json"));
 const dtAsset = name=>path.join(dtRoot,"dist",name);
+const controller = read("saas_theme/public/js/interaction_finish_v2.js");
+const widthRepair = controller.slice(controller.indexOf("const fittedReportTables = new WeakMap();"),controller.indexOf("\n\tfunction scan()"));
+assert.ok(widthRepair.includes("function fitReportColumnWidths"));
 
 async function check(browser, {count, cellHeight, nativeView=false, direction="ltr", width=900, dark=false}) {
     const page = await browser.newPage({viewport:{width,height:720}});
@@ -25,12 +28,30 @@ async function check(browser, {count, cellHeight, nativeView=false, direction="l
         await page.addScriptTag({path:require.resolve("sortablejs/Sortable.min.js")});
         await page.addScriptTag({path:dtAsset("frappe-datatable.js")});
         await page.evaluate(({count,cellHeight,direction,nativeView})=>{
-            const columns = Array.from({length:14},(_,i)=>({name:"Column "+i,width:145,editable:false}));
+            const columns = Array.from({length:14},(_,i)=>({name:i===0?"Average Rate (Balance Stock)":i===1?"Item Group":"Column "+i,width:i===0?100:145,editable:false}));
             const data = Array.from({length:count},(_,r)=>columns.map((_,c)=>"Row "+(r+1)+" / "+(c+1)));
             window.dt = new DataTable(document.querySelector("#report"),{columns,data,cellHeight,direction,layout:"fixed",inlineFilters:true,checkboxColumn:nativeView,showTotalRow:false});
         },{count,cellHeight,direction,nativeView});
         await page.waitForFunction(()=>document.querySelector(".dt-scrollable .dt-row .dt-cell__content"));
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        await page.addScriptTag({content:widthRepair+"\nwindow.fitReportColumnWidths=fitReportColumnWidths;"});
+        if (!nativeView) {
+            const fitted=await page.evaluate(()=>{
+                const columns=window.dt.datamanager.getColumns();
+                const col=columns.find(c=>c.name==="Average Rate (Balance Stock)");
+                const manual=columns.find(c=>c.name==="Item Group");
+                window.dt.resizedColumnWidths.set(manual.id,manual.width);
+                const old=col.width, oldManual=manual.width;
+                window.fitReportColumnWidths(window.dt);
+                const result={old,width:col.width,manual:manual.width,oldManual};
+                window.fitReportColumnWidths(window.dt);
+                result.stable=col.width;
+                return result;
+            });
+            assert.ok(fitted.width>fitted.old && fitted.width>=240,"long report header must fit: "+JSON.stringify(fitted));
+            assert.equal(fitted.width,fitted.stable,"no repeated width changes");
+            assert.equal(fitted.manual,fitted.oldManual,"manual column width must remain unchanged");
+        }
         let info=await page.evaluate(()=>{
             const s=document.querySelector(".dt-scrollable");
             const r=s.querySelector(".dt-row"), c=r.querySelector(".dt-cell"), content=c.querySelector(".dt-cell__content");

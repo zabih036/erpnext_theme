@@ -65,7 +65,7 @@ assert (
 # Preserve protected theme order: forms, lists, report view and workspace
 # CSS can stay in place. This upgrade only versions the same Page assets.
 for retained in (
-    "/assets/saas_theme/css/report_and_form_shell.css?v=4",
+    "/assets/saas_theme/css/report_and_form_shell.css?v=5",
     "/assets/saas_theme/css/workspace_dashboard.css?v=1",
     "/assets/saas_theme/css/rtl_dashboard_cards.css?v=3",
 ):
