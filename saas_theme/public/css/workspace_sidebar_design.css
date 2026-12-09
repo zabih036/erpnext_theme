@@ -147,7 +147,7 @@
 .body-sidebar-container.st-sidebar-modern.expanded .body-sidebar .sidebar-items > .sidebar-item-container:first-child:not(.section-item) {
 	padding-bottom: 11px !important;
 	margin-bottom: 12px !important;
-	border-bottom: 1px solid var(--st-nav-line);
+	/* border-bottom: 1px solid var(--st-nav-line); */
 }
 
 /* Real Frappe Section Break nodes provide module grouping; never invent
@@ -155,7 +155,7 @@
 .body-sidebar-container.st-sidebar-modern.expanded .body-sidebar .sidebar-items > .sidebar-item-container.section-item {
 	margin: 16px 0 8px !important;
 	padding-top: 11px !important;
-	border-top: 1px solid var(--st-nav-line);
+	/* border-top: 1px solid var(--st-nav-line); */
 }
 
 .body-sidebar-container.st-sidebar-modern .body-sidebar .standard-sidebar-item {
@@ -178,6 +178,7 @@
 	background: transparent !important;
 	color: var(--st-nav-ink) !important;
 	transition: color .17s ease, background-color .17s ease, border-color .17s ease !important;
+	box-shadow: rgba(0, 0, 0, 0.05) 0px 1px 1px 0px;
 }
 
 .body-sidebar-container.st-sidebar-modern .body-sidebar .standard-sidebar-item .sidebar-item-label {
