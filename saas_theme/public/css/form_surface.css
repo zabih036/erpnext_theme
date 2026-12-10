@@ -869,11 +869,11 @@ body .page-head .page-title > .st-page-home-button .icon {
 	box-sizing: border-box !important;
 	margin: -1px 12px 14px !important;
 	padding: 14px 16px 16px !important;
-	border: 1px solid var(--st-pf-border) !important;
-	border-top: 0 !important;
+	/* border: 1px solid var(--st-pf-border) !important; */
+	border-top: 1px !important;
 	border-radius: 0 0 14px 14px !important;
 	background: var(--st-pf-card) !important;
-	box-shadow: 0 12px 28px rgba(20, 33, 61, .055) !important;
+	box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
 }
 
 /* Remove the long grey bands/dividers introduced by the previous pass. */

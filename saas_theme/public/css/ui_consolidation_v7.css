@@ -139,11 +139,14 @@ body .std-form-layout .form-tabs-list {
 	margin: 0 !important;
 	padding: 0 !important;
 	border: 0 !important;
-	border-radius: 0 !important;
-	background: #FFFFFF !important;
+	border-radius: 10px !important;
+	background: #fff !important;
 	box-shadow: none !important;
 	overflow: visible !important;
 	scrollbar-width: none !important;
+}
+.section-head .collapsible{
+	margin: 0 7px !important;
 }
 
 body .form-tabs-list::-webkit-scrollbar { display: none !important; }
@@ -163,8 +166,8 @@ body .form-tabs-list .nav-tabs {
 	min-width: 100% !important;
 	margin: 0 !important;
 	padding: 8px 18px 0 !important;
-	border: 0 !important;
-	border-radius: 0 !important;
+	/* border: 0 !important; */
+	border-radius: 10px !important;
 	background: transparent !important;
 	box-shadow: none !important;
 	overflow: visible !important;
