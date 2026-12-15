@@ -49,6 +49,8 @@ async function check(browser,mode,direction,width){
       const p=document.createElement("div");p.id="combo-panel";p.className="es-menu es-combobox__panel";p.setAttribute("role","listbox");
       p.innerHTML='<input class="es-combobox__input" placeholder="Search" role="searchbox"><div class="es-combobox__list"><button class="es-menu__item" role="option">Chosen</button><button class="es-menu__item" role="option">Another</button></div>';
       const r=trigger.getBoundingClientRect();Object.assign(p.style,{left:r.left+"px",top:(r.bottom+4)+"px",width:r.width+"px"});
+      // Reproduce a pre-promotion measurement from a narrow, offset child cell.
+      if(mode!=="form")Object.assign(p.style,{left:"3px",width:"18px",maxWidth:"18px",transform:"translateX(-12px)"});
       cb.panel=p;cb.list_el=p.querySelector(".es-combobox__list");
       document.body.appendChild(p);trigger.setAttribute("aria-expanded","true");trigger.setAttribute("aria-controls",p.id);trigger.setAttribute("data-state","open");
       p.setAttribute("data-state","open");
@@ -73,6 +75,30 @@ async function check(browser,mode,direction,width){
   // the closed panel's exit-animation removal. The shim list must never move.
   assert.ok(await page.evaluate(()=>window.cb.list_el.parentNode===window.cb.panel));
   if(mode==="grid")assert.ok(await page.evaluate(()=>window.cb.panel.matches(":popover-open")));
+  if(mode!=="form"){
+    const measure=()=>page.evaluate(async()=>{
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const a=document.querySelector(".es-combobox").getBoundingClientRect(), b=window.cb.panel.getBoundingClientRect();
+      return {input:a.toJSON(),menu:b.toJSON(),focused:window.cb.panel.contains(document.activeElement)};
+    });
+    const verify=async()=>{
+      const {input:a,menu:b,focused}=await measure();
+      const info=JSON.stringify({mode,direction,a,b});
+      assert.ok(focused,"native panel search keeps focus "+info);
+      assert.ok(Math.abs(a.width-b.width)<2 && Math.abs(a.left-b.left)<2,"full field width and alignment "+info);
+      assert.ok(Math.abs(b.top-a.bottom-5)<2 || Math.abs(a.top-b.bottom-5)<2,"vertical anchor "+info);
+      assert.ok(b.left>=0 && b.right<=width && b.bottom<=760,"visible options "+info);
+    };
+    await verify();
+    await page.evaluate(()=>{
+      const host=document.querySelector(".form-column");
+      host.style.setProperty("width","min(310px,56vw)","important");
+      host.style.transform="translateY(38px)";
+      Object.assign(window.cb.panel.style,{width:"18px",left:"1px",top:"3px"});
+      host.dispatchEvent(new Event("scroll"));
+    });
+    await verify();
+  }
   const hit=await page.evaluate(()=>{const el=document.querySelector("#combo-panel .es-menu__item"),r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
   assert.ok(hit,"option must be above the host and clickable");
   await page.locator("#combo-panel .es-menu__item").first().click();
@@ -92,4 +118,4 @@ async function check(browser,mode,direction,width){
   console.log("Native Combobox Link lifecycle and single field:",mode,direction,width);
  }finally{await page.close();}
 }
-(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});try{await check(browser,"form","ltr",1100);await check(browser,"modal","ltr",900);await check(browser,"grid","rtl",480);}finally{await browser.close();}})().catch(error=>{console.error(error);process.exitCode=1;});
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});try{await check(browser,"form","ltr",1100);await check(browser,"modal","ltr",900);await check(browser,"grid","ltr",1440);await check(browser,"grid","rtl",480);}finally{await browser.close();}})().catch(error=>{console.error(error);process.exitCode=1;});

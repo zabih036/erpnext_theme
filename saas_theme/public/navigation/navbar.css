@@ -329,24 +329,40 @@ body > .splash.centered::before {
 }
 
 @media (max-width: 767px) {
-	.desktop-wrapper .desktop-navbar {
+	body .desktop-wrapper .desktop-navbar {
+		display: flex !important;
+		box-sizing: border-box !important;
+		align-items: center !important;
+		gap: 4px !important;
 		min-height: 54px !important;
-		padding: 7px 10px !important;
+		height: auto !important;
+		padding: 7px 8px !important;
 	}
 
-	.desktop-wrapper .desktop-navbar .navbar-home {
+	/* The native absolute title overlaps the relocated actions on phones. */
+	.desktop-wrapper .desktop-navbar > .desktop-navbar-title,
+	.desktop-wrapper .desktop-navbar .desktop-cloud-settings:is(.hidden, .hide, [hidden]) {
+		display: none !important;
+	}
+
+	body .desktop-wrapper .desktop-navbar > .navbar-home {
+		flex: 0 1 auto !important;
+		min-width: 0 !important;
+		max-width: 92px !important;
 		min-height: 38px !important;
-		padding: 4px 5px !important;
+		padding: 0 !important;
 	}
 
-	.desktop-wrapper .desktop-navbar #brand-logo {
+	.desktop-wrapper .desktop-navbar .navbar-home #brand-logo {
+		min-width: 0 !important;
 		max-height: 28px !important;
-		max-width: 100px !important;
+		max-width: 100% !important;
 	}
 
 	.desktop-wrapper .desktop-navbar .st-desktop-top-actions {
-		gap: 3px !important;
-		padding: 2px !important;
+		flex: 0 0 auto !important;
+		align-items: center !important;
+		padding: 0 !important;
 		border-color: transparent !important;
 		background: transparent !important;
 		box-shadow: none !important;
@@ -512,5 +528,15 @@ body > .splash.centered::before {
 		max-width: 28px !important;
 		min-height: 28px !important;
 		max-height: 28px !important;
+	}
+}
+
+@media screen and (max-width: 359px) {
+	body .desktop-wrapper .desktop-navbar > .st-desktop-top-actions,
+	body .desktop-wrapper .desktop-navbar .st-desktop-top-actions .desktop-notifications {
+		column-gap: 2px !important;
+	}
+	body .desktop-wrapper .desktop-navbar > .st-mobile-navigation-toggle {
+		margin: 0 !important;
 	}
 }

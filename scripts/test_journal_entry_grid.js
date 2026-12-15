@@ -83,3 +83,60 @@ assert.deepEqual(expandedFixture({baseSectionHidden:1,sectionHidden:1}).hidden,[
 assert.deepEqual(expandedFixture({baseAmountHidden:1}).hidden,[1,1]);
 assert.deepEqual(expandedFixture({permission:false}).hidden,[1,1]);
 console.log("Expanded Journal Entry amount section and independent field visibility checks passed.");
+
+// A submit reuses the edited row before a deferred grid render. The form
+// can be read-only even for someone who could write the original draft.
+function submitFixture({masked=[],denied=[],hidden=[],selected=amounts,overrides=[],expanded=false}={}) {
+	const handlers={}, rendered=[], visible=[], refreshed=[];
+	const meta=fieldname=>({fieldname,fieldtype:"Currency",permlevel:0});
+	const original=Object.fromEntries(amounts.map(n=>[n,{...meta(n),hidden:Number(hidden.includes(n))}]));
+	const doc={name:"row",docstatus:0,debit_in_account_currency:125,credit_in_account_currency:0};
+	const fields={},columns={};
+	for(const name of amounts){
+		const field={df:meta(name),disp_status:"Write",
+			get_status(){return this.df.hidden?"None":doc.docstatus===1?"Read":"Write";},
+			refresh(){this.disp_status=this.get_status();}};
+		const cell={style:{display:"none"}};
+		columns[name]={df:meta(name),field,
+			static_area:{0:cell,toggle(show){cell.style.display=show?"":"none";if(show)visible.push(name);}},
+			field_area:{toggle(show){assert.equal(show,false,"must never reopen a draft input");}}};
+		fields[name]={...field,df:meta(name),refresh(){this.disp_status=this.get_status();refreshed.push(name);}};
+	}
+	const row={doc,docfields:amounts.map(meta),columns,refresh_field(name){
+		columns[name].field.refresh();rendered.push([name,doc[name]]);
+	}};
+	const grid={is_editable:()=>grid.display_status==="Write",display_status:"Write",
+		allow_on_grid_editing:()=>false,docfields:amounts.map(meta),grid_rows:[row],
+		visible_columns:selected.map(n=>[meta(n),100]),
+		column_disp_overrides:Object.fromEntries(overrides.map(n=>[n,1])),
+		toggle_display(){assert.fail("posted amounts must not enable grid editing");}};
+	const frm={doctype:"Journal Entry",doc:{docstatus:0},fields_dict:{accounts:{grid}},
+		get_perm:(level,access)=>level===0 && access==="read"};
+	const window={cur_frm:frm,jQuery:()=>({on(name,fn){handlers[name]=fn;}}),frappe:{
+		ui:{form:{on(dt,event,fn){assert.equal(dt,"Journal Entry");handlers[event]=fn;}}},
+		get_meta:()=>({masked_fields:masked}),meta:{docfield_map:{"Journal Entry Account":original}},
+		perm:{get_field_display_status:df=>denied.includes(df.fieldname)?"None":"Read"}}};
+	vm.runInNewContext(source,{window,document:{}});
+	const journal=window.saas_theme.journalEntry;
+	journal.bind(journal.refresh);
+	frm.doc.docstatus=doc.docstatus=1;
+	frm.read_only=1;
+	handlers.on_submit(frm); // The submitted grid is not ready yet.
+	assert.equal(rendered.length,0);
+	grid.display_status="Read";
+	if(expanded)row.grid_form={fields_dict:fields,layout:{}};
+	for(const name of amounts) columns[name].field.df.hidden=1;
+	handlers["form-refresh.saasJournalAmounts"](null,frm);
+	handlers["grid-row-render.saasJournalAmounts"](null,{...row,grid});
+	assert.deepEqual(doc,{name:"row",docstatus:1,debit_in_account_currency:125,credit_in_account_currency:0});
+	assert.deepEqual(amounts.map(n=>original[n].hidden),amounts.map(n=>Number(hidden.includes(n))));
+	return {rendered,visible,refreshed};
+}
+assert.deepEqual(submitFixture({expanded:true}),{
+	rendered:[[amounts[0],125],[amounts[1],0]],visible:amounts,refreshed:amounts
+},"reveal native, read-only posted values once without a reload");
+for(const opts of [{masked:amounts},{denied:amounts},{hidden:amounts},{overrides:amounts},{selected:[]}]){
+	assert.deepEqual(submitFixture(opts).visible,[],JSON.stringify(opts));
+}
+assert.deepEqual(submitFixture({denied:[amounts[0]],expanded:true}).refreshed,[amounts[1]]);
+console.log("Submitted Journal Entry amount visibility, native formatting and permission guards passed.");

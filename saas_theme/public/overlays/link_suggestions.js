@@ -110,16 +110,28 @@
 		input.style.setProperty(property, value, "important");
 	}
 
-	function position(list, meta) {
-		const { input, surface } = meta;
-		if (!input.isConnected || !surface.element?.isConnected || !open(list)) return;
-		const inputRect = input.getBoundingClientRect();
-		if (!inputRect.width || !inputRect.height) return;
+	// Grid controllers may measure a collapsed input while the editor opens.
+	// Use the visible field, never the tiny search/clear icon or a grid cell.
+	function anchorRect(input) {
+		const rect = input.getBoundingClientRect();
+		if (rect.width >= 120 || !rect.height) return rect;
+		const box = input.closest(".control-input, .link-field")?.getBoundingClientRect();
+		return box?.width > rect.width && box.height > 0 ? box : rect;
+	}
+
+	function watchSize(meta, anchor, list) {
+		if (!window.ResizeObserver) return;
+		meta.resize = new ResizeObserver(schedule);
+		meta.resize.observe(anchor);
+		meta.resize.observe(list);
+	}
+
+	function placement(input, list) {
+		const rect = anchorRect(input);
+		if (!rect.width || !rect.height) return null;
 		const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
 		const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
 		const margin = 10, gap = 5;
-		// Anchor to the actual input, never a potentially shifted grid wrapper.
-		const rect = inputRect;
 		const width = Math.max(1, Math.min(
 			Math.max(190, Math.round(rect.width)), viewportWidth - margin * 2
 		));
@@ -135,6 +147,15 @@
 			? Math.max(margin, Math.round(rect.top - gap - Math.min(list.scrollHeight || 300, maxHeight)))
 			: Math.round(rect.bottom + gap);
 
+		return { width, left, top, maxHeight, rtl };
+	}
+
+	function position(list, meta) {
+		const { input, surface } = meta;
+		if (!input.isConnected || !surface.element?.isConnected || !open(list)) return;
+		const box = placement(input, list);
+		if (!box) return;
+		const { width, left, top, maxHeight, rtl } = box;
 		const stacking = Number.parseInt(window.getComputedStyle(surface.element).zIndex, 10);
 		const z = surface.dialog
 			? Math.max(20010, (Number.isFinite(stacking) ? stacking : 20000) + 10)
@@ -163,6 +184,7 @@
 		const meta = portals.get(list);
 		if (!meta) return;
 		portals.delete(list);
+		meta.resize?.disconnect();
 		if (meta.topLayer) {
 			if (list.matches(":popover-open")) list.hidePopover();
 			if (meta.previousPopover == null) list.removeAttribute("popover");
@@ -227,14 +249,34 @@
 			}
 		}
 		portals.set(list, meta);
+		watchSize(meta, input, list);
 		position(list, meta);
 	}
 
 	// The native Combobox owns selection, outside click, Escape, paging,
 	// focus and removal. Never move its list, call its Awesomplete shim,
-	// or replace its search/selection handlers. Only layer the whole panel.
+	// or replace its search/selection handlers. A promoted panel no longer
+	// uses the original containing block. Anchor it to the owning trigger
+	// even while focus is in the panel's search field.
+	function positionNative(panel, meta) {
+		const box = placement(meta.trigger, panel);
+		if (!box) return;
+		if (!meta.resize) watchSize(meta, meta.trigger, panel);
+		panel.classList.add("st-native-link-anchored");
+		for (const [key, value] of Object.entries({
+			width: box.width, left: box.left, top: box.top, height: box.maxHeight,
+		})) {
+			const name = "--st-link-" + key;
+			if (panel.style.getPropertyValue(name) !== value + "px")
+				panel.style.setProperty(name, value + "px");
+		}
+	}
+
 	function releaseNative(panel, meta) {
 		nativePanels.delete(panel);
+		meta.resize?.disconnect();
+		panel.classList.remove("st-native-link-anchored");
+		for (const key of ["width", "left", "top", "height"]) panel.style.removeProperty("--st-link-" + key);
 		if (meta.promoted) {
 			try { if (panel.matches(":popover-open")) panel.hidePopover(); } catch (_) {}
 			if (meta.popover == null) panel.removeAttribute("popover");
@@ -292,6 +334,7 @@
 					}
 				}
 			}
+			if (editor || dialog) positionNative(panel, meta);
 			seen.add(panel);
 		}
 		for (const [panel, meta] of Array.from(nativePanels)) {
@@ -371,12 +414,14 @@
 		if (eligibleInput(event.target)) schedule();
 	}, true);
 
-	window.addEventListener("scroll", () => {
-		if (portals.size) schedule();
-	}, { capture: true, passive: true });
-	window.addEventListener("resize", () => {
-		if (portals.size) schedule();
-	}, { passive: true });
+	function repositionOpenMenus() {
+		if (portals.size || nativePanels.size) schedule();
+	}
+	window.addEventListener("scroll", repositionOpenMenus, { capture: true, passive: true });
+	window.addEventListener("resize", repositionOpenMenus, { passive: true });
+	document.addEventListener("transitionend", event => {
+		if (event.target?.matches?.(".form-in-grid, .modal-dialog, .section-body")) repositionOpenMenus();
+	}, true);
 
 	document.addEventListener("keydown", event => {
 		if (event.key === "Escape") schedule();

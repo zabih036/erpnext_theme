@@ -66,6 +66,34 @@ async function check(browser,direction,width){
   assert.equal(await page.locator("#debit").inputValue(),"100");
   await page.locator("#credit").fill("100");
   assert.equal(await page.locator("#credit").inputValue(),"100");
+  // Submit in-place, leaving the previous input mounted in a draft cell.
+  await page.evaluate(()=>{
+    const frm=window.cur_frm, grid=frm.fields_dict.accounts.grid, row=grid.grid_rows[0];
+    frm.doc.docstatus=row.doc.docstatus=1;
+    grid.display_status="Read";grid.is_editable=()=>false;
+    frm.get_perm=(_,action)=>action==="read";
+    window.frappe.perm.get_field_display_status=()=>"Read";
+    for(const [i,column] of row.columns_list.entries()){
+      const input=document.querySelector(i?"#credit":"#debit");
+      const field=input.parentElement, amount=document.createElement("div");
+      amount.className="static-area";
+      amount.style.display="none";
+      field.after(amount);
+      const area=node=>({0:node,toggle(show){node.style.display=show?"":"none";}});
+      column.field_area=area(field);column.static_area=area(amount);
+      column.field.get_status=()=>column.field.df.hidden?"None":"Read";
+      column.field.df.hidden=1;
+      row.doc[column.df.fieldname]=input.value;
+    }
+    row.refresh_field=name=>{
+      const column=row.columns_list.find(c=>c.df.fieldname===name);
+      column.field.refresh();
+      column.static_area[0].textContent="AFN "+row.doc[name];
+    };
+    window.testTheme.repair();
+  });
+  assert.equal(await page.locator("#journal input:visible").count(),0,"posted amounts are read-only");
+  assert.deepEqual(await page.locator("#journal .static-area:visible").allTextContents(),["AFN 100","AFN 100"]);
   console.log("Date spacing, modal calendar click/cleanup, and Journal Entry visible inputs:",direction,width);
  }finally{await page.close();}
 }

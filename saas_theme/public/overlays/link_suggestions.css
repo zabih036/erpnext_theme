@@ -75,3 +75,23 @@
 /* The menu is independent of the modal and row-editor overflow clips.
    z-index is set inline to +10 above the ACTUAL owning modal (including
    a Link Selector opened from a grid) or to 15020 for the child sheet. */
+
+/* The native picker may write new inline coordinates after async results.
+   Override only its geometry during a dialog or expanded child-row session.
+   Removing this class immediately returns placement to the native picker. */
+body > .es-combobox__panel.st-native-link-anchored {
+	position: fixed !important;
+	position-area: none !important;
+	position-anchor: auto !important;
+	inset: var(--st-link-top) auto auto var(--st-link-left) !important;
+	margin: 0 !important;
+	box-sizing: border-box !important;
+	width: var(--st-link-width) !important;
+	min-width: var(--st-link-width) !important;
+	max-width: var(--st-link-width) !important;
+	min-height: 0 !important;
+	max-height: var(--st-link-height) !important;
+	overflow-y: auto !important;
+	transform: none !important;
+	translate: none !important;
+}
