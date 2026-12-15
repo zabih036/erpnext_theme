@@ -1,0 +1,162 @@
+/* =========================================================
+   NATIVE WORKSPACE WIDGETS
+   Number cards, chart cards and shortcuts should look like one app system.
+   ========================================================= */
+[data-page-route="Workspaces"] .widget,
+[data-page-route="Workspaces"] .number-widget-box,
+[data-page-route="Workspaces"] .dashboard-widget-box,
+[data-page-route="Workspaces"] .shortcut-widget-box {
+	border: 1px solid #DDE3EC !important;
+	border-radius: 10px !important;
+	background: #FFFFFF !important;
+	box-shadow: 0 2px 7px rgba(20, 33, 61, 0.04), 0 8px 20px rgba(20, 33, 61, 0.03) !important;
+}
+
+[data-page-route="Workspaces"] .number-widget-box {
+	position: relative !important;
+	overflow: hidden !important;
+	padding: 0 !important;
+	transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease !important;
+}
+
+[data-page-route="Workspaces"] .number-widget-box::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 3px;
+	background: #064ADB;
+	opacity: .9;
+}
+
+[data-page-route="Workspaces"] .number-widget-box:hover,
+[data-page-route="Workspaces"] .shortcut-widget-box:hover {
+	border-color: rgba(6, 74, 219, 0.28) !important;
+	box-shadow: 0 6px 18px rgba(20, 33, 61, 0.075), 0 14px 30px rgba(20, 33, 61, 0.04) !important;
+	transform: translateY(-1px);
+}
+
+[data-page-route="Workspaces"] .number-widget-box .widget-head,
+[data-page-route="Workspaces"] .dashboard-widget-box .widget-head {
+	min-height: 42px !important;
+	padding: 11px 15px 9px !important;
+	border-bottom: 1px solid #EEF1F5 !important;
+	background: #FFFFFF !important;
+}
+
+[data-page-route="Workspaces"] .widget-head .widget-title,
+[data-page-route="Workspaces"] .number-widget-box .widget-title,
+[data-page-route="Workspaces"] .dashboard-widget-box .widget-title {
+	color: #14213D !important;
+	font-size: 13px !important;
+	font-weight: 680 !important;
+	letter-spacing: 0 !important;
+}
+
+[data-page-route="Workspaces"] .number-widget-box .widget-body {
+	padding: 14px 16px 15px !important;
+	background: #FFFFFF !important;
+}
+
+[data-page-route="Workspaces"] .number-widget-box .number,
+[data-page-route="Workspaces"] .number-widget-box .widget-content .number {
+	color: #000000 !important;
+	font-size: clamp(24px, 2vw, 31px) !important;
+	font-weight: 720 !important;
+	line-height: 1.15 !important;
+	letter-spacing: -.02em !important;
+}
+
+[data-page-route="Workspaces"] .shortcut-widget-box {
+	min-height: 42px !important;
+	padding: 0 !important;
+	overflow: hidden !important;
+}
+
+[data-page-route="Workspaces"] .shortcut-widget-box .widget-head,
+[data-page-route="Workspaces"] .shortcut-widget-box .widget-body {
+	min-height: 42px !important;
+	background: #FFFFFF !important;
+}
+
+[data-page-route="Workspaces"] .shortcut-widget-box .widget-title,
+[data-page-route="Workspaces"] .shortcut-widget-box a {
+	color: #14213D !important;
+	font-weight: 620 !important;
+}
+
+[data-page-route="Workspaces"] .shortcut-widget-box svg,
+[data-page-route="Workspaces"] .shortcut-widget-box .icon {
+	color: #718096 !important;
+	stroke: currentColor !important;
+}
+
+[data-page-route="Workspaces"] .dashboard-widget-box {
+	overflow: hidden !important;
+}
+
+[data-page-route="Workspaces"] .dashboard-widget-box .widget-body {
+	background: #FFFFFF !important;
+}
+
+[data-page-route="Workspaces"] .dashboard-widget-box .widget-subtitle {
+	color: #7A8699 !important;
+}
+
+[data-page-route="Workspaces"] .dashboard-widget-box .widget-control .btn,
+[data-page-route="Workspaces"] .dashboard-widget-box .filter-chart {
+	border: 1px solid #E5E5E5 !important;
+	background: #F8FAFC !important;
+	color: #526176 !important;
+	box-shadow: none !important;
+}
+
+[data-page-route="Workspaces"] .dashboard-widget-box .widget-control .btn:hover,
+[data-page-route="Workspaces"] .dashboard-widget-box .filter-chart:hover {
+	border-color: rgba(6, 74, 219, .25) !important;
+	background: #F2F6FF !important;
+	color: #14213D !important;
+}
+
+@media (max-width: 767px) {
+	.modal-dialog:has(#navbar-search) {
+		margin: 10px !important;
+		max-width: none !important;
+	}
+
+	.modal-dialog:has(#navbar-search) .awesomplete > ul {
+		max-height: 52vh !important;
+	}
+
+	[data-page-route="Workspaces"] .number-widget-box .widget-head,
+	[data-page-route="Workspaces"] .dashboard-widget-box .widget-head {
+		padding-left: 12px !important;
+		padding-right: 12px !important;
+	}
+}
+
+[data-theme="dark"] .modal-dialog:has(#navbar-search) .modal-content,
+[data-theme="dark"] .modal-dialog:has(#navbar-search) .modal-body,
+[data-theme="dark"] .navbar-modal-wrapper,
+[data-theme="dark"] .modal-dialog:has(#navbar-search) .awesomplete > ul,
+[data-theme="dark"] [data-page-route="Workspaces"] .widget,
+[data-theme="dark"] [data-page-route="Workspaces"] .number-widget-box,
+[data-theme="dark"] [data-page-route="Workspaces"] .dashboard-widget-box,
+[data-theme="dark"] [data-page-route="Workspaces"] .shortcut-widget-box,
+[data-theme="dark"] [data-page-route="Workspaces"] .widget-head,
+[data-theme="dark"] [data-page-route="Workspaces"] .widget-body {
+	background: #161C24 !important;
+	border-color: #334155 !important;
+}
+
+[data-theme="dark"] #navbar-search {
+	background: #111820 !important;
+	border-color: #334155 !important;
+	color: #F6F8FC !important;
+}
+
+[data-theme="dark"] .modal-dialog:has(#navbar-search) .awesomplete > ul > li:hover,
+[data-theme="dark"] .modal-dialog:has(#navbar-search) .awesomplete > ul > li[aria-selected="true"] {
+	background: rgba(94, 140, 255, .13) !important;
+}

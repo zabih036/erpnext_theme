@@ -1,6 +1,6 @@
 /*
  * SaaS Theme — Professional UI Refresh
- * Loaded after saas_theme.css so this file can refine Frappe v16 without
+ * Loaded after core/base.css so this file can refine Frappe v16 without
  * patching framework templates or core assets.
  */
 

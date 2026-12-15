@@ -1,0 +1,10 @@
+@media (max-width: 767.98px) {
+	.form-grid .grid-body .grid-row,
+	.form-grid .grid-body .grid-row .data-row,
+	.form-grid .grid-body .grid-row .grid-static-col,
+	.form-grid .grid-body .grid-row .row-check,
+	.form-grid .grid-body .grid-row .row-index,
+	.form-grid .grid-body .grid-row .col:last-child {
+		min-height: 42px !important;
+	}
+}

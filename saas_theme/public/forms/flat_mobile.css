@@ -1,0 +1,13 @@
+@media (max-width: 600px) {
+	.form-page .form-layout:not(:has(.form-tabs-list)),
+	.form-page .std-form-layout:not(:has(.form-tabs-list)) {
+		padding: 8px 6px 12px !important;
+	}
+
+	.form-page .form-layout:not(:has(.form-tabs-list)) .form-section,
+	.form-page .std-form-layout:not(:has(.form-tabs-list)) .form-section {
+		padding-left: 9px !important;
+		padding-right: 9px !important;
+		border-radius: 10px !important;
+	}
+}

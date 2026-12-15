@@ -1,7 +1,7 @@
 /*
  * SaaS Theme — native Form autocomplete layer.
  *
- * Root cause: desk_stability.css intentionally clips each bordered Form
+ * Root cause: core/stability.css intentionally clips each bordered Form
  * section (.form-layout.st-section-card-form > .form-page > .form-section)
  * using overflow:hidden!important. Frappe Awesomplete lives INSIDE that
  * section, so z-index on the Link field cannot escape and subsequent

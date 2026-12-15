@@ -55,8 +55,13 @@ async function check(browser, dir, theme, width) {
 			await page.evaluate(() => { document.querySelector(".main-section").scrollTop = 0; });
 			await page.waitForFunction(() => !!document.querySelector(".st-v7-tabs-at-top"));
 			await page.addStyleTag({ content: "body { --late-test: 1; }" });
-			await page.waitForFunction(() => document.head.lastElementChild.id === "st-ui-consolidation-v7-css");
-			assert.equal(await page.locator('link[href*="/overlays/priority.css"]').count(), 1);
+			await page.waitForFunction(() => document.head.lastElementChild.id === "st-form-tabs-css" &&
+				document.head.lastElementChild.previousElementSibling.id === "st-ui-consolidation-v7-css");
+			for (const name of ["overlays/priority.css", "forms/tabs.css"]) {
+				const link = page.locator(`link[href*="/${name}"]`);
+				assert.equal(await link.count(), 1);
+				assert.match(await link.getAttribute("href"), /[?]v=cache$/);
+			}
 			await page.evaluate(() => document.querySelector("#date").dispatchEvent(new FocusEvent("focusin", { bubbles: true })));
 			await page.waitForFunction(() => !!document.querySelector(".st-modal-datepicker-layer"));
 			await page.evaluate(() => window.events["page-change.saasUiV7"]());

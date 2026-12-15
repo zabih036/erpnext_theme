@@ -3,7 +3,7 @@
  * The actual browser markup is #page-dashboard-view .dashboard .dashboard-graph
  * (not the legacy .dashboard-view / .dashboard-page wrappers).
  * This file is independent of Workspace and custom Home page styling.
- * Requires native_dashboard_view.js only for decorative KPI markup/classes;
+ * Requires dashboard/cards.js only for decorative KPI markup/classes;
  * all cards, amounts, chart series, filters, routes and menus remain native.
  */
 #page-dashboard-view .dashboard {

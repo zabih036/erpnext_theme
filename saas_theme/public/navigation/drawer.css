@@ -1,0 +1,87 @@
+
+:root,
+[data-theme="light"] {
+	--st-v2-black: #000000;
+	--st-v2-text: #111827;
+	--st-v2-navy: #14213D;
+	--st-v2-blue: #064ADB;
+	--st-v2-blue-soft: #EEF4FF;
+	--st-v2-muted: #667085;
+	--st-v2-border: #E5E7EB;
+	--st-v2-border-strong: #D0D5DD;
+	--st-v2-surface: #FFFFFF;
+	--st-v2-soft: #F8FAFC;
+	--st-v2-shadow: 0 1px 2px rgba(20, 33, 61, .04), 0 8px 24px rgba(20, 33, 61, .045);
+	--st-v2-shadow-hover: 0 4px 12px rgba(20, 33, 61, .07), 0 14px 30px rgba(20, 33, 61, .06);
+}
+
+[data-theme="dark"] {
+	--st-v2-black: #F8FAFC;
+	--st-v2-text: #E5E7EB;
+	--st-v2-navy: #E8EEF8;
+	--st-v2-blue: #5E8CFF;
+	--st-v2-blue-soft: rgba(94, 140, 255, .13);
+	--st-v2-muted: #94A3B8;
+	--st-v2-border: #334155;
+	--st-v2-border-strong: #475569;
+	--st-v2-surface: #151B24;
+	--st-v2-soft: #111827;
+	--st-v2-shadow: 0 2px 10px rgba(0, 0, 0, .18), 0 12px 28px rgba(0, 0, 0, .14);
+	--st-v2-shadow-hover: 0 6px 18px rgba(0, 0, 0, .24), 0 16px 34px rgba(0, 0, 0, .18);
+}
+
+/* =========================================================
+   MOBILE DRAWER — NEVER LEAVE THE SCRIM BEHIND
+   Frappe can keep `expanded` on a wrapper that is also `sidebar-hidden`.
+   Upstream mobile CSS displays the scrim for `.expanded`; explicitly cancel it
+   while the drawer is hidden so the page is never half-dark/half-light.
+   ========================================================= */
+@media (max-width: 767.98px) {
+	.body-sidebar-container.sidebar-hidden .overlay,
+	.body-sidebar-container.expanded.sidebar-hidden .overlay {
+		display: none !important;
+		visibility: hidden !important;
+		opacity: 0 !important;
+		pointer-events: none !important;
+		background: transparent !important;
+		backdrop-filter: none !important;
+		-webkit-backdrop-filter: none !important;
+	}
+
+	.body-sidebar-container.sidebar-hidden,
+	.body-sidebar-container.expanded.sidebar-hidden {
+		background: transparent !important;
+		box-shadow: none !important;
+	}
+
+	/* Do not allow a stale overlay/filter to tint routed content. */
+	.main-section,
+	.page-container,
+	.page-body,
+	.layout-main,
+	.layout-main-section-wrapper,
+	.layout-main-section,
+	.form-page,
+	.list-view-container {
+		opacity: 1 !important;
+		filter: none !important;
+	}
+
+	[data-theme="light"] .main-section,
+	[data-theme="light"] .page-container,
+	[data-theme="light"] .page-body,
+	[data-theme="light"] .layout-main,
+	[data-theme="light"] .layout-main-section-wrapper,
+	[data-theme="light"] .layout-main-section {
+		background-color: #FFFFFF !important;
+	}
+
+	[data-theme="dark"] .main-section,
+	[data-theme="dark"] .page-container,
+	[data-theme="dark"] .page-body,
+	[data-theme="dark"] .layout-main,
+	[data-theme="dark"] .layout-main-section-wrapper,
+	[data-theme="dark"] .layout-main-section {
+		background-color: var(--bg-color, #111827) !important;
+	}
+}

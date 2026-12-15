@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Contract test for Page-only professional canvas against late theme layers.
 
-The global core/compatibility.css forces the Frappe page stack to opaque white
+The global navigation/drawer.css forces the Frappe page stack to opaque white
 with !important, later in asset order. This test protects the required
 higher-specificity override and intentionally narrow Frappe Page scope.
 """
@@ -10,11 +10,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 css = (ROOT / "saas_theme/public/pages/custom.css").read_text(encoding="utf8")
-precision = (ROOT / "saas_theme/public/core/compatibility.css").read_text(encoding="utf8")
+precision = (ROOT / "saas_theme/public/navigation/drawer.css").read_text(encoding="utf8")
 assets = theme_hooks()
 
 assert "background-color: #FFFFFF !important;" in precision, (
-    "Recheck the global late precision background contract if it changes"
+    "Recheck the mobile drawer background contract if it changes"
 )
 assert "body .page-container.st-themed-custom-page {" in css
 canvas = css.split(

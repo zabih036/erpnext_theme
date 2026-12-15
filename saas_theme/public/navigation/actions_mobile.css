@@ -1,0 +1,35 @@
+/* =========================================================
+   RESPONSIVE
+   Preserve the same alignment without forcing oversized controls.
+   ========================================================= */
+@media (max-width: 767.98px) {
+	.page-head .page-actions,
+	.page-head .standard-actions,
+	.page-head .custom-actions,
+	.page-head .st-top-actions,
+	.page-head .st-desk-top-actions,
+	.page-head .st-mobile-top-actions,
+	.page-head .st-shell-top-actions {
+		gap: 4px !important;
+	}
+
+	.page-head .btn,
+	.page-head .dropdown-toggle,
+	.page-head .sidebar-toggle-btn,
+	.page-head .desktop-notification-icon,
+	.page-head .desktop-avatar,
+	.page-head .st-top-search-trigger {
+		height: 32px !important;
+		min-height: 32px !important;
+	}
+
+	.page-head .btn-icon,
+	.page-head .btn.btn-icon,
+	.page-head .sidebar-toggle-btn,
+	.page-head .desktop-notification-icon,
+	.page-head .desktop-avatar,
+	.page-head .st-top-search-trigger {
+		width: 32px !important;
+		min-width: 32px !important;
+	}
+}

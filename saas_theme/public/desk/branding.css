@@ -263,7 +263,7 @@
 
 
 /* Shared language chooser: user menu row and the one-click option dialog.
-   Header trigger styling belongs to desktop_navbar_refinement.css. */
+   Header trigger styling belongs to navigation/navbar.css. */
 .es-menu .st-language-user-menu-item {
 	display: flex;
 	align-items: center;

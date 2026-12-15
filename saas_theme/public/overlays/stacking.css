@@ -263,7 +263,7 @@ body > .modal.show:has(.navbar-modal-wrapper) .navbar-modal-wrapper .awesomplete
 /*
  * SaaS Theme — Overlay / Stacking Context Fix v3
  *
- * Loaded after overlay_stacking_fix.css. This final layer handles dialogs that
+ * Loaded after the earlier stacking rules. This final layer handles dialogs that
  * are launched while a child-row editor is already open.
  */
 

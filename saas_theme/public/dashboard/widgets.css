@@ -3,7 +3,7 @@
  *
  * Applies to ListView's "Dashboard" view, including Accounts / Buying dashboards.
  * Frappe creates .dashboard-page .dashboard-view (not a Workspaces route).
- * Keep this separate from workspace_dashboard.css and the custom Home dashboard.
+ * Keep this separate from workspaces/widgets.css and the custom Home dashboard.
  * Presentation only: do not replace NumberCardWidget, ChartWidget, data,
  * selectors for other views, report navigation or customization behavior.
  */

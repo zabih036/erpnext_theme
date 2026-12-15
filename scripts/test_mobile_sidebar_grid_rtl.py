@@ -13,7 +13,7 @@ def has_rule(src, selector, value):
     return any(selector in m.group(1) and value in m.group(2)
                for m in re.finditer(r"([^{}]+)\{([^{}]*)\}",stripped,re.S))
 def main():
-    grid=read(CSS/"grids/rows.css")
+    grid=read(CSS/"grids/selection.css")
     mobile=read(CSS/"navigation/mobile.css")
     mjs=read(JS/"navigation/mobile.js")
     brand=read(CSS/"desk/branding.css")

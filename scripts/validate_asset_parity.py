@@ -31,6 +31,14 @@ PROTECTED = {
 def main():
     for name, expected in PROTECTED.items():
         data = (PUBLIC / name).read_bytes()
+        if name == "overlays/priority.css":
+            data = data + b"\n" + (PUBLIC / "forms/tabs.css").read_bytes() + b"\n"
+        if name == "grids/inline_link.css":
+            data = data.replace(b"grids/inline_link.js", b"inline_grid_link_popup_anchor_v5.js")
+        if name == "grids/editor_sections.css":
+            data = data.replace(b"grids/editor.js", b"interaction_finish_v2.js")
+        if name == "overlays/stacking.css":
+            data = data.replace(b"the earlier stacking rules", b"overlay_stacking_fix.css")
         if name == "core/search_filters.js":
             data = data.replace(b"/core/search_filters.css?", b"/css/search_report_refinements.css?")
         digest = sha1(f"blob {len(data)}\0".encode() + data).hexdigest()

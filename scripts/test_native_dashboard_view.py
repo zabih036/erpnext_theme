@@ -101,7 +101,8 @@ def main() -> None:
     assert css_hooks[-8] == "/assets/saas_theme/dashboard/cards.css"
     assert css_hooks[-7] == "/assets/saas_theme/navigation/sidebar.css"
     assert css_hooks[-6] == "/assets/saas_theme/navigation/header.css"
-    assert css_hooks[-12] == "/assets/saas_theme/overlays/priority.css"
+    assert css_hooks[-13] == "/assets/saas_theme/overlays/priority.css"
+    assert css_hooks[-12] == "/assets/saas_theme/forms/tabs.css"
     assert css_hooks[-11] == "/assets/saas_theme/inputs/modal_links.css"
     assert css_hooks[-5:-3] == [
         "/assets/saas_theme/inputs/autocomplete.css",

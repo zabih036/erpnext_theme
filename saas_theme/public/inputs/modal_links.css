@@ -1,7 +1,7 @@
 /* =========================================================
    QUICK ENTRY / DIALOG LINK ACTIONS — native Frappe v16
    =========================================================
-   form.css originally paints the WHOLE .link-btn bright blue; the
+   inputs/controls.css originally paints the WHOLE .link-btn bright blue; the
    later generic .link-btn>a rule forces inline-flex!important even
    after ControlLink toggles the actions off. Keep the transparent
    wrapper and size only the actual native Open/Clear buttons.

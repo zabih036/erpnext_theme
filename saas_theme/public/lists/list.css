@@ -477,7 +477,7 @@
 
 /* =========================================================
    LIST VIEW READABILITY — Frappe v16 regular document lists
-   Native Report View tables are styled in report_and_form_shell.css.
+   Native Report View tables are styled in reports/datatable.css.
    ========================================================= */
 
 /* Keep the compact enterprise layout, but remove the 12.5px text scale

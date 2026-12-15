@@ -345,7 +345,7 @@
 	opacity: .85 !important;
 }
 
-/* ui_finish.js applies a light analytics header with !important. These selectors
+/* desk/icons_and_charts.js applies a light analytics header with !important. These selectors
    deliberately have higher specificity so dark mode always wins. */
 [data-theme="dark"] .st-home-dashboard .st-analytics-card > .st-analytics-card-head,
 [data-theme="dark"] .st-home-dashboard .st-analytics-card .st-analytics-card-head,

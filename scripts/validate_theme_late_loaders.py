@@ -4,7 +4,7 @@
 import re
 from theme_assets import PUBLIC, PREFIX, theme_hooks
 
-PRIORITY = "overlays/priority.css"
+PRIORITY = {"overlays/priority.css", "forms/tabs.css"}
 LATE_LOADERS = {
     "core/late_assets.js": [
         "core/stability.css?v=2",
@@ -20,7 +20,7 @@ LATE_LOADERS = {
     # The existing-link and new-link branches must agree.
     "core/search_filters.js": ["core/search_filters.css?v=1", "core/search_filters.css?v=1"],
     # Move the hook link to the end, inserting it only if missing.
-    "core/interactions.js": [PRIORITY + "?v=14", PRIORITY],
+    "core/interactions.js": ["overlays/priority.css?v=14", "forms/tabs.css?v=1"],
 }
 URL = re.compile(r"/assets/saas_theme/([\w./-]+\.(?:css|js)(?:\?[^'\x22\s]+)?)")
 
@@ -37,7 +37,7 @@ def validate():
             target = url.split("?")[0]
             assert (PUBLIC / target).is_file(), f"Missing asset {target}"
             assert targets.setdefault(target, name) == name, f"Duplicate loader for {target}"
-    assert direct.intersection(targets) == {PRIORITY}, "Unexpected direct/late overlap"
+    assert direct.intersection(targets) == PRIORITY, "Unexpected direct/late overlap"
     for loader in LATE_LOADERS:
         seen = set()
         while loader not in direct:

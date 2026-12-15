@@ -1,0 +1,41 @@
+/* =========================================================
+   RESPONSIVE REPORTS
+   ========================================================= */
+@media (max-width: 1280px) {
+	.page-container:has(.report-wrapper) .page-form,
+	.page-container:has(.report-wrapper) .page-form .check-filter-area {
+		grid-template-columns: repeat(4, minmax(150px, 1fr)) !important;
+	}
+}
+
+@media (max-width: 900px) {
+	.page-container:has(.report-wrapper) .page-form,
+	.page-container:has(.report-wrapper) .page-form .check-filter-area {
+		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+	}
+
+	.page-container:has(.report-wrapper) .chart-wrapper {
+		min-height: 220px !important;
+		max-height: 320px !important;
+	}
+}
+
+@media (max-width: 600px) {
+	.page-container:has(.report-wrapper) .page-form,
+	.page-container:has(.report-wrapper) .page-form .check-filter-area {
+		grid-template-columns: 1fr !important;
+	}
+
+	.page-container:has(.report-wrapper) .page-form,
+	.page-container:has(.report-wrapper) .report-summary,
+	.page-container:has(.report-wrapper) .chart-wrapper,
+	.page-container:has(.report-wrapper) .report-wrapper {
+		margin-left: 7px !important;
+		margin-right: 7px !important;
+	}
+
+	.page-container:has(.report-wrapper) .page-form {
+		padding: 10px !important;
+		gap: 8px !important;
+	}
+}

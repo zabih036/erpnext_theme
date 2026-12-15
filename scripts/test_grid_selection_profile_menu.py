@@ -34,7 +34,6 @@ def main() -> None:
     brand = read(JS / "desk/branding.js")
     brand_css = read(CSS / "desk/branding.css")
     loader = read(JS / "core/late_assets.js")
-    original = read(CSS / "grids/rows.css")
 
     # Native checkboxes and native click delegation; no bypass of Grid
     # permissions, read-only grids or new Delete-row handler.
@@ -63,7 +62,7 @@ def main() -> None:
     assert_rule(css, ".row-index", "flex: 0 0 40px !important;")
     assert_rule(css, ".col:last-child:not(.grid-data-last)", "left: 0 !important;")
     assert_rule(css, ".col:last-child:not(.grid-data-last)", "right: auto !important;")
-    assert ".grid-row-check" in original  # prior CSS remains but scoped repair wins
+    assert css.index("Native child-row selection") < css.index("st-grid-row-selection-ready")
     assert "grids/child_table.css?v=1" in loader  # protected late-loader remains unchanged
 
     # Identity belongs to existing Settings/Reload/Logout dropdown, not a

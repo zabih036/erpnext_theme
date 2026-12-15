@@ -106,7 +106,7 @@ body .grid-row.grid-row-open > .form-in-grid.st-v7-grid-editor:popover-open .gri
 }
 
 /* Fix the orphan clear/open action borders beside empty Item fields.
- * The original correction in ui_consolidation_v7.css only targets
+ * The original correction in overlays/priority.css only targets
  * body > .form-in-grid; the native editor is now inside its grid-row,
  * so those rules no longer match. Restore Frappe's actual show/hide
  * contract and don't paint a separate outlined link-action "input". */
@@ -169,7 +169,7 @@ body .grid-row.grid-row-open > .form-in-grid.st-v7-grid-editor:popover-open .lin
 
 /* A native Awesomplete list is promoted to a second browser top layer
  * without moving its original <ul> away from Frappe's control. The fixed
- * anchor coordinates are assigned by overlay_link_suggestions.js. */
+ * anchor coordinates are assigned by overlays/link_suggestions.js. */
 body .grid-row.grid-row-open .form-in-grid.st-v7-grid-editor .awesomplete > ul.st-overlay-link-suggestions:popover-open,
 body .grid-row.grid-row-open .form-in-grid.st-v7-grid-editor .awesomplete > [role="listbox"].st-overlay-link-suggestions:popover-open {
 	box-sizing: border-box !important;

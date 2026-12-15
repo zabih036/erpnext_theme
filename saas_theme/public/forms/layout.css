@@ -802,7 +802,7 @@ body .page-head .page-title > .st-page-home-button .icon {
 /*
  * SaaS Theme — Professional Form Card Fix
  *
- * Corrective layer after form_experience_refinement.css.
+ * Corrective layer after the base layout rules.
  * Goal: make Frappe/ERPNext forms look like a clean professional application:
  * white card surfaces, compact controls, subtle shadows, dark readable text,
  * restrained blue accents, and consistent dark-mode equivalents.
@@ -1210,7 +1210,7 @@ body .page-head .page-title > .st-page-home-button .icon {
 }
 
 
-/* Form-tab appearance moved to the always-last ui_consolidation_v7.css layer. */
+/* Form-tab appearance moved to the always-last forms/tabs.css layer. */
 
 
 /* ===== FORM CARD / COMMENTS SPACING V2 ===== */

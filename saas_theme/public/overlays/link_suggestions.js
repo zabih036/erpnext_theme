@@ -13,7 +13,7 @@
  * their width constraints. The input/editor never move. Restore the UL
  * to its original parent on close; native selection handlers survive.
  *
- * Do not touch inline editable grid popups: interaction_finish_v2.js owns
+ * Do not touch inline editable grid popups: grids/editor.js owns
  * their independent portal lifecycle.
  */
 (() => {

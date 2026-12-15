@@ -2,7 +2,7 @@
  * Professional Frappe Page surfaces.
  *
  * Applied only to .page-container.st-themed-custom-page by
- * custom_page_scope.js. This deliberately does NOT cover Forms, Lists,
+ * pages/custom.js. This deliberately does NOT cover Forms, Lists,
  * query reports, native Workspaces, or Frappe UI islands.
  * It improves legacy scripted dashboards such as Human Resource (HR)
  * without touching their data, charts, events or inner DOM structure.
@@ -358,7 +358,7 @@
 /* One accent and one subtle shadow per metric; avoid the old repeated
  * inset cards/shadows visible in the screenshot. A semantic tile is never
  * a row wrapper or a report table because its text is individually checked
- * by custom_page_scope.js. */
+ * by pages/custom.js. */
 .page-container.st-themed-custom-page .layout-main-section .stcp-metric-card {
 	--stcp-tone: var(--stcp-primary);
 	box-sizing: border-box;
@@ -465,7 +465,7 @@
 /* ================================================================
  * CUSTOM PAGE V3 — COHESIVE ENTERPRISE CANVAS AND SECTION SURFACES
  *
- * The theme's late precision.css explicitly paints .page-container,
+ * The theme's late navigation/drawer.css explicitly paints .page-container,
  * .page-body and .layout-main-section WHITE with !important. Those
  * overrides defeated the earlier custom page background declarations
  * and created the inconsistent, flat canvas in the HR screenshots.
@@ -489,7 +489,7 @@ body .page-container.st-themed-custom-page {
 	color: var(--stcp-text);
 }
 
-/* precision.css and dark.css paint each inner Page container separately
+/* navigation/drawer.css and core/dark.css paint each inner Page container separately
  * using !important; turn those layers transparent only for this Page
  * so the single professional canvas above remains continuous. */
 body .page-container.st-themed-custom-page :is(

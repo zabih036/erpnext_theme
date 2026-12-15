@@ -10,27 +10,37 @@
 		isInlineGridInput, scanGridPopups, repositionGridPopups, restoreAllGridPopups } = gridEditor;
 	const { bindScrollContainers, syncTabsAtTop } = formTabs;
 
-	const STYLE_ID = "st-ui-consolidation-v7-css";
-	const STYLE_HREF = "/assets/saas_theme/overlays/priority.css?v=14";
+	const priorityStyles = [
+		["st-ui-consolidation-v7-css", "/assets/saas_theme/overlays/priority.css?v=14"],
+		["st-form-tabs-css", "/assets/saas_theme/forms/tabs.css?v=1"],
+	];
 	let scanRaf = 0;
 	let headTimer = 0;
 	let bodyObserver = null;
 	let headObserver = null;
 
+	function priorityLink([id, href]) {
+		const path = href.split("?")[0];
+		const existing = document.getElementById(id) ||
+			document.querySelector(`link[rel="stylesheet"][href*="${path}"]`);
+		if (existing) {
+			if (!existing.id) existing.id = id;
+			return existing;
+		}
+		const link = document.createElement("link");
+		link.id = id;
+		link.rel = "stylesheet";
+		link.href = href;
+		return link;
+	}
+
 	function ensureStyleLast() {
 		if (!document.head) return;
-		let link = document.getElementById(STYLE_ID) ||
-			document.querySelector('link[rel="stylesheet"][href*="/assets/saas_theme/overlays/priority.css"]');
-		if (link && !link.id) link.id = STYLE_ID;
-		if (!link) {
-			link = document.createElement("link");
-			link.id = STYLE_ID;
-			link.rel = "stylesheet";
-			link.href = STYLE_HREF;
-			document.head.appendChild(link);
-			return;
-		}
-		if (document.head.lastElementChild !== link) document.head.appendChild(link);
+		const [overlays, tabs] = priorityStyles.map(priorityLink);
+		// Preserve Frappe's content hashes and avoid another head mutation
+		// if the two original CSS sections are already last and in order.
+		if (document.head.lastElementChild === tabs && tabs.previousElementSibling === overlays) return;
+		document.head.append(overlays, tabs);
 	}
 
 	function scheduleStyleLast(delay = 0) {
@@ -46,7 +56,7 @@
 				Array.from(mutation.addedNodes || []).some(
 					(node) =>
 						node.nodeType === 1 &&
-						node.id !== STYLE_ID &&
+						!priorityStyles.some(([id]) => node.id === id) &&
 						(node.tagName === "STYLE" || (node.tagName === "LINK" && node.rel === "stylesheet"))
 				)
 			);

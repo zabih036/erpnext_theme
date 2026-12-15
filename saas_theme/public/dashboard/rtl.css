@@ -13,7 +13,7 @@
 }
 
 /* The neutral/featured corner is hard-coded physically right in the
-   existing native_dashboard_view_design.css. Mirror it with the icon. */
+   existing dashboard/cards.css. Mirror it with the icon. */
 :is(html[dir="rtl"], html:dir(rtl), body[dir="rtl"], body.rtl,
 	html[lang^="ps"], html[lang^="fa"], html[lang^="ar"], html[lang^="ur"])
 #page-dashboard-view .dashboard .widget.number-widget-box.st-dv-kpi-v2::before {

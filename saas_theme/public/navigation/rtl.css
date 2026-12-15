@@ -37,7 +37,7 @@
 	}
 
 	/* All native utilities move TOGETHER to the physical left in RTL.
-	   Earlier desktop_navbar_refinement.css and mobile_shell.css both
+	   Earlier navigation/navbar.css and navigation/mobile.css both
 	   set margin-left:auto!important. This rule deliberately cancels it. */
 	:is(html[dir="rtl"], html:dir(rtl), body[dir="rtl"], body.rtl,
 		html[lang^="ps"], html[lang^="fa"], html[lang^="ar"], html[lang^="ur"])

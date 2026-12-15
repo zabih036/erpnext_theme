@@ -355,7 +355,7 @@
 	/*
 	 * Only the signed-in full name inside the existing top-right profile
 	 * Dropdown. The duplicate profile row at the bottom of the sidebar
-	 * is hidden by brand_shell.css; this keeps the name and email visible
+	 * is hidden by desk/branding.css; this keeps the name and email visible
 	 * where the user actually opens Settings / Language / Logout.
 	 *
 	 * Match the same three native Frappe user-menu actions used by the
