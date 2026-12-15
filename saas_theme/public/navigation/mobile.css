@@ -267,14 +267,16 @@
 	body .page-container > .page-head > .container {
 		padding: 6px 10px !important;
 	}
-	body .page-head .page-head-content {
+	body .page-container .page-head .page-head-content {
 		height: auto !important;
 		max-height: none !important;
+		padding-block: 0 !important;
 		flex-wrap: wrap !important;
 		gap: 4px !important;
 		margin: 0 !important;
 	}
-	body .page-head .page-head-content > .page-title {
+	body .page-container .page-head .page-head-content > .page-title {
+		padding-inline: 0 !important;
 		display: flex !important;
 		align-items: center !important;
 		min-width: 0 !important;
@@ -290,7 +292,7 @@
 	.page-head .page-title :is(.page-back-button, .page-indicator-pill) {
 		flex-shrink: 0;
 	}
-	body .page-head .page-head-content > .standard-items-section {
+	body .page-container .page-head .page-head-content > .standard-items-section {
 		min-width: 0 !important;
 		max-width: 100% !important;
 		flex: 1 1 100% !important;

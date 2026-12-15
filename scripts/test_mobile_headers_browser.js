@@ -78,7 +78,7 @@ async function check(page, markup, width, dir) {
 			.flex-nowrap{flex-wrap:nowrap!important}.hidden,.hide{display:none!important}
 			.desktop-navbar-title{position:absolute;left:50%;transform:translateX(-50%)}
 			.page-head,.page-head-content{height:52px}.row{margin:0 -15px}
-			button{min-height:30px}.page-back-button{flex:none}.page-title{gap:5px}
+			button{min-height:30px}.page-back-button{flex:none}.page-head-content{padding:8px 0}.page-title{gap:5px;padding:0 15px}
 		</style><body>${markup}</body></html>`);
 	await page.addStyleTag({content:css});
 	const inspect = async () => {
@@ -99,7 +99,7 @@ async function check(page, markup, width, dir) {
 			if (visible(document.querySelector(".desktop-navbar-title, .custom-actions.hide"))) issues.push("unexpected title or hidden actions");
 			if (visible(document.querySelector(".desktop-cloud-settings.hidden"))) issues.push("hidden cloud button");
 			const title = document.querySelector(".navbar-breadcrumbs");
-			if (title && title.getBoundingClientRect().width < 85) issues.push("unreadable title");
+			if (title && title.getBoundingClientRect().width < 85) issues.push(["unreadable title",title.getBoundingClientRect()]);
 			const body = document.querySelector(".page-body");
 			if (body && boxes.some(([,r])=>r.bottom>body.getBoundingClientRect().top+1)) issues.push("header covers content");
 			return issues;
@@ -121,11 +121,16 @@ async function check(page, markup, width, dir) {
 		headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
 	try {
 		const page=await browser.newPage();
+		const errors=[];
 		for (const width of [280,320,390,680,767]) {
 			for (const direction of ["ltr","rtl"]) {
-				for (const markup of [home,desk(true),desk(false)]) await check(page,markup,width,direction);
+				for (const markup of [home,desk(true),desk(false)]) {
+					try { await check(page,markup,width,direction); }
+					catch (error) { errors.push([width, direction, error.message]); }
+				}
 			}
 		}
+		if (errors.length) throw new Error(JSON.stringify(errors));
 		await page.setViewportSize({width:1280,height:820});
 		assert.ok(await page.locator(".st-mobile-navigation-toggle").isHidden());
 		console.log("Home actions, clock, List and Form headers passed in light/LTR and dark/RTL.");
