@@ -107,6 +107,14 @@
 }
 
 @media screen and (max-width: 767px) {
+	/* Keep the native action sizes. A wide company logo can shrink to
+	   the space between the drawer and the utilities, as it does in LTR. */
+	:is(html[dir="rtl"], html:dir(rtl), body[dir="rtl"], body.rtl,
+		html[lang^="ps"], html[lang^="fa"], html[lang^="ar"], html[lang^="ur"])
+	.desktop-wrapper .desktop-navbar > .navbar-home {
+		flex-shrink: 1 !important;
+	}
+
 	:is(html[dir="rtl"], html:dir(rtl), body[dir="rtl"], body.rtl,
 		html[lang^="ps"], html[lang^="fa"], html[lang^="ar"], html[lang^="ur"])
 	.desktop-wrapper .desktop-navbar > .st-desktop-top-actions {
