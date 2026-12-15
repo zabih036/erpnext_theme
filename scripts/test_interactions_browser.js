@@ -10,12 +10,18 @@ const { chromium } = require("playwright");
 
 const root = path.join(__dirname, "..", "saas_theme", "public");
 const hooks = JSON.parse(execFileSync("python3", [path.join(__dirname, "theme_assets.py"), "desk"]));
-const scripts = hooks.js.slice(hooks.js.indexOf("grids/editor.js"), hooks.js.indexOf("core/interactions.js") + 1);
-assert.equal(scripts.length, 6);
+const scripts = [
+	...hooks.js.slice(hooks.js.indexOf("inputs/checks.js"), hooks.js.indexOf("core/late_assets.js")),
+	...hooks.js.slice(hooks.js.indexOf("grids/editor.js"), hooks.js.indexOf("core/interactions.js") + 1),
+];
+assert.equal(scripts.length, 8);
 const tag = name => '<script src="/assets/saas_theme/' + name + '"></script>';
 const markup = (dir, theme) => `<!doctype html><html dir="${dir}" data-theme="${theme}">
 <head>${hooks.css.map(file => '<link rel="stylesheet" href="/assets/saas_theme/' + file + '?v=cache">').join("")}</head>
 <body>
+<div class="frappe-control" data-fieldtype="Check">
+  <div class="checkbox"><div class="input-area"><input type="checkbox" checked></div><div class="disp-area"></div></div>
+</div>
 <div class="main-section" style="height:160px!important;overflow:auto!important">
   <div class="form-page"><div class="form-tabs-list form-tabs-sticky-down"></div></div>
   <div style="height:1400px"></div>
@@ -49,6 +55,20 @@ async function check(browser, dir, theme, width) {
 		for (let pass = 0; pass < 2; pass++) {
 			if (pass) await page.reload();
 			assert.deepEqual(errors, []);
+			const checks = await page.evaluate(() => {
+				const { checkFields, reportFilters } = window.saas_theme;
+				const input = document.querySelector(".checkbox input");
+				const edit = input.parentElement;
+				const display = document.querySelector(".disp-area");
+				checkFields.repair_checkboxes();
+				const editable = display.classList.contains("hide") && !edit.classList.contains("hide");
+				input.disabled = true;
+				display.classList.remove("hide");
+				checkFields.repair_checkboxes();
+				return [editable, edit.classList.contains("hide"), !display.classList.contains("hide"),
+					input.checked, typeof reportFilters.repair_report_filter_row];
+			});
+			assert.deepEqual(checks, [true, true, true, true, "function"]);
 			await page.waitForSelector(".form-tabs-list.st-v7-tabs-at-top", { state: "attached" });
 			await page.evaluate(() => { document.querySelector(".main-section").scrollTop = 100; });
 			await page.waitForFunction(() => !document.querySelector(".st-v7-tabs-at-top"));

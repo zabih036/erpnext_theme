@@ -106,6 +106,8 @@ app_include_js = [_asset(path) for path in (
 	"navigation/mobile.js",
 	"workspaces/navigation.js",
 	"navigation/home_button.js",
+	"inputs/checks.js",
+	"reports/filters.js",
 	"core/late_assets.js",
 	"navigation/theme_menu.js",
 	"forms/sidebar.js",

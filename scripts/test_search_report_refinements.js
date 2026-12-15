@@ -8,7 +8,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const base = path.join(__dirname, "../saas_theme/public");
-const source = fs.readFileSync(path.join(base,"core/search_filters.js"),"utf8");
+const source = fs.readFileSync(path.join(base,"navigation/search_results.js"),"utf8");
 new vm.Script(source);
 const start = source.indexOf("\tfunction load_css() {");
 const end = source.indexOf("\n\tfunction clean_text(",start);
@@ -40,5 +40,5 @@ vm.runInContext("load_css();",context);
 assert.equal(children.length,1,"A second run must update, not duplicate, existing link");
 assert.equal(children[0].href,expected);
 assert.match(source,/__saas_theme_ui_precision_v6_2_fix__/);
-assert.match(source,/function restore_native_filter_geometry\(/);
+assert.match(source, /window\.saas_theme\.reportFilters/);
 console.log("Phase 4E passed: v6.2 CSS insertion/update and unchanged final-search controller flags.");

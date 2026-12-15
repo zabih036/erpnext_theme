@@ -362,58 +362,7 @@
 		document.querySelectorAll(".page-head .st-header-search-input").forEach(setup_search_input);
 	}
 
-	// Frappe DataTable owns column widths via its generated
-	// .dt-cell__content--col-N stylesheet. Applying header widths to the
-	// *outer* filter cells breaks alignment when columns are resized or rerendered.
-	// Remove only old theme-authored important inline overrides from cached DOM.
-	function restore_native_filter_geometry(filter_cell, input) {
-		if (!filter_cell || !input) return;
-
-		["width", "min-width", "max-width", "flex-basis"].forEach((property) => {
-			if (filter_cell.style.getPropertyPriority(property) === "important") {
-				filter_cell.style.removeProperty(property);
-			}
-		});
-
-		const content = filter_cell.querySelector(".dt-cell__content");
-		if (content) {
-			["width", "max-width", "box-sizing"].forEach((property) => {
-				if (content.style.getPropertyPriority(property) === "important") {
-					content.style.removeProperty(property);
-				}
-			});
-		}
-
-		["display", "width", "min-width", "max-width", "box-sizing"].forEach((property) => {
-			if (input.style.getPropertyPriority(property) === "important") {
-				input.style.removeProperty(property);
-			}
-		});
-	}
-
-	function repair_report_filter_row() {
-		document.querySelectorAll("#page-query-report .report-wrapper .datatable").forEach((table) => {
-			const header_map = new Map();
-			table.querySelectorAll(".dt-row-header .dt-cell[data-col-index]").forEach((header) => {
-				header_map.set(String(header.getAttribute("data-col-index")), header);
-			});
-
-			table.querySelectorAll(".dt-row-filter input.dt-filter[data-col-index]").forEach((input) => {
-				const col_index = String(input.getAttribute("data-col-index"));
-				const header = header_map.get(col_index);
-				const filter_cell = input.closest(".dt-cell");
-				if (!header || !filter_cell) return;
-
-				restore_native_filter_geometry(filter_cell, input);
-				const header_text = clean_text(header.textContent || "");
-				const utility = !header_text || /^(no\.?|#|sr\.?|select)$/i.test(header_text);
-				filter_cell.classList.toggle("st-v62-filter-utility", utility);
-				if (utility) return;
-				input.setAttribute("placeholder", __("Filter"));
-				input.setAttribute("aria-label", __("Filter {0}", [header_text]));
-			});
-		});
-	}
+	const { repair_report_filter_row } = window.saas_theme.reportFilters;
 
 	function refresh() {
 		setup_all_search_inputs();

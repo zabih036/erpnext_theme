@@ -54,7 +54,7 @@ jobs:
           node scripts/test_journal_entry_grid.js
       - name: Validate report filter geometry and controller syntax
         run: |
-          node --check saas_theme/public/core/search_filters.js
+          node --check saas_theme/public/navigation/search_results.js
           node scripts/test_report_filter_geometry.js
       - name: Validate List and Report View readability without DataTable geometry changes
         run: python3 scripts/test_report_list_readability.py

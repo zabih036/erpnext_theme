@@ -90,6 +90,8 @@ EXPECTED_DESK_JS = [
     "/assets/saas_theme/navigation/mobile.js",
     "/assets/saas_theme/workspaces/navigation.js",
     "/assets/saas_theme/navigation/home_button.js",
+    "/assets/saas_theme/inputs/checks.js",
+    "/assets/saas_theme/reports/filters.js",
     "/assets/saas_theme/core/late_assets.js",
     "/assets/saas_theme/navigation/theme_menu.js",
     "/assets/saas_theme/forms/sidebar.js",
