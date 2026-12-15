@@ -24,7 +24,9 @@
 		const frappe = window.frappe;
 		const original = frappe?.meta?.docfield_map?.["Journal Entry Account"];
 		const flag = value => value === true || Number(value) === 1;
-		const locked = df => !df || flag(df.read_only) || flag(df.read_only_due_to_dependency) ||
+		// A read-only field is valid for viewing a posted voucher. The draft
+		// recovery must still never turn it into an editable control.
+		const locked = df => !df || (!submitted && flag(df.read_only)) || flag(df.read_only_due_to_dependency) ||
 			flag(df.hidden_due_to_dependency) || flag(df.disabled) || df.depends_on ||
 			df.read_only_depends_on || flag(df.is_virtual) || df.get_status ||
 			df.fieldtype !== "Currency";
@@ -129,11 +131,10 @@
 			if (!row?.doc || !rowDF || !column?.static_area || !column.field_area) continue;
 			const field = column.field || row.on_grid_fields_dict?.[name];
 			const metadata = [...new Set([rowDF, column.df, field?.df].filter(Boolean))];
-			if (![base, ...gridMeta, ...metadata].every(df => permitted(df, row.doc))) continue;
 			const hidden = metadata.filter(df => df !== base && flag(df.hidden));
 			const stale = hidden.length || column.static_area[0]?.style.display === "none" ||
 				field?.disp_status === "None" || field?.disp_status === "Write";
-			if (!stale) continue;
+			if (!stale || ![base, ...gridMeta, ...metadata].every(df => permitted(df, row.doc))) continue;
 			const previous = hidden.map(df => [df, df.hidden]);
 			hidden.forEach(df => { df.hidden = 0; });
 			if (field && field.get_status?.() !== "Read") {

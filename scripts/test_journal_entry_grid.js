@@ -86,7 +86,7 @@ console.log("Expanded Journal Entry amount section and independent field visibil
 
 // A submit reuses the edited row before a deferred grid render. The form
 // can be read-only even for someone who could write the original draft.
-function submitFixture({masked=[],denied=[],hidden=[],selected=amounts,overrides=[],expanded=false}={}) {
+function submitFixture({masked=[],denied=[],hidden=[],selected=amounts,overrides=[],expanded=false,readOnly=false}={}) {
 	const handlers={}, rendered=[], visible=[], refreshed=[];
 	const meta=fieldname=>({fieldname,fieldtype:"Currency",permlevel:0});
 	const original=Object.fromEntries(amounts.map(n=>[n,{...meta(n),hidden:Number(hidden.includes(n))}]));
@@ -125,9 +125,21 @@ function submitFixture({masked=[],denied=[],hidden=[],selected=amounts,overrides
 	assert.equal(rendered.length,0);
 	grid.display_status="Read";
 	if(expanded)row.grid_form={fields_dict:fields,layout:{}};
-	for(const name of amounts) columns[name].field.df.hidden=1;
+	for(const name of amounts) {
+		columns[name].field.df.hidden=1;
+		if(readOnly) {
+			columns[name].field.df.read_only=1;
+			fields[name].df.read_only=1;
+		}
+	}
 	handlers["form-refresh.saasJournalAmounts"](null,frm);
 	handlers["grid-row-render.saasJournalAmounts"](null,{...row,grid});
+	if(readOnly) {
+		for(const name of amounts) {
+			assert.equal(columns[name].field.df.read_only,1);
+			assert.equal(fields[name].df.read_only,1);
+		}
+	}
 	assert.deepEqual(doc,{name:"row",docstatus:1,debit_in_account_currency:125,credit_in_account_currency:0});
 	assert.deepEqual(amounts.map(n=>original[n].hidden),amounts.map(n=>Number(hidden.includes(n))));
 	return {rendered,visible,refreshed};
@@ -135,6 +147,8 @@ function submitFixture({masked=[],denied=[],hidden=[],selected=amounts,overrides
 assert.deepEqual(submitFixture({expanded:true}),{
 	rendered:[[amounts[0],125],[amounts[1],0]],visible:amounts,refreshed:amounts
 },"reveal native, read-only posted values once without a reload");
+assert.deepEqual(submitFixture({expanded:true,readOnly:true}),submitFixture({expanded:true}),
+	"field-level read-only state allows formatted amounts to remain visible");
 for(const opts of [{masked:amounts},{denied:amounts},{hidden:amounts},{overrides:amounts},{selected:[]}]){
 	assert.deepEqual(submitFixture(opts).visible,[],JSON.stringify(opts));
 }
