@@ -18,7 +18,7 @@ def main():
     mjs=read(JS/"navigation/mobile.js")
     brand=read(CSS/"desk/branding.css")
     bjs=read(JS/"desk/branding.js")
-    late=read(JS/"navigation/theme_menu.js")
+    late=read(JS/"core/late_assets.js")
     for token in (
         "row-check:not(.search)", "input.grid-row-check:not(.invisible)",
         "flex: 0 0 31px !important;", "width: 31px !important;",

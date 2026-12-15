@@ -31,4 +31,8 @@ def theme_hooks():
 if __name__ == "__main__":
     import json
 
-    print(json.dumps([url.removeprefix(PREFIX) for url in theme_hooks()["app_include_css"]]))
+    hooks = theme_hooks()
+    print(json.dumps({
+        kind: [url.removeprefix(PREFIX) for url in hooks["app_include_" + kind]]
+        for kind in ("css", "js")
+    }))

@@ -33,7 +33,7 @@ def main() -> None:
     code = read(JS / "grids/selection.js")
     brand = read(JS / "desk/branding.js")
     brand_css = read(CSS / "desk/branding.css")
-    loader = read(JS / "navigation/theme_menu.js")
+    loader = read(JS / "core/late_assets.js")
     original = read(CSS / "grids/rows.css")
 
     # Native checkboxes and native click delegation; no bypass of Grid

@@ -14,7 +14,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(
-	path.join(__dirname, "../saas_theme/public/core/interactions.js"), "utf8"
+	path.join(__dirname, "../saas_theme/public/grids/editor.js"), "utf8"
 );
 new vm.Script(source);
 function extract(start, end) {

@@ -11,10 +11,7 @@ const read = name => fs.readFileSync(path.join(root,name),"utf8");
 const css = require("./browser_assets");
 const dtRoot = path.dirname(require.resolve("frappe-datatable/package.json"));
 const dtAsset = name=>path.join(dtRoot,"dist",name);
-const controller = read("saas_theme/public/core/interactions.js");
-const widthRepair = controller.slice(controller.indexOf("const fittedReportTables = new WeakMap();"),controller.indexOf("\n\tfunction scan()"));
-assert.ok(widthRepair.includes("function fitReportColumnWidths"));
-
+const widthRepair = read("saas_theme/public/reports/columns.js");
 async function check(browser, {count, cellHeight, nativeView=false, direction="ltr", width=900, dark=false}) {
     const page = await browser.newPage({viewport:{width,height:720}});
     try {
@@ -31,7 +28,7 @@ async function check(browser, {count, cellHeight, nativeView=false, direction="l
         },{count,cellHeight,direction,nativeView});
         await page.waitForFunction(()=>document.querySelector(".dt-scrollable .dt-row .dt-cell__content"));
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-        await page.addScriptTag({content:widthRepair+"\nwindow.fitReportColumnWidths=fitReportColumnWidths;"});
+        await page.addScriptTag({content:widthRepair+"\nwindow.fitReportColumnWidths=window.saas_theme.reportColumns.fit;"});
         if (!nativeView) {
             const fitted=await page.evaluate(()=>{
                 const columns=window.dt.datamanager.getColumns();

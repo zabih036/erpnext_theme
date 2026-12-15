@@ -6,7 +6,7 @@ from theme_assets import PUBLIC, PREFIX, theme_hooks
 
 PRIORITY = "overlays/priority.css"
 LATE_LOADERS = {
-    "navigation/theme_menu.js": [
+    "core/late_assets.js": [
         "core/stability.css?v=2",
         "core/stability.js?v=2",
         "navigation/profile.js?v=1",
@@ -16,7 +16,7 @@ LATE_LOADERS = {
         "core/control_bindings.js?v=1",
         "core/search_filters.js?v=1",
     ],
-    "forms/sidebar.js": ["grids/inline_link.css?v=5", "grids/inline_link.js?v=5"],
+    "grids/inline_link_loader.js": ["grids/inline_link.css?v=5", "grids/inline_link.js?v=5"],
     # The existing-link and new-link branches must agree.
     "core/search_filters.js": ["core/search_filters.css?v=1", "core/search_filters.css?v=1"],
     # Move the hook link to the end, inserting it only if missing.

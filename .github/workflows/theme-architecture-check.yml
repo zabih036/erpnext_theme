@@ -47,6 +47,7 @@ jobs:
           python3 scripts/validate_asset_parity.py
           python3 scripts/audit_runtime_asset_references.py
           find saas_theme/public -name '*.js' -print0 | xargs -0 -n 1 node --check
+          node scripts/test_late_assets.js
           node scripts/test_child_table_runtime.js
           node scripts/test_search_report_refinements.js
           node scripts/test_header_profile_repair.js
@@ -81,6 +82,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/theme-browser" --no-package-lock playwright@1.56.1
           NODE_PATH="$RUNNER_TEMP/theme-browser/node_modules" CHROME_BIN="$(command -v google-chrome || command -v chromium)" node scripts/test_expanded_link_browser.js
+          NODE_PATH="$RUNNER_TEMP/theme-browser/node_modules" CHROME_BIN="$(command -v google-chrome || command -v chromium)" node scripts/test_interactions_browser.js
           NODE_PATH="$RUNNER_TEMP/theme-browser/node_modules" CHROME_BIN="$(command -v google-chrome || command -v chromium)" node scripts/test_native_combobox_link_browser.js
           NODE_PATH="$RUNNER_TEMP/theme-browser/node_modules" CHROME_BIN="$(command -v google-chrome || command -v chromium)" node scripts/test_modal_date_journal_browser.js
       - name: Verify Item Link focus and caret survive grid editor portal

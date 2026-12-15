@@ -8,13 +8,8 @@ const fs=require("node:fs"), path=require("node:path");
 const {chromium}=require("playwright");
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 const css = require("./browser_assets");
-const controller=read("saas_theme/public/core/interactions.js");
-const begin=controller.indexOf("let modalDateInput = null;");
-const end=controller.indexOf("\n\tfunction scan()",begin);
-assert.ok(begin>=0&&end>begin);
-assert.ok(controller.includes("syncModalDatePickerLayer();"));
-assert.ok(controller.includes('event.target?.matches?.(DATE_INPUT)'));
-const functions=controller.slice(begin,end);
+const functions = read("saas_theme/public/inputs/datepicker.js") + "\n" +
+  read("saas_theme/public/forms/journal_entry.js");
 const dateField=(id,type)=>'<div class="frappe-control" data-fieldtype="'+type+'"><input class="form-control input-with-feedback" id="'+id+'" value="07-12-2026"></div>';
 async function check(browser,direction,width){
  const page=await browser.newPage({viewport:{width,height:800}});
@@ -33,7 +28,7 @@ async function check(browser,direction,width){
    .hide-control{display:none!important;}
    #journal{position:absolute;top:450px;left:10px;width:90%;}
   `});
-  await page.addScriptTag({content: functions+`\nwindow.testTheme={openDate(input){modalDateInput=input;syncModalDatePickerLayer();},syncDate:syncModalDatePickerLayer,repair:repairJournalEntryAmountColumns};`});
+  await page.addScriptTag({content: functions+`\nwindow.testTheme={openDate(input){window.saas_theme.modalDate.focus(input);window.saas_theme.modalDate.sync();},syncDate:window.saas_theme.modalDate.sync,repair:window.saas_theme.journalEntry.refresh};`});
   await page.evaluate(()=>{
     const input=document.querySelector("#date"),picker=document.querySelector("#picker");
     window.jQuery=el=>({data:key=>key==="datepicker"&&el===input?{$datepicker:[picker]}:null});
