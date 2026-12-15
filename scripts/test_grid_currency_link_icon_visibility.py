@@ -8,6 +8,7 @@ Frappe still owns input value, blur/commit, total, and Link button visibility.
 """
 
 from pathlib import Path
+from check_theme import test_files
 from theme_assets import theme_hooks
 import re
 
@@ -131,6 +132,6 @@ for file in ("inputs/controls.css", "grids/rows.css"):
     assert hooks.count(path) == 1, f"Missing stylesheet URL: {path}"
     assert arch.count(path) == 1, f"Missing manifest URL: {path}"
 
-assert "scripts/test_grid_currency_link_icon_visibility.py" in ci
-assert "python3 scripts/test_grid_currency_link_icon_visibility.py" in ci
+assert Path(__file__).resolve() in set(test_files(browser=True))
+assert "python3 scripts/check_theme.py --browser" in ci
 print("Inline Currency amount and Link Clear SVG visibility checks passed.")

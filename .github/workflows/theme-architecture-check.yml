@@ -19,126 +19,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate theme architecture
-        run: python3 scripts/validate_theme_architecture.py
-      - name: Validate Desk favicon/title and selected Sidebar icon identity
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install pinned browser test dependencies
         run: |
-          node --check saas_theme/public/desk/identity.js
-          node scripts/test_desk_identity.js
-      - name: Validate server-rendered Company title/favicon on initial Desk HTML
-        run: |
-          python3 -m py_compile saas_theme/branding.py
-          python3 scripts/test_initial_desk_branding.py
-      - name: Validate centered child-row editor and native Link actions
-        run: python3 scripts/test_child_editor_popover_layout.py
-      - name: Validate company-branded production login and native auth flows
-        run: |
-          python3 -m py_compile saas_theme/www/login.py
-          node --check saas_theme/public/login/authentication.js
-          python3 scripts/test_production_login_branding.py
-      - name: Validate late-loaded asset dependencies
-        run: python3 scripts/validate_theme_late_loaders.py
-      - name: Validate stability controller syntax and behavior
-        run: |
-          node --check saas_theme/public/core/stability.js
-          node scripts/test_stability_runtime.js
-      - name: Check CSS bundles, late assets and all public references
-        run: |
-          python3 scripts/validate_asset_parity.py
-          python3 scripts/audit_runtime_asset_references.py
-          find saas_theme/public -name '*.js' -print0 | xargs -0 -n 1 node --check
-          node scripts/test_late_assets.js
-          node scripts/test_child_table_runtime.js
-          node scripts/test_search_report_refinements.js
-          node scripts/test_header_profile_repair.js
-          node scripts/test_journal_entry_grid.js
-      - name: Validate report filter geometry and controller syntax
-        run: |
-          node --check saas_theme/public/navigation/search_results.js
-          node scripts/test_report_filter_geometry.js
-      - name: Validate List and Report View readability without DataTable geometry changes
-        run: python3 scripts/test_report_list_readability.py
-      - name: Verify real Frappe DataTable report scroll viewport
-        run: |
-          npm install --prefix "$RUNNER_TEMP/report-browser" --no-package-lock playwright@1.56.1 frappe-datatable@1.22.0 sortablejs@1.15.6
-          NODE_PATH="$RUNNER_TEMP/report-browser/node_modules" CHROME_BIN="$(command -v google-chrome || command -v chromium)" node scripts/test_report_scroll_browser.js
-      - name: Validate inline Currency amounts and Link Clear icons
-        run: python3 scripts/test_grid_currency_link_icon_visibility.py
-      - name: Validate native dropdown options over modals and expanded child-row editors
-        run: |
-          node --check saas_theme/public/overlays/link_suggestions.js
-          node scripts/test_overlay_link_suggestions.js
-      - name: Validate external Item Link menu top-layer and polished Link actions
-        run: |
-          node --check saas_theme/public/grids/external_link.js
-          node scripts/test_grid_external_link_popup.js
-      - name: Validate browser top-layer child editor and native Item Link lifecycle
-        run: |
-          node --check saas_theme/public/core/interactions.js
-          node --check saas_theme/public/overlays/link_suggestions.js
-          node scripts/test_native_grid_editor_popover.js
-          node scripts/test_grid_editor_focus.js
-      - name: Verify actual Chromium expanded Link popup geometry and selection
-        run: |
-          npm install --prefix "$RUNNER_TEMP/theme-browser" --no-package-lock playwright@1.56.1
-          NODE_PATH="$RUNNER_TEMP/theme-browser/node_modules" CHROME_BIN="$(command -v google-chrome || command -v chromium)" node scripts/test_expanded_link_browser.js
-          NODE_PATH="$RUNNER_TEMP/theme-browser/node_modules" CHROME_BIN="$(command -v google-chrome || command -v chromium)" node scripts/test_interactions_browser.js
-          NODE_PATH="$RUNNER_TEMP/theme-browser/node_modules" CHROME_BIN="$(command -v google-chrome || command -v chromium)" node scripts/test_native_combobox_link_browser.js
-          NODE_PATH="$RUNNER_TEMP/theme-browser/node_modules" CHROME_BIN="$(command -v google-chrome || command -v chromium)" node scripts/test_modal_date_journal_browser.js
-      - name: Verify Item Link focus and caret survive grid editor portal
-        run: |
-          node --check saas_theme/public/core/interactions.js
-          node scripts/test_grid_editor_focus.js
-      - name: Validate personal language switching and menu placement
-        run: |
-          python3 -m py_compile saas_theme/language.py
-          python3 scripts/test_language_settings.py
-          node --check saas_theme/public/desk/branding.js
-          node scripts/test_language_switcher.js
-      - name: Validate separate Home-style native dashboard and Workspace designs
-        run: |
-          python3 scripts/test_native_design_v2.py
-          node --check saas_theme/public/workspaces/cards.js
-          node --check saas_theme/public/dashboard/cards.js
-          node scripts/test_native_design_v2.js
-      - name: Validate Frappe Flow shortcut hidden only in themed sidebars
-        run: python3 scripts/test_flow_nav_visibility.py
-      - name: Validate modern navigation/sidebar search and compact Workspaces
-        run: |
-          python3 scripts/test_modern_sidebar.py
-          node --check saas_theme/public/navigation/sidebar.js
-          node scripts/test_modern_sidebar.js
-          python3 scripts/test_desk_header_search_scope.py
-          node --check saas_theme/public/navigation/header_search.js
-          node scripts/test_desk_header_search.js
-          python3 scripts/test_form_autocomplete_rtl.py
-          python3 scripts/test_rtl_kpi_form_readability.py
-          python3 scripts/test_mobile_sidebar_grid_rtl.py
-          python3 scripts/test_grid_selection_profile_menu.py
-          python3 scripts/test_modal_navbar_profile_responsive.py
-          node --check saas_theme/public/grids/selection.js
-          node scripts/test_grid_selection_runtime.js
-          node --check saas_theme/public/navigation/mobile.js
-          node --check saas_theme/public/desk/branding.js
-      - name: Validate deployment checker shell syntax
-        run: bash -n scripts/check_theme_deployment.sh
-      - name: Validate native Dashboard View card and chart styling
-        run: python3 scripts/test_native_dashboard_view.py
-      - name: Validate native ERPNext Workspace dashboard styling
-        run: python3 scripts/test_native_workspace_dashboard.py
-      - name: Validate custom Frappe Page styling and native view isolation
-        run: |
-          node --check saas_theme/public/pages/custom.js
-          node scripts/test_custom_page_scope.js
-          python3 scripts/test_custom_page_canvas.py
-      - name: Validate Home permission and finance analytics
-        run: |
-          python3 -m py_compile saas_theme/home.py
-          python3 scripts/test_home_dashboard.py
-          node --check saas_theme/public/home/overview.js
-          node scripts/test_home_sidebar_catalog.js
-          node --check saas_theme/public/home/analytics.js
-          node scripts/test_home_dashboard_ui.js
-          node --check saas_theme/public/home/quick_access.js
-          node scripts/test_home_visuals_and_picker.js
-          node scripts/test_home_v10_layout.js
+          npm install --prefix "$RUNNER_TEMP/theme-browser" --no-package-lock --ignore-scripts \
+            playwright@1.56.1 frappe-datatable@1.22.0 sortablejs@1.15.6
+      - name: Validate theme and run all feature and browser tests
+        env:
+          NODE_PATH: ${{ runner.temp }}/theme-browser/node_modules
+        run: python3 scripts/check_theme.py --browser

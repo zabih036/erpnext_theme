@@ -6,6 +6,7 @@ Run manually with: python3 scripts/test_production_login_branding.py
 """
 
 from pathlib import Path
+from check_theme import test_files
 from theme_assets import theme_hooks
 import re
 
@@ -136,6 +137,7 @@ assert names["web_include_css"] == "/assets/saas_theme/login/website.css"
 assert names["web_include_js"].count("/assets/saas_theme/login/authentication.js") == 1
 assert '"login/branding.css"' in arch
 assert '"/assets/saas_theme/login/authentication.js"' in arch
-assert "python3 scripts/test_production_login_branding.py" in workflow
+assert Path(__file__).resolve() in set(test_files(browser=True))
+assert "python3 scripts/check_theme.py --browser" in workflow
 
 print("Production login company branding, auth compatibility, and responsive layout guards passed.")

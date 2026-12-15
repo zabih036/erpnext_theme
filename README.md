@@ -99,6 +99,7 @@ bench get-app --branch main saas_theme https://github.com/zabih036/erpnext_theme
 bench --site YOUR_SITE install-app saas_theme
 bench build --app saas_theme
 bench --site YOUR_SITE clear-cache
+bench --site YOUR_SITE clear-website-cache
 ```
 
 Restart your production Bench services using your normal deployment procedure. During local development, restart the development process if required. Avoid restarting production services without a maintenance plan.
@@ -121,9 +122,20 @@ git pull --ff-only origin main
 cd ../..
 bench build --app saas_theme
 bench --site YOUR_SITE clear-cache
+bench --site YOUR_SITE clear-website-cache
 ```
 
 Restart the applicable Bench services to reload Python hooks or other server-side changes. If Git reports divergent history or uncommitted changes, inspect them before proceeding; do **not** discard your work to force an update.
+
+## Theme development
+
+Start with the [feature guide](THEME_MAINTENANCE.md#where-to-edit) to find the CSS and JavaScript for a specific screen. Run the checks from the repository root.
+
+```bash
+python3 scripts/check_theme.py
+```
+
+[Browser checks and rollout guidance](THEME_MAINTENANCE.md#checks) cover Chromium, RTL, mobile, cache refresh and deployment verification.
 
 ## Project structure
 
