@@ -6,7 +6,7 @@ the first HTML response must be Company branded before Desk JavaScript loads.
 """
 from __future__ import annotations
 
-import ast
+from theme_assets import theme_hooks
 import importlib.util
 from pathlib import Path
 import sys
@@ -93,17 +93,10 @@ branding.update_desk_branding_context(context)
 assert context["app_name"] == "Production ERP"
 assert context["favicon"].startswith("data:image/svg+xml,")
 
-hooks = ast.parse(HOOKS.read_text(encoding="utf8"))
-declared = {}
-for node in hooks.body:
-    if isinstance(node, ast.Assign):
-        for target in node.targets:
-            if isinstance(target, ast.Name):
-                if target.id in ("update_website_context", "app_include_css", "app_include_js"):
-                    declared[target.id] = ast.literal_eval(node.value)
+declared = theme_hooks()
 
 assert "saas_theme.branding.update_desk_branding_context" in declared["update_website_context"]
-assert "/assets/saas_theme/js/desk_identity.js?v=2" in declared["app_include_js"]
-assert "/assets/saas_theme/css/grid_editor_popover.css?v=2" in declared["app_include_css"]
+assert "/assets/saas_theme/desk/identity.js" in declared["app_include_js"]
+assert "/assets/saas_theme/grids/editor_popover.css" in declared["app_include_css"]
 
 print("Initial /desk HTML Company title/favicon, privacy, route scoping and asset registration passed.")

@@ -1,0 +1,14 @@
+"use strict";
+
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+
+// Use the real hook order and model the controller moving its existing
+// stylesheet to the end. Repeating that sheet can hide cascade regressions.
+const styles = JSON.parse(execFileSync("python3", [path.join(__dirname, "theme_assets.py")]));
+const priority = "overlays/priority.css";
+const late = ["core/stability.css", "grids/child_table.css", "core/control_bindings.css", "core/search_filters.css"];
+module.exports = [...styles.filter(name => name !== priority), ...late, priority]
+	.map(name => fs.readFileSync(path.join(__dirname, "../saas_theme/public", name), "utf8"))
+	.join("\n");

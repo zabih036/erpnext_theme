@@ -14,7 +14,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(
-	path.join(__dirname, "../saas_theme/public/js/interaction_finish_v2.js"), "utf8"
+	path.join(__dirname, "../saas_theme/public/core/interactions.js"), "utf8"
 );
 new vm.Script(source);
 function extract(start, end) {
@@ -134,7 +134,7 @@ assert.equal(body.classList.contains("st-v7-grid-editor-open"),false);
 
 // Presentation is deliberately scoped: no global form/grid input changes.
 const css = fs.readFileSync(path.join(__dirname,
-	"../saas_theme/public/css/grid_editor_popover.css"), "utf8");
+	"../saas_theme/public/grids/editor_popover.css"), "utf8");
 for (const token of [
 	".grid-row.grid-row-open", ".form-in-grid.st-v7-grid-editor:popover-open",
 	"ul.st-overlay-link-suggestions:popover-open", "overflow: visible !important",

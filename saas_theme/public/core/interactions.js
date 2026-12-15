@@ -5,7 +5,7 @@
 	window.__saas_theme_ui_consolidation_v7__ = true;
 
 	const STYLE_ID = "st-ui-consolidation-v7-css";
-	const STYLE_HREF = "/assets/saas_theme/css/ui_consolidation_v7.css?v=14";
+	const STYLE_HREF = "/assets/saas_theme/overlays/priority.css?v=14";
 	const GRID_EDITOR_CLASS = "st-v7-grid-editor";
 	const GRID_OWNER_CLASS = "st-v7-grid-owner";
 	const GRID_POPUP_CLASS = "st-v7-inline-grid-popup";
@@ -19,7 +19,7 @@
 	function ensureStyleLast() {
 		if (!document.head) return;
 		let link = document.getElementById(STYLE_ID) ||
-			document.querySelector('link[rel="stylesheet"][href*="/assets/saas_theme/css/ui_consolidation_v7.css"]');
+			document.querySelector('link[rel="stylesheet"][href*="/assets/saas_theme/overlays/priority.css"]');
 		if (link && !link.id) link.id = STYLE_ID;
 		if (!link) {
 			link = document.createElement("link");

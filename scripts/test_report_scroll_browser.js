@@ -8,13 +8,10 @@ const path = require("node:path");
 const {chromium} = require("playwright");
 const root = path.join(__dirname, "..");
 const read = name => fs.readFileSync(path.join(root,name),"utf8");
-const hooks = read("saas_theme/hooks.py");
-const assets = [...hooks.split("app_include_css = [")[1].split("]")[0].matchAll(/\/assets\/saas_theme\/css\/([^"?]+\.css)/g)].map(m=>m[1]);
-const late = ["desk_stability.css","child_table_ui.css","control_search_report.css","search_report_refinements.css","ui_consolidation_v7.css"];
-const css = [...assets,...late].map(name=>read("saas_theme/public/css/"+name)).join("\n");
+const css = require("./browser_assets");
 const dtRoot = path.dirname(require.resolve("frappe-datatable/package.json"));
 const dtAsset = name=>path.join(dtRoot,"dist",name);
-const controller = read("saas_theme/public/js/interaction_finish_v2.js");
+const controller = read("saas_theme/public/core/interactions.js");
 const widthRepair = controller.slice(controller.indexOf("const fittedReportTables = new WeakMap();"),controller.indexOf("\n\tfunction scan()"));
 assert.ok(widthRepair.includes("function fitReportColumnWidths"));
 
@@ -82,7 +79,7 @@ async function check(browser, {count, cellHeight, nativeView=false, direction="l
         });
         const current=await geometry();
         // Remove the entire new layer, including its nested comments.
-        const report=read("saas_theme/public/css/report_and_form_shell.css");
+        const report=read("saas_theme/public/reports/datatable.css");
         const newLayer=report.slice(report.indexOf("/* REPORT SCROLL VIEWPORT"));
         assert.ok(newLayer.length>100);
         const oldStyle=await page.addStyleTag({content:css.replace(newLayer,"")});

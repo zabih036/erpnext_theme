@@ -7,15 +7,15 @@ This test is intentionally dependency-free and runs in theme CI.
 """
 from __future__ import annotations
 
-import ast
+from theme_assets import theme_hooks
 from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS = ROOT / "saas_theme/public/css/workspace_dashboard.css"
+CSS = ROOT / "saas_theme/public/workspaces/widgets.css"
 HOOKS = ROOT / "saas_theme/hooks.py"
 ARCH = ROOT / "scripts/validate_theme_architecture.py"
-URL = "/assets/saas_theme/css/workspace_dashboard.css?v=1"
+URL = "/assets/saas_theme/workspaces/widgets.css"
 
 
 def validate_css_scope(source: str) -> str:
@@ -101,25 +101,18 @@ def main() -> None:
         flags=re.S,
     ), "No widget-body control may be blocked by the decorative accent"
 
-    assignments = ast.parse(HOOKS.read_text(encoding="utf-8"))
-    css_list = next(
-        ast.literal_eval(node.value)
-        for node in assignments.body
-        if isinstance(node, ast.Assign)
-        and any(isinstance(t, ast.Name) and t.id == "app_include_css"
-                for t in node.targets)
-    )
+    css_list = theme_hooks()["app_include_css"]
     assert css_list.count(URL) == 1
     i = css_list.index(URL)
-    assert css_list[i - 1] == "/assets/saas_theme/css/workspace_shell_polish.css?v=1"
-    assert css_list[i + 1] == "/assets/saas_theme/css/dark.css?v=1"
-    assert css_list.index("/assets/saas_theme/css/precision.css?v=1") > i
-    assert css_list.index("/assets/saas_theme/css/ui_consolidation_v7.css?v=14") > i
-    assert "/assets/saas_theme/css/home.css?v=13" in css_list
+    assert css_list[i - 1] == "/assets/saas_theme/workspaces/navigation.css"
+    assert css_list[i + 1] == "/assets/saas_theme/core/dark.css"
+    assert css_list.index("/assets/saas_theme/core/compatibility.css") > i
+    assert css_list.index("/assets/saas_theme/overlays/priority.css") > i
+    assert "/assets/saas_theme/home/overview.css" in css_list
 
     architecture = ARCH.read_text(encoding="utf-8")
     assert URL in architecture
-    assert '"workspace_dashboard.css"' in architecture
+    assert '"workspaces/widgets.css"' in architecture
 
     print("Native Workspace dashboard passed: route-only CSS, original widgets, responsive/RTL/dark and asset order.")
 

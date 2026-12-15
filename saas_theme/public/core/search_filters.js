@@ -18,13 +18,13 @@
 	function load_css() {
 		let link = document.getElementById("st-ui-precision-v6-2-css");
 		if (link) {
-			link.href = "/assets/saas_theme/css/search_report_refinements.css?v=1";
+			link.href = "/assets/saas_theme/core/search_filters.css?v=1";
 			return;
 		}
 		link = document.createElement("link");
 		link.id = "st-ui-precision-v6-2-css";
 		link.rel = "stylesheet";
-		link.href = "/assets/saas_theme/css/search_report_refinements.css?v=1";
+		link.href = "/assets/saas_theme/core/search_filters.css?v=1";
 		document.head.appendChild(link);
 	}
 

@@ -7,13 +7,13 @@ the actual missing-checkbox fallback in a controlled grid fixture.
 """
 from __future__ import annotations
 
-import ast
+from theme_assets import theme_hooks
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS = ROOT / "saas_theme/public/css"
-JS = ROOT / "saas_theme/public/js"
+CSS = ROOT / "saas_theme/public"
+JS = ROOT / "saas_theme/public"
 
 
 def read(path: Path) -> str:
@@ -29,12 +29,12 @@ def assert_rule(css: str, selector: str, declaration: str) -> None:
 
 
 def main() -> None:
-    css = read(CSS / "grid_row_selection.css")
-    code = read(JS / "grid_row_selection_repair.js")
-    brand = read(JS / "brand_shell.js")
-    brand_css = read(CSS / "brand_shell.css")
-    loader = read(JS / "user_theme_menu.js")
-    original = read(CSS / "grid_and_action_alignment.css")
+    css = read(CSS / "grids/selection.css")
+    code = read(JS / "grids/selection.js")
+    brand = read(JS / "desk/branding.js")
+    brand_css = read(CSS / "desk/branding.css")
+    loader = read(JS / "navigation/theme_menu.js")
+    original = read(CSS / "grids/rows.css")
 
     # Native checkboxes and native click delegation; no bypass of Grid
     # permissions, read-only grids or new Delete-row handler.
@@ -64,7 +64,7 @@ def main() -> None:
     assert_rule(css, ".col:last-child:not(.grid-data-last)", "left: 0 !important;")
     assert_rule(css, ".col:last-child:not(.grid-data-last)", "right: auto !important;")
     assert ".grid-row-check" in original  # prior CSS remains but scoped repair wins
-    assert "child_table_ui.css?v=1" in loader  # protected late-loader remains unchanged
+    assert "grids/child_table.css?v=1" in loader  # protected late-loader remains unchanged
 
     # Identity belongs to existing Settings/Reload/Logout dropdown, not a
     # substitute account menu or duplicated sidebar user control.
@@ -93,33 +93,27 @@ def main() -> None:
     for text in ("st-profile-menu-name", "overflow-wrap: anywhere", "unicode-bidi: plaintext"):
         assert text in brand_css
 
-    tree = ast.parse(read(ROOT / "saas_theme/hooks.py"))
-    includes = {}
-    for node in tree.body:
-        if isinstance(node, ast.Assign):
-            for target in node.targets:
-                if isinstance(target, ast.Name) and target.id in {"app_include_css", "app_include_js"}:
-                    includes[target.id] = ast.literal_eval(node.value)
+    includes = theme_hooks()
     css_assets = includes["app_include_css"]
     js_assets = includes["app_include_js"]
-    expected_css = "/assets/saas_theme/css/grid_row_selection.css?v=1"
-    expected_js = "/assets/saas_theme/js/grid_row_selection_repair.js?v=1"
+    expected_css = "/assets/saas_theme/grids/selection.css"
+    expected_js = "/assets/saas_theme/grids/selection.js"
     assert css_assets.count(expected_css) == 1
     assert js_assets.count(expected_js) == 1
     assert css_assets.index(expected_css) > css_assets.index(
-        "/assets/saas_theme/css/grid_and_action_alignment.css?v=5"
+        "/assets/saas_theme/grids/rows.css"
     )
     assert js_assets.index(expected_js) > js_assets.index(
-        "/assets/saas_theme/js/interaction_finish_v2.js?v=17"
+        "/assets/saas_theme/core/interactions.js"
     )
-    assert css_assets.count("/assets/saas_theme/css/brand_shell.css?v=7") == 1
-    assert js_assets.count("/assets/saas_theme/js/brand_shell.js?v=6") == 1
+    assert css_assets.count("/assets/saas_theme/desk/branding.css") == 1
+    assert js_assets.count("/assets/saas_theme/desk/branding.js") == 1
     assert len(set(css_assets)) == len(css_assets)
     assert len(set(js_assets)) == len(js_assets)
 
     manifest = read(ROOT / "scripts/validate_theme_architecture.py")
-    for asset in ("grid_row_selection.css", "grid_row_selection_repair.js",
-                  "brand_shell.css?v=7", "brand_shell.js?v=6"):
+    for asset in ("grids/selection.css", "grids/selection.js",
+                  "desk/branding.css", "desk/branding.js"):
         assert asset in manifest
     print("Grid native selection repair and profile menu identity: source, permission and asset guards passed.")
 

@@ -6,14 +6,14 @@ Run manually with: python3 scripts/test_production_login_branding.py
 """
 
 from pathlib import Path
-import ast
+from theme_assets import theme_hooks
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
 html = (ROOT / "saas_theme/www/login.html").read_text(encoding="utf-8")
 py = (ROOT / "saas_theme/www/login.py").read_text(encoding="utf-8")
-css = (ROOT / "saas_theme/public/css/login_production.css").read_text(encoding="utf-8")
-js = (ROOT / "saas_theme/public/js/login_fix.js").read_text(encoding="utf-8")
+css = (ROOT / "saas_theme/public/login/branding.css").read_text(encoding="utf-8")
+js = (ROOT / "saas_theme/public/login/authentication.js").read_text(encoding="utf-8")
 branding = (ROOT / "saas_theme/branding.py").read_text(encoding="utf-8")
 hooks = (ROOT / "saas_theme/hooks.py").read_text(encoding="utf-8")
 arch = (ROOT / "scripts/validate_theme_architecture.py").read_text(encoding="utf-8")
@@ -77,7 +77,7 @@ for token in (
     'class="st-insight-scene"',
     'class="st-industry-silhouette"',
     'aria-hidden="true"',
-    '/assets/saas_theme/css/login_production.css?v=1',
+    '/assets/saas_theme/login/branding.css?v=1',
 ):
     assert token in html, f"Production login markup missing: {token}"
 assert not re.search(r"\bAOGC\b|Afghanistan Oil|Yaseen Steel", html, re.I)
@@ -131,17 +131,11 @@ for token in (
 ):
     assert token in js, f"Logo or login behavior regression: {token}"
 
-tree = ast.parse(hooks)
-names = {
-    target.id: ast.literal_eval(statement.value)
-    for statement in tree.body if isinstance(statement, ast.Assign)
-    for target in statement.targets if isinstance(target, ast.Name)
-    and target.id in ("web_include_css", "web_include_js")
-}
-assert names["web_include_css"] == "/assets/saas_theme/css/login_refinement.css?v=3"
-assert names["web_include_js"].count("/assets/saas_theme/js/login_fix.js?v=3") == 1
-assert '"login_production.css"' in arch
-assert '"/assets/saas_theme/js/login_fix.js?v=3"' in arch
+names = theme_hooks()
+assert names["web_include_css"] == "/assets/saas_theme/login/website.css"
+assert names["web_include_js"].count("/assets/saas_theme/login/authentication.js") == 1
+assert '"login/branding.css"' in arch
+assert '"/assets/saas_theme/login/authentication.js"' in arch
 assert "python3 scripts/test_production_login_branding.py" in workflow
 
 print("Production login company branding, auth compatibility, and responsive layout guards passed.")

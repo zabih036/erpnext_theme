@@ -234,7 +234,7 @@
 		const link = document.createElement("link");
 		link.id = cssId;
 		link.rel = "stylesheet";
-		link.href = "/assets/saas_theme/css/inline_grid_link_popup_anchor_v5.css?v=5";
+		link.href = "/assets/saas_theme/grids/inline_link.css?v=5";
 		document.head.appendChild(link);
 	}
 
@@ -242,7 +242,7 @@
 	if (!document.getElementById(scriptId)) {
 		const script = document.createElement("script");
 		script.id = scriptId;
-		script.src = "/assets/saas_theme/js/inline_grid_link_popup_anchor_v5.js?v=5";
+		script.src = "/assets/saas_theme/grids/inline_link.js?v=5";
 		script.async = false;
 		document.head.appendChild(script);
 	}

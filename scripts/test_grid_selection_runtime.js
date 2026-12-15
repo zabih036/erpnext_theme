@@ -10,7 +10,7 @@ const vm = require("node:vm");
 const path = require("node:path");
 
 const source = fs.readFileSync(
-	path.resolve(__dirname, "../saas_theme/public/js/grid_row_selection_repair.js"), "utf8"
+	path.resolve(__dirname, "../saas_theme/public/grids/selection.js"), "utf8"
 );
 
 function fixture({ editable = true, cannotDelete = false, existing = false } = {}) {
@@ -84,7 +84,7 @@ function fixture({ editable = true, cannotDelete = false, existing = false } = {
 		cur_frm: { fields_dict: { children: { grid } } },
 	};
 	const ctx = { window, frappe, document, $, setTimeout, clearTimeout, console, __: (text, params) => text.replace("{0}", String(params?.[0] || "")) };
-	new vm.Script(source, { filename: "grid_row_selection_repair.js" }).runInNewContext(ctx);
+	new vm.Script(source, { filename: "grids/selection.js" }).runInNewContext(ctx);
 	const refresh = window.saas_theme.grid_row_selection.refresh;
 	return { refresh, formGrid, grid, doc, header, cell, created };
 }

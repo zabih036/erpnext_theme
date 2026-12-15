@@ -1,18 +1,12 @@
 #!/usr/bin/env python3
 """Regression guard for child editor positioning and Link options."""
-import ast
+from theme_assets import theme_hooks
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-css = (ROOT / "saas_theme/public/css/grid_editor_popover.css").read_text()
-hooks = ast.parse((ROOT / "saas_theme/hooks.py").read_text())
-assets = {}
-for node in hooks.body:
-    if isinstance(node, ast.Assign):
-        for target in node.targets:
-            if isinstance(target, ast.Name) and target.id in ("app_include_css", "app_include_js"):
-                assets[target.id] = ast.literal_eval(node.value)
+css = (ROOT / "saas_theme/public/grids/editor_popover.css").read_text()
+assets = theme_hooks()
 
 selector = "body .grid-row.grid-row-open > .form-in-grid.st-v7-grid-editor:popover-open"
 assert selector + " {" in css
@@ -36,11 +30,11 @@ for token in (
     "@media (max-width: 767px)",
 ):
     assert token in css, token
-assert "/assets/saas_theme/css/grid_editor_popover.css?v=2" in assets["app_include_css"]
-assert "/assets/saas_theme/js/desk_identity.js?v=2" in assets["app_include_js"]
+assert "/assets/saas_theme/grids/editor_popover.css" in assets["app_include_css"]
+assert "/assets/saas_theme/desk/identity.js" in assets["app_include_js"]
 assert assets["app_include_js"].index(
-    "/assets/saas_theme/js/interaction_finish_v2.js?v=17"
+    "/assets/saas_theme/core/interactions.js"
 ) < assets["app_include_js"].index(
-    "/assets/saas_theme/js/overlay_link_suggestions.js?v=6"
+    "/assets/saas_theme/overlays/link_suggestions.js"
 )
 print("Centered editor, Item Link controls, card styling, and native popup ownership passed.")

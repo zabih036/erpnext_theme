@@ -130,8 +130,7 @@ Restart the applicable Bench services to reload Python hooks or other server-sid
 | Path | Purpose |
 | --- | --- |
 | `saas_theme/hooks.py` | Frappe app metadata and CSS/JS asset registration |
-| `saas_theme/public/css/` | Theme styling, responsive layouts, form/report refinements |
-| `saas_theme/public/js/` | Desk interactions, navigation, dashboards, and UI behavior |
+| `saas_theme/public/<feature>/` | Styles and behavior together by feature. See the [maintenance guide](THEME_MAINTENANCE.md) for the file map. |
 | `saas_theme/screenshots/` | Images used in this README |
 | `THEME_MAINTENANCE.md` | Technical notes and change-safety guidance |
 

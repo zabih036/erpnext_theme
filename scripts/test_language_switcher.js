@@ -6,10 +6,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const root = path.join(__dirname, "..");
-const source = fs.readFileSync(path.join(root, "saas_theme/public/js/brand_shell.js"), "utf8");
-const css = fs.readFileSync(path.join(root, "saas_theme/public/css/brand_shell.css"), "utf8");
+const source = fs.readFileSync(path.join(root, "saas_theme/public/desk/branding.js"), "utf8");
+const css = fs.readFileSync(path.join(root, "saas_theme/public/desk/branding.css"), "utf8");
 const navbarCss = fs.readFileSync(
-    path.join(root, "saas_theme/public/css/desktop_navbar_refinement.css"), "utf8"
+    path.join(root, "saas_theme/public/navigation/navbar.css"), "utf8"
 );
 new vm.Script(source);
 

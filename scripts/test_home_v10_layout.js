@@ -6,8 +6,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const root = path.join(__dirname, "..");
-const analytics = fs.readFileSync(path.join(root, "saas_theme/public/js/home_analytics.js"), "utf8");
-const css = fs.readFileSync(path.join(root, "saas_theme/public/css/home.css"), "utf8");
+const analytics = fs.readFileSync(path.join(root, "saas_theme/public/home/analytics.js"), "utf8");
+const css = fs.readFileSync(path.join(root, "saas_theme/public/home/overview.css"), "utf8");
 new vm.Script(analytics);
 
 const esc = (v) => String(v).replace(/&/g, "&amp;")

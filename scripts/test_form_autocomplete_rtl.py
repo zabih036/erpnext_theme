@@ -7,16 +7,16 @@ remaining centered/right rather than grouped at the physical left.
 """
 from __future__ import annotations
 
-import ast
+from theme_assets import theme_hooks
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FORM = ROOT / "saas_theme/public/css/form_autocomplete_layer.css"
-RTL = ROOT / "saas_theme/public/css/rtl_navbar_alignment.css"
-CARD = ROOT / "saas_theme/public/css/desk_stability.css"
-NAV = ROOT / "saas_theme/public/css/desktop_navbar_refinement.css"
-SHELL = ROOT / "saas_theme/public/js/mobile_shell.js"
+FORM = ROOT / "saas_theme/public/inputs/autocomplete.css"
+RTL = ROOT / "saas_theme/public/navigation/rtl.css"
+CARD = ROOT / "saas_theme/public/core/stability.css"
+NAV = ROOT / "saas_theme/public/navigation/navbar.css"
+SHELL = ROOT / "saas_theme/public/navigation/mobile.js"
 HOOKS = ROOT / "saas_theme/hooks.py"
 MANIFEST = ROOT / "scripts/validate_theme_architecture.py"
 PREFIX = "/assets/saas_theme/"
@@ -104,7 +104,7 @@ def main() -> None:
     assert "body .form-layout .form-section .awesomplete > ul[hidden]" in popup
 
     # Exact Frappe Home markup is a navbar-home followed by a flex group;
-    # mobile_shell.js relocates the native search into that group.
+    # navigation/mobile.js relocates the native search into that group.
     assert '$right.addClass("st-desktop-top-actions")' in shell
     assert '$search.addClass("st-home-search-relocated")' in shell
     assert "margin-left: auto !important;" in nav
@@ -131,33 +131,25 @@ def main() -> None:
     assert ".form-section" not in rtl
     assert ".desktop-navbar" not in popup
 
-    source = ast.parse(HOOKS.read_text(encoding="utf-8"))
-    hooks = {}
-    for node in source.body:
-        if isinstance(node, ast.Assign):
-            for target in node.targets:
-                if isinstance(target, ast.Name) and target.id in (
-                    "app_include_css", "app_include_js"
-                ):
-                    hooks[target.id] = ast.literal_eval(node.value)
+    hooks = theme_hooks()
     css = hooks["app_include_css"]
     js = hooks["app_include_js"]
     assert css[-7:-3] == [
-        PREFIX + "css/workspace_sidebar_design.css?v=4",
-        PREFIX + "css/desk_header_finish.css?v=4",
-        PREFIX + "css/form_autocomplete_layer.css?v=2",
-        PREFIX + "css/rtl_navbar_alignment.css?v=1",
+        PREFIX + "navigation/sidebar.css",
+        PREFIX + "navigation/header.css",
+        PREFIX + "inputs/autocomplete.css",
+        PREFIX + "navigation/rtl.css",
     ]
     assert js[-2:] == [
-        PREFIX + "js/workspace_sidebar_design.js?v=5",
-        PREFIX + "js/desk_header_search.js?v=1",
+        PREFIX + "navigation/sidebar.js",
+        PREFIX + "navigation/header_search.js",
     ]
     assert len(css) == len(set(css))
     assert len(js) == len(set(js))
     manifest = MANIFEST.read_text(encoding="utf-8")
     for filename in (
-        "form_autocomplete_layer.css",
-        "rtl_navbar_alignment.css",
+        "inputs/autocomplete.css",
+        "navigation/rtl.css",
     ):
         assert filename in manifest, f"Asset missing from architecture: {filename}"
     print("Form autocomplete card clipping and RTL Navbar positioning passed:"

@@ -7,7 +7,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const src = fs.readFileSync(
-    path.join(__dirname, "../saas_theme/public/js/child_table_ui.js"), "utf8"
+    path.join(__dirname, "../saas_theme/public/grids/child_table.js"), "utf8"
 );
 new vm.Script(src);
 

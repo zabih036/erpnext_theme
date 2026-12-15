@@ -1,23 +1,17 @@
 #!/usr/bin/env python3
 """Contract test for Page-only professional canvas against late theme layers.
 
-The global precision.css forces the Frappe page stack to opaque white
+The global core/compatibility.css forces the Frappe page stack to opaque white
 with !important, later in asset order. This test protects the required
 higher-specificity override and intentionally narrow Frappe Page scope.
 """
-import ast
+from theme_assets import theme_hooks
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-css = (ROOT / "saas_theme/public/css/custom_page_design.css").read_text(encoding="utf8")
-precision = (ROOT / "saas_theme/public/css/precision.css").read_text(encoding="utf8")
-hooks = ast.parse((ROOT / "saas_theme/hooks.py").read_text(encoding="utf8"))
-assets = {}
-for node in hooks.body:
-    if isinstance(node, ast.Assign):
-        for target in node.targets:
-            if isinstance(target, ast.Name) and target.id in ("app_include_css", "app_include_js"):
-                assets[target.id] = ast.literal_eval(node.value)
+css = (ROOT / "saas_theme/public/pages/custom.css").read_text(encoding="utf8")
+precision = (ROOT / "saas_theme/public/core/compatibility.css").read_text(encoding="utf8")
+assets = theme_hooks()
 
 assert "background-color: #FFFFFF !important;" in precision, (
     "Recheck the global late precision background contract if it changes"
@@ -54,20 +48,20 @@ for token in (
     assert token in css, "Missing scoped professional Page surface rule: " + token
 
 assert (
-    "/assets/saas_theme/css/custom_page_design.css?v=3"
+    "/assets/saas_theme/pages/custom.css"
     in assets["app_include_css"]
 )
 assert (
-    "/assets/saas_theme/js/custom_page_scope.js?v=3"
+    "/assets/saas_theme/pages/custom.js"
     in assets["app_include_js"]
 )
 
 # Preserve protected theme order: forms, lists, report view and workspace
 # CSS can stay in place. This upgrade only versions the same Page assets.
 for retained in (
-    "/assets/saas_theme/css/report_and_form_shell.css?v=5",
-    "/assets/saas_theme/css/workspace_dashboard.css?v=1",
-    "/assets/saas_theme/css/rtl_dashboard_cards.css?v=3",
+    "/assets/saas_theme/reports/datatable.css",
+    "/assets/saas_theme/workspaces/widgets.css",
+    "/assets/saas_theme/dashboard/rtl.css",
 ):
     assert retained in assets["app_include_css"]
 

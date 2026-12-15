@@ -74,7 +74,7 @@ function makeCard() {
 }
 function testScript(filename, kind) {
 	const source = fs.readFileSync(
-		path.join(__dirname, "..", "saas_theme/public/js", filename), "utf8"
+		path.join(__dirname, "..", "saas_theme/public", filename), "utf8"
 	);
 	new vm.Script(source, {filename});
 	const root = new Element(kind === "dashboard" ? ["dashboard"] : ["root"]);
@@ -219,5 +219,5 @@ function testScript(filename, kind) {
 	console.log(filename + ": page scoping, featured KPI, async refresh, no duplicates, native menus preserved");
 }
 
-testScript("workspace_dashboard.js", "workspace");
-testScript("native_dashboard_view.js", "dashboard");
+testScript("workspaces/cards.js", "workspace");
+testScript("dashboard/cards.js", "dashboard");

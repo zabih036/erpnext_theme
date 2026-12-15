@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
 """Regression contracts: Frappe native child-row selectors, mobile drawer, RTL menu."""
-import ast
+from theme_assets import theme_hooks
 import re
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-CSS=ROOT/"saas_theme/public/css"
-JS=ROOT/"saas_theme/public/js"
+CSS=ROOT/"saas_theme/public"
+JS=ROOT/"saas_theme/public"
 def read(path): return path.read_text(encoding="utf-8")
 def has_rule(src, selector, value):
     stripped=re.sub(r"/\*.*?\*/","",src,flags=re.S)
     return any(selector in m.group(1) and value in m.group(2)
                for m in re.finditer(r"([^{}]+)\{([^{}]*)\}",stripped,re.S))
 def main():
-    grid=read(CSS/"grid_and_action_alignment.css")
-    mobile=read(CSS/"mobile_shell.css")
-    mjs=read(JS/"mobile_shell.js")
-    brand=read(CSS/"brand_shell.css")
-    bjs=read(JS/"brand_shell.js")
-    late=read(JS/"user_theme_menu.js")
+    grid=read(CSS/"grids/rows.css")
+    mobile=read(CSS/"navigation/mobile.css")
+    mjs=read(JS/"navigation/mobile.js")
+    brand=read(CSS/"desk/branding.css")
+    bjs=read(JS/"desk/branding.js")
+    late=read(JS/"navigation/theme_menu.js")
     for token in (
         "row-check:not(.search)", "input.grid-row-check:not(.invisible)",
         "flex: 0 0 31px !important;", "width: 31px !important;",
@@ -32,7 +32,7 @@ def main():
     assert has_rule(grid,".row-check:not(.search)","flex: 0 0 31px !important;")
     assert has_rule(grid,"input.grid-row-check:not(.invisible)","visibility: visible !important;")
     assert "onclick" not in grid and "Delete {0} rows" not in grid
-    assert 'child_table_ui.css?v=1' in late
+    assert 'grids/child_table.css' in late
 
     for token in (
         'function ensure_mobile_navigation_toggle()', 
@@ -81,29 +81,23 @@ def main():
     ):
         assert token in brand
 
-    hooks=ast.parse(read(ROOT/"saas_theme/hooks.py"))
-    values={}
-    for n in hooks.body:
-        if isinstance(n,ast.Assign):
-            for t in n.targets:
-                if isinstance(t,ast.Name) and t.id in ("app_include_css","app_include_js"):
-                    values[t.id]=ast.literal_eval(n.value)
+    values = theme_hooks()
     for href in (
-        '/assets/saas_theme/css/brand_shell.css?v=7',
-        '/assets/saas_theme/css/grid_and_action_alignment.css?v=5',
-        '/assets/saas_theme/css/mobile_shell.css?v=2',
-        '/assets/saas_theme/js/brand_shell.js?v=6',
-        '/assets/saas_theme/js/mobile_shell.js?v=3',
-        '/assets/saas_theme/js/user_theme_menu.js?v=8',
+        '/assets/saas_theme/desk/branding.css',
+        '/assets/saas_theme/grids/rows.css',
+        '/assets/saas_theme/navigation/mobile.css',
+        '/assets/saas_theme/desk/branding.js',
+        '/assets/saas_theme/navigation/mobile.js',
+        '/assets/saas_theme/navigation/theme_menu.js',
     ):
-        arr=values["app_include_css"] if "/css/" in href else values["app_include_js"]
+        arr=values["app_include_css"] if href.endswith(".css") else values["app_include_js"]
         assert arr.count(href)==1, href
     assert len(set(values["app_include_css"])) == len(values["app_include_css"])
     assert len(set(values["app_include_js"])) == len(values["app_include_js"])
-    arch=read(ROOT/"scripts/validate_theme_architecture.py")
-    for tok in ("child_table_ui.css?v=1", "brand_shell.css?v=7",
-                "mobile_shell.css?v=2","brand_shell.js?v=6",
-                "mobile_shell.js?v=3","user_theme_menu.js?v=8"):
+    arch = read(ROOT / "scripts/validate_theme_architecture.py") + read(ROOT / "scripts/validate_theme_late_loaders.py")
+    for tok in ("grids/child_table.css", "desk/branding.css",
+                "navigation/mobile.css","desk/branding.js",
+                "navigation/mobile.js","navigation/theme_menu.js"):
         assert tok in arch, f"architecture missing asset {tok}"
     print("Native grid row selection, mobile Desk drawer and RTL persistent menu contracts passed")
 

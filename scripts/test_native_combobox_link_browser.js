@@ -7,12 +7,9 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs"), path=require("node:path");
 const {chromium}=require("playwright");
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
-const hooks=read("saas_theme/hooks.py");
-const assets=[...hooks.split("app_include_css = [")[1].split("]")[0].matchAll(/\/assets\/saas_theme\/css\/([^"?]+\.css)/g)].map(m=>m[1]);
-const late=["desk_stability.css","child_table_ui.css","control_search_report.css","search_report_refinements.css","ui_consolidation_v7.css"];
-const css=[...assets,...late].map(n=>read("saas_theme/public/css/"+n)).join("\n");
-const controller=read("saas_theme/public/js/overlay_link_suggestions.js");
-const external=read("saas_theme/public/js/grid_external_link_popup.js");
+const css = require("./browser_assets");
+const controller=read("saas_theme/public/overlays/link_suggestions.js");
+const external=read("saas_theme/public/grids/external_link.js");
 const field=`<div class="form-column"><div class="frappe-control" data-fieldtype="Link" data-fieldname="supplier"><label>Supplier</label><div class="control-input"><div class="es-combobox" role="combobox" aria-expanded="false"><span hidden>prefix</span><input id="value" class="es-combobox__value input-with-feedback" value="Original"><span class="es-combobox__actions"><button class="es-button" id="clear" type="button">×</button><a class="es-button btn-open" id="open" href="#record">→</a></span><span class="es-combobox__chevron" hidden>⌄</span></div></div></div></div>`;
 async function check(browser,mode,direction,width){
  const page=await browser.newPage({viewport:{width,height:760}});

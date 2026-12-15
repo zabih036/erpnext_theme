@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 /*
- * Actual custom_page_scope.js controller tested with a lightweight DOM.
+ * Actual pages/custom.js controller tested with a lightweight DOM.
  * The HR dashboard's native markup need not use ".metric-card":
  * individual labels and numbers become visual KPI cards in place.
  * Regular Forms, Reports and Workspaces remain untouched.
@@ -12,9 +12,9 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const script = fs.readFileSync(path.join(__dirname,
-	"../saas_theme/public/js/custom_page_scope.js"),"utf8");
+	"../saas_theme/public/pages/custom.js"),"utf8");
 const css = fs.readFileSync(path.join(__dirname,
-	"../saas_theme/public/css/custom_page_design.css"),"utf8");
+	"../saas_theme/public/pages/custom.css"),"utf8");
 new vm.Script(script);
 
 class Classes {

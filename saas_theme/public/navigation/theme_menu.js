@@ -8,14 +8,14 @@
 			const link = document.createElement("link");
 			link.id = "st-stability-refinement-v3-css";
 			link.rel = "stylesheet";
-			link.href = "/assets/saas_theme/css/desk_stability.css?v=2";
+			link.href = "/assets/saas_theme/core/stability.css?v=2";
 			document.head.appendChild(link);
 		}
 
 		if (!document.getElementById("st-stability-refinement-v3-js")) {
 			const script = document.createElement("script");
 			script.id = "st-stability-refinement-v3-js";
-			script.src = "/assets/saas_theme/js/stability_refinement_v3.js?v=2";
+			script.src = "/assets/saas_theme/core/stability.js?v=2";
 			script.defer = true;
 			document.head.appendChild(script);
 		}
@@ -27,7 +27,7 @@
 		if (!document.getElementById("st-ui-precision-v4-js")) {
 			const script = document.createElement("script");
 			script.id = "st-ui-precision-v4-js";
-			script.src = "/assets/saas_theme/js/header_profile_repair.js?v=1";
+			script.src = "/assets/saas_theme/navigation/profile.js?v=1";
 			script.defer = true;
 			document.head.appendChild(script);
 		}
@@ -40,14 +40,14 @@
 			const link = document.createElement("link");
 			link.id = "st-child-table-precision-v5-css";
 			link.rel = "stylesheet";
-			link.href = "/assets/saas_theme/css/child_table_ui.css?v=1";
+			link.href = "/assets/saas_theme/grids/child_table.css?v=1";
 			document.head.appendChild(link);
 		}
 
 		if (!document.getElementById("st-child-table-precision-v5-js")) {
 			const script = document.createElement("script");
 			script.id = "st-child-table-precision-v5-js";
-			script.src = "/assets/saas_theme/js/child_table_ui.js?v=1";
+			script.src = "/assets/saas_theme/grids/child_table.js?v=1";
 			script.defer = true;
 			document.head.appendChild(script);
 		}
@@ -60,14 +60,14 @@
 			const link = document.createElement("link");
 			link.id = "st-ui-precision-v6-css";
 			link.rel = "stylesheet";
-			link.href = "/assets/saas_theme/css/control_search_report.css?v=2";
+			link.href = "/assets/saas_theme/core/control_bindings.css?v=2";
 			document.head.appendChild(link);
 		}
 
 		if (!document.getElementById("st-ui-precision-v6-js")) {
 			const script = document.createElement("script");
 			script.id = "st-ui-precision-v6-js";
-			script.src = "/assets/saas_theme/js/control_search_report.js?v=1";
+			script.src = "/assets/saas_theme/core/control_bindings.js?v=1";
 			script.defer = true;
 			document.head.appendChild(script);
 		}
@@ -79,7 +79,7 @@
 		if (!document.getElementById("st-ui-precision-v6-2-js")) {
 			const script = document.createElement("script");
 			script.id = "st-ui-precision-v6-2-js";
-			script.src = "/assets/saas_theme/js/search_report_refinements.js?v=1";
+			script.src = "/assets/saas_theme/core/search_filters.js?v=1";
 			script.defer = true;
 			document.head.appendChild(script);
 		}

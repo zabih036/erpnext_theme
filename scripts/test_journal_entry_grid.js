@@ -4,7 +4,7 @@
 // including inputs already built before an asynchronous grid refresh.
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
-const source = fs.readFileSync(path.join(__dirname,"../saas_theme/public/js/interaction_finish_v2.js"),"utf8");
+const source = fs.readFileSync(path.join(__dirname,"../saas_theme/public/core/interactions.js"),"utf8");
 new vm.Script(source);
 const begin = source.indexOf("function repairJournalEntryAmountColumns() {");
 const end = source.indexOf("\n\tfunction scan()",begin);

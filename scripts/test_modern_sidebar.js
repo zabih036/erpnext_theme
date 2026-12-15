@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const path = require("node:path");
-const code = fs.readFileSync(path.join(__dirname, "../saas_theme/public/js/workspace_sidebar_design.js"),"utf8");
+const code = fs.readFileSync(path.join(__dirname, "../saas_theme/public/navigation/sidebar.js"),"utf8");
 new vm.Script(code);
 
 class Element {

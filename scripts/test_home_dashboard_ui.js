@@ -6,9 +6,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const root = path.join(__dirname, "..");
-const hub = fs.readFileSync(path.join(root, "saas_theme/public/js/home_dashboard.js"), "utf8");
-const analytics = fs.readFileSync(path.join(root, "saas_theme/public/js/home_analytics.js"), "utf8");
-const css = fs.readFileSync(path.join(root, "saas_theme/public/css/home.css"), "utf8");
+const hub = fs.readFileSync(path.join(root, "saas_theme/public/home/overview.js"), "utf8");
+const analytics = fs.readFileSync(path.join(root, "saas_theme/public/home/analytics.js"), "utf8");
+const css = fs.readFileSync(path.join(root, "saas_theme/public/home/overview.css"), "utf8");
 new vm.Script(hub);
 new vm.Script(analytics);
 
@@ -73,7 +73,7 @@ assert.deepEqual(Array.from(sidebarCandidates, (x) => x.name), ["Buying"],
     "A custom_hidden Sidebar cannot reach Quick Access or Customize modal");
 
 const picker = fs.readFileSync(
-    path.join(root, "saas_theme/public/js/quick_access_preferences.js"), "utf8");
+    path.join(root, "saas_theme/public/home/quick_access.js"), "utf8");
 new vm.Script(picker);
 assert.ok(picker.includes("saas_theme.home_dashboard.get_quick_access()"),
     "The customize modal must use the same permitted sidebar collection");

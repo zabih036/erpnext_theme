@@ -7,7 +7,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(
-    path.join(__dirname, "..", "saas_theme/public/js/header_profile_repair.js"), "utf8"
+    path.join(__dirname, "..", "saas_theme/public/navigation/profile.js"), "utf8"
 );
 new vm.Script(source);
 

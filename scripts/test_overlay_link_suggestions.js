@@ -8,7 +8,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const code = fs.readFileSync(path.join(__dirname,
-	"../saas_theme/public/js/overlay_link_suggestions.js"), "utf8");
+	"../saas_theme/public/overlays/link_suggestions.js"), "utf8");
 new vm.Script(code);
 
 class ClassList {
