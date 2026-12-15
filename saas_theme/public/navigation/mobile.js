@@ -225,9 +225,9 @@
 			const $nav = $(this);
 			const $right = $nav.children(".flex").last();
 			const $search = $nav.children(".search-widget-wrapper").first();
-			if (!$right.length || !$search.length) return;
-
-			$right.addClass("st-desktop-top-actions");
+			if (!$right.length) return;
+			if (!$right.hasClass("st-desktop-top-actions")) $right.addClass("st-desktop-top-actions");
+			if (!$search.length) return;
 			$search.addClass("st-home-search-relocated");
 			const $notifications = $right.find(".desktop-notifications").first();
 			if ($notifications.length) $search.insertBefore($notifications);

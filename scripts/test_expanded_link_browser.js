@@ -77,6 +77,20 @@ async function test(browser, viewport, direction) {
 		assert.ok(Math.abs(info.left-info.anchorLeft)<2 || Math.abs(info.right-info.anchorRight)<2 ||
 			info.left <= 11 || info.right >= viewport.width-11, "dropdown must be field-anchored or viewport-clamped");
 		assert.ok(info.top >= info.inputBottom-1 || info.bottom <= info.inputTop+1, "dropdown must open below or above its field");
+		// Late grid code can re-measure the original, narrow inline cell.
+		// No second focus, window resize, or second search should be needed.
+		await page.evaluate(() => {
+			const menu=document.querySelector("#item-options");
+			menu.style.width="18px";
+			menu.style.minWidth="18px";
+			menu.style.maxWidth="18px";
+			menu.style.left="4px";
+		});
+		await page.waitForFunction(() => {
+			const input=document.querySelector("#item").getBoundingClientRect();
+			const menu=document.querySelector("#item-options").getBoundingClientRect();
+			return Math.abs(input.width-menu.width)<2 && menu.left>=9;
+		},null,{timeout:2500});
 		await page.locator("#item-option").click();
 		assert.equal(await page.locator("#item").inputValue(), "Test Item");
 		assert.ok(await page.evaluate(() => {

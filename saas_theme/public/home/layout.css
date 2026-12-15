@@ -474,17 +474,23 @@
 }
 
 @media (max-width: 680px) {
+	/* Keep the two mobile rows above. Spanning the date across both
+	   columns painted it directly over the time on small screens. */
 	.st-dashboard-redesign-v6 .st-hub-clock-strip {
-		grid-template-columns: auto 1fr auto !important;
-		gap: 10px !important;
+		grid-template-columns: max-content minmax(0, 1fr) !important;
+		gap: 6px 10px !important;
+		padding: 12px !important;
 	}
-
+	.st-dashboard-redesign-v6 .st-hub-clock-strip .st-hub-clock-time {
+		font-size: clamp(18px, 5.6vw, 23px) !important;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
 	.st-dashboard-redesign-v6 .st-hub-clock-strip .st-hub-clock-date {
-		grid-column: 1 / -1;
-	}
-
-	.st-dashboard-redesign-v6 .st-hub-clock-strip .st-hub-live-dot {
-		justify-self: end;
+		white-space: normal;
+		overflow-wrap: anywhere;
+		text-align: end;
+		line-height: 1.4;
 	}
 }
 /* ===== HOME DASHBOARD V6 QUICK SIDEBAR END ===== */
@@ -613,13 +619,31 @@ body.st-home-sidebar-ui-active .navbar-brand .app-logo {
 
 @media (max-width: 680px) {
 	.st-dashboard-redesign-v7 .st-dash-welcome-group {
-		align-items: flex-start;
+		align-items: center;
+		width: 100%;
 	}
-
+	/* Differentiate the Quick Access disclosure from the navigation drawer. */
 	.st-dashboard-redesign-v7 .st-home-sidebar-toggle {
+		order: 1;
+		margin-inline-start: auto;
 		width: 36px;
 		height: 36px;
 	}
+	.st-dashboard-redesign-v7 .st-home-sidebar-toggle-bars {
+		display: block;
+		width: 10px;
+		height: 10px;
+		border-right: 2px solid currentColor;
+		border-bottom: 2px solid currentColor;
+		transform: translateY(2px) rotate(-135deg);
+	}
+	.st-dashboard-redesign-v7 .st-home-sidebar-toggle.is-collapsed .st-home-sidebar-toggle-bars {
+		transform: translateY(-2px) rotate(45deg);
+	}
+	.st-dashboard-redesign-v7 .st-home-sidebar-toggle-bars i {
+		display: none;
+	}
+
 }
 /* ===== HOME DASHBOARD V7 SIDEBAR POSITION FIX END ===== */
 

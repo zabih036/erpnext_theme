@@ -255,28 +255,67 @@
 		padding-right: 8px !important;
 	}
 
-	.page-head .page-head-content {
+	/* Keep the drawer, back/home buttons, breadcrumb and status together.
+	   Give native list/form actions their own line, with utilities at the
+	   trailing edge. Long translations can wrap between button groups. */
+	body .page-container > .page-head,
+	body .page-container > .page-head > .container {
+		height: auto !important;
+		max-height: none !important;
+		box-sizing: border-box !important;
+	}
+	body .page-container > .page-head > .container {
+		padding: 6px 10px !important;
+	}
+	body .page-container .page-head .page-head-content {
+		height: auto !important;
+		max-height: none !important;
+		padding-block: 0 !important;
+		flex-wrap: wrap !important;
+		gap: 4px !important;
+		margin: 0 !important;
+	}
+	body .page-container .page-head .page-head-content > .page-title {
+		padding-inline: 0 !important;
+		display: flex !important;
+		align-items: center !important;
+		min-width: 0 !important;
+		max-width: none !important;
+		flex: 1 1 0 !important;
+	}
+	.page-head .page-title :is(.title-area, .navbar-breadcrumbs, .title-text) {
+		min-width: 0 !important;
+		overflow: hidden !important;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+	.page-head .page-title :is(.page-back-button, .page-indicator-pill) {
+		flex-shrink: 0;
+	}
+	body .page-container .page-head .page-head-content > .standard-items-section {
+		min-width: 0 !important;
+		max-width: 100% !important;
+		flex: 1 1 100% !important;
+		flex-wrap: wrap !important;
+		margin: 0 !important;
 		gap: 4px !important;
 	}
-
-	.page-head .page-title {
-		min-width: 0 !important;
+	.page-head .standard-items-section :is(.page-actions, .standard-actions, .custom-mobile-actions) {
+		max-width: 100% !important;
+		min-height: 0 !important;
+		flex-wrap: wrap !important;
+		justify-content: flex-start !important;
+	}
+	.page-head .standard-items-section .page-actions {
 		flex: 1 1 auto !important;
 	}
-
-	.page-head .title-area {
-		min-width: 0 !important;
+	.page-head .standard-items-section .page-actions :is(.hide, .hidden, .hidden-xs, [hidden]) {
+		display: none !important;
 	}
-
-	.page-head .standard-items-section {
-		min-width: 0 !important;
-		flex: 0 0 auto !important;
-		gap: 2px !important;
-	}
-
-	.page-head .st-page-utility-actions {
-		gap: 2px !important;
-		margin-left: 2px !important;
+	.page-head .standard-items-section > .st-page-utility-actions {
+		gap: 4px !important;
+		margin: 0 !important;
+		margin-inline-start: auto !important;
 	}
 
 	.page-head .st-top-action,

@@ -8,34 +8,48 @@
 	   The original doctype metadata is the authorization boundary, NOT a
 	   potentially stale grid fields_map or cached visible_columns df.
 	   Never alter the original metadata, calculated company-currency
-	   fields, explicit column overrides, read-only or restricted rows. */
+	   fields, explicit column overrides or restricted rows. */
 	function repairJournalEntryAmountColumns() {
 		const frm = window.cur_frm;
-		if (frm?.doctype !== "Journal Entry" || Number(frm.doc?.docstatus) !== 0 ||
-			frm.doc?.reversal_of || Number(frm.read_only)) return;
+		if (frm?.doctype !== "Journal Entry" || frm.doc?.reversal_of) return;
+		const status = Number(frm.doc?.docstatus);
+		const submitted = status === 1;
 		const grid = frm.fields_dict?.accounts?.grid;
-		if (!grid?.is_editable?.() ||
-			grid.display_status === "Read" || grid.display_status === "None" ||
-			!Array.isArray(grid.visible_columns) || !Array.isArray(grid.grid_rows)) return;
+		if (!Array.isArray(grid?.visible_columns) || !Array.isArray(grid.grid_rows)) return;
+		if (submitted) {
+			if (grid.display_status !== "Read" || grid.is_editable?.()) return;
+		} else if (status !== 0 || Number(frm.read_only) || !grid.is_editable?.() ||
+			grid.display_status === "Read" || grid.display_status === "None") return;
 
 		const frappe = window.frappe;
 		const original = frappe?.meta?.docfield_map?.["Journal Entry Account"];
 		const flag = value => value === true || Number(value) === 1;
-		const locked = df => !df || flag(df.read_only) || flag(df.read_only_due_to_dependency) ||
+		// A read-only field is valid for viewing a posted voucher. The draft
+		// recovery must still never turn it into an editable control.
+		const locked = df => !df || (!submitted && flag(df.read_only)) || flag(df.read_only_due_to_dependency) ||
 			flag(df.hidden_due_to_dependency) || flag(df.disabled) || df.depends_on ||
 			df.read_only_depends_on || flag(df.is_virtual) || df.get_status ||
 			df.fieldtype !== "Currency";
 		if (!original || typeof frm.get_perm !== "function") return;
 		const masked = frappe.get_meta?.("Journal Entry Account")?.masked_fields || [];
+		const access = submitted ? "read" : "write";
+		const expected = submitted ? "Read" : "Write";
+		const permitted = (df, doc) => {
+			if (locked(df) || !frm.get_perm(df.permlevel || 0, access)) return false;
+			if (submitted && (Number(doc.docstatus) !== 1 || flag(df.allow_on_submit))) return false;
+			if (typeof frappe.perm?.get_field_display_status !== "function") return !submitted;
+			return frappe.perm.get_field_display_status({...df, hidden:0}, doc, frm.perm) === expected;
+		};
 		for (const name of ["debit_in_account_currency", "credit_in_account_currency"]) {
 			const base = original[name];
 			if (locked(base) || flag(base.hidden) || masked.includes(name) ||
-				!frm.get_perm(base.permlevel || 0, "write")) continue;
+				!frm.get_perm(base.permlevel || 0, access)) continue;
 			// The expanded GridRowForm owns all child fields, not only the
 			// selected inline columns. Repair its actual field and section
 			// before evaluating the inline-column gate below.
-			repairExpandedJournalAmount(frm, grid, name, base, locked, flag);
-			if (!grid.allow_on_grid_editing?.() || flag(grid.column_disp_overrides?.[name])) continue;
+			repairExpandedJournalAmount(grid, name, base, permitted, expected, flag);
+			if (flag(grid.column_disp_overrides?.[name])) continue;
+			if (!submitted && !grid.allow_on_grid_editing?.()) continue;
 			const header = grid.visible_columns.find(([df]) => df?.fieldname === name)?.[0];
 			// Honor the user's selected inline columns; do not add columns.
 			if (!header || locked(header)) continue;
@@ -45,6 +59,11 @@
 			const gridMeta = [...new Set([header, parent, mapped,
 				grid.user_defined_columns?.find(df => df.fieldname === name)].filter(Boolean))];
 			if (gridMeta.some(df => locked(df) || (df === base && flag(df.hidden)))) continue;
+
+			if (submitted) {
+				repairPostedCells(grid, name, base, gridMeta, permitted, flag);
+				continue;
+			}
 
 			const rows = grid.grid_rows.filter(row => row?.doc);
 			const candidates = [];
@@ -56,12 +75,7 @@
 				const expanded = row.grid_form?.fields_dict?.[name];
 				const metadata = [...new Set([rowDF, column?.df, field?.df, expanded?.df].filter(Boolean))];
 				if (!rowDF || metadata.some(locked)) { allSafe = false; continue; }
-				// Evaluate the native permission function using a copy with only
-				// the stale hidden bit removed. Do not mutate permission metadata.
-				const permitted = df => frm.get_perm(df.permlevel || 0, "write") &&
-					(typeof frappe.perm?.get_field_display_status !== "function" ||
-						frappe.perm.get_field_display_status({...df, hidden:0}, row.doc, frm.perm) === "Write");
-				if (!metadata.every(permitted)) { allSafe = false; continue; }
+				if (!metadata.every(df => permitted(df, row.doc))) { allSafe = false; continue; }
 				const stale = metadata.some(df => flag(df.hidden)) ||
 					field?.disp_status === "None" || expanded?.disp_status === "None";
 				candidates.push({row, column, field, expanded, metadata, stale});
@@ -107,12 +121,38 @@
 		}
 	}
 
+	// On submit Frappe can reuse the draft row with its static area still
+	// hidden. Restore only the selected, readable cells. Let GridRow format
+	// values in account currency and never activate a submitted input.
+	function repairPostedCells(grid, name, base, gridMeta, permitted, flag) {
+		for (const row of grid.grid_rows) {
+			const column = row?.columns?.[name] || row?.columns_list?.find(col => col.df?.fieldname === name);
+			const rowDF = row?.docfields?.find(df => df.fieldname === name);
+			if (!row?.doc || !rowDF || !column?.static_area || !column.field_area) continue;
+			const field = column.field || row.on_grid_fields_dict?.[name];
+			const metadata = [...new Set([rowDF, column.df, field?.df].filter(Boolean))];
+			const hidden = metadata.filter(df => df !== base && flag(df.hidden));
+			const stale = hidden.length || column.static_area[0]?.style.display === "none" ||
+				field?.disp_status === "None" || field?.disp_status === "Write";
+			if (!stale || ![base, ...gridMeta, ...metadata].every(df => permitted(df, row.doc))) continue;
+			const previous = hidden.map(df => [df, df.hidden]);
+			hidden.forEach(df => { df.hidden = 0; });
+			if (field && field.get_status?.() !== "Read") {
+				previous.forEach(([df, value]) => { df.hidden = value; });
+				continue;
+			}
+			column.field_area.toggle(false);
+			column.static_area.toggle(true);
+			row.refresh_field?.(name);
+		}
+	}
+
 	/* A Frappe expanded GridRowForm refreshes fields AND their section
 	   visibility. A section previously marked empty-section stays hidden
 	   if only field.refresh() is called. Use its native layout refresh.
 	   Do not unhide configured hidden fields, structural dependencies,
-	   masked fields or read-only records. Never modify document values. */
-	function repairExpandedJournalAmount(frm, grid, name, base, locked, flag) {
+	   masked fields or fields without native permission. Never modify document values. */
+	function repairExpandedJournalAmount(grid, name, base, permitted, expected, flag) {
 		const frappe = window.frappe;
 		for (const row of grid.grid_rows) {
 			const form = row?.grid_form;
@@ -120,9 +160,7 @@
 			if (!row?.doc || !control || !form.layout) continue;
 			const rowDF = row.docfields?.find(df => df.fieldname === name);
 			const metadata = [...new Set([rowDF, control.df].filter(Boolean))];
-			if (!rowDF || metadata.some(df => locked(df) || !frm.get_perm(df.permlevel || 0, "write"))) continue;
-			if (metadata.some(df => typeof frappe.perm?.get_field_display_status === "function" &&
-				frappe.perm.get_field_display_status({...df, hidden:0}, row.doc, frm.perm) !== "Write")) continue;
+			if (!rowDF || ![base, ...metadata].every(df => permitted(df, row.doc))) continue;
 			const section = control.$wrapper?.[0]?.closest?.(".form-section");
 			const sectionControl = form.fields_dict?.sec_break1;
 			const sectionDF = row.docfields?.find(df => df.fieldname === "sec_break1");
@@ -138,12 +176,13 @@
 			const hiddenSection = sectionMetadata.filter(df => flag(df.hidden));
 			if (hiddenSection.length && (!sectionOriginal || hiddenSection.includes(sectionOriginal))) continue;
 			const stale = metadata.some(df => flag(df.hidden)) || control.disp_status === "None" ||
+				(expected === "Read" && control.disp_status === "Write") ||
 				control.$wrapper?.hasClass?.("hide-control") || section?.classList?.contains("empty-section") ||
 				hiddenSection.length;
 			if (!stale) continue;
 			const previous = metadata.filter(df => df !== base && flag(df.hidden)).map(df => [df,df.hidden]);
 			previous.forEach(([df]) => { df.hidden = 0; });
-			if (typeof control.get_status === "function" && control.get_status() !== "Write") {
+			if (control.get_status?.() !== expected) {
 				previous.forEach(([df,value]) => { df.hidden = value; });
 				continue;
 			}
@@ -157,6 +196,11 @@
 
 	// Native grid-row-render also fires after deferred grid refreshes.
 	function bind(scheduleScan) {
+		const onRefresh = frm => {
+			if (frm === window.cur_frm && frm?.doctype === "Journal Entry") scheduleScan();
+		};
+		window.frappe?.ui?.form?.on?.("Journal Entry", "on_submit", onRefresh);
+		window.jQuery(document).on("form-refresh.saasJournalAmounts", (_event, frm) => onRefresh(frm));
 		window.jQuery(document).on("grid-row-render.saasJournalAmounts", (_event, row) => {
 			if (row?.grid === window.cur_frm?.fields_dict?.accounts?.grid &&
 				window.cur_frm?.doctype === "Journal Entry") scheduleScan();
