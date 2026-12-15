@@ -7,22 +7,22 @@ menus, or the custom Home dashboard. Browser acceptance is still required.
 """
 from __future__ import annotations
 
-import ast
+from theme_assets import theme_hooks
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS = ROOT / "saas_theme/public/css"
-WS = CSS / "rtl_workspace_kpi.css"
-DV = CSS / "rtl_dashboard_cards.css"
-LINK = CSS / "rtl_form_link_actions.css"
-OLD_WS = CSS / "workspace_dashboard_design.css"
-OLD_DV = CSS / "native_dashboard_view_design.css"
-OLD_LINK = CSS / "precision.css"
-OLD_V7 = CSS / "ui_consolidation_v7.css"
+CSS = ROOT / "saas_theme/public"
+WS = CSS / "workspaces/rtl.css"
+DV = CSS / "dashboard/rtl.css"
+LINK = CSS / "inputs/rtl_links.css"
+OLD_WS = CSS / "workspaces/cards.css"
+OLD_DV = CSS / "dashboard/cards.css"
+OLD_LINK = CSS / "core/compatibility.css"
+OLD_V7 = CSS / "overlays/priority.css"
 HOOKS = ROOT / "saas_theme/hooks.py"
 ARCH = ROOT / "scripts/validate_theme_architecture.py"
-PREFIX = "/assets/saas_theme/css/"
+PREFIX = "/assets/saas_theme/"
 
 
 def rule_has(source: str, selector: str, property_text: str) -> bool:
@@ -192,24 +192,17 @@ def main() -> None:
     assert '.st-home-dashboard' not in link
     assert "frappe." not in link and "url(" not in link
 
-    source = ast.parse(HOOKS.read_text(encoding="utf-8"))
-    includes = next(
-        ast.literal_eval(node.value) for node in source.body
-        if isinstance(node, ast.Assign) and any(
-            isinstance(target, ast.Name) and target.id == "app_include_css"
-            for target in node.targets
-        )
-    )
+    includes = theme_hooks()["app_include_css"]
     assert includes[-3:] == [
-        PREFIX + "rtl_workspace_kpi.css?v=3",
-        PREFIX + "rtl_dashboard_cards.css?v=3",
-        PREFIX + "rtl_form_link_actions.css?v=3",
+        PREFIX + "workspaces/rtl.css",
+        PREFIX + "dashboard/rtl.css",
+        PREFIX + "inputs/rtl_links.css",
     ]
     assert len(set(includes)) == len(includes)
     manifest = ARCH.read_text(encoding="utf-8")
     for filename in (
-        "rtl_workspace_kpi.css", "rtl_dashboard_cards.css",
-        "rtl_form_link_actions.css",
+        "workspaces/rtl.css", "dashboard/rtl.css",
+        "inputs/rtl_links.css",
     ):
         assert filename in manifest
 

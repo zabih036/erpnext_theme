@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Scoped dialog Link, balanced Desktop Home utilities and compact account identity."""
-import ast
+from theme_assets import theme_hooks
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS = ROOT / "saas_theme/public/css"
-JS = ROOT / "saas_theme/public/js"
+CSS = ROOT / "saas_theme/public"
+JS = ROOT / "saas_theme/public"
 
 def read(path):
     return path.read_text(encoding="utf-8")
@@ -19,12 +19,12 @@ def rule_has(source, selector, declaration):
     return any(selector in sel and declaration in body for sel, body in rules(source))
 
 def main():
-    popup = read(CSS / "modal_link_actions.css")
-    navbar = read(CSS / "desktop_navbar_refinement.css")
-    brand_css = read(CSS / "brand_shell.css")
-    brand_js = read(JS / "brand_shell.js")
-    form_base = read(CSS / "form.css")
-    v7 = read(CSS / "ui_consolidation_v7.css")
+    popup = read(CSS / "inputs/modal_links.css")
+    navbar = read(CSS / "navigation/navbar.css")
+    brand_css = read(CSS / "desk/branding.css")
+    brand_js = read(JS / "desk/branding.js")
+    form_base = read(CSS / "inputs/controls.css")
+    v7 = read(CSS / "overlays/priority.css")
 
     # Root cause is present, so we must override it in the dialog context
     # rather than altering all normal Forms, Link logic, or external editors.
@@ -94,25 +94,19 @@ def main():
         assert token in brand_css
     assert not any(".st-profile-menu-email {" in rule[0] for rule in rules(brand_css))
 
-    hooks = ast.parse(read(ROOT / "saas_theme/hooks.py"))
-    vals = {}
-    for n in hooks.body:
-        if isinstance(n, ast.Assign):
-            for t in n.targets:
-                if isinstance(t, ast.Name) and t.id in ("app_include_css", "app_include_js"):
-                    vals[t.id] = ast.literal_eval(n.value)
+    vals = theme_hooks()
     expected_css = (
-        "/assets/saas_theme/css/modal_link_actions.css?v=1",
-        "/assets/saas_theme/css/desktop_navbar_refinement.css?v=3",
-        "/assets/saas_theme/css/brand_shell.css?v=7",
+        "/assets/saas_theme/inputs/modal_links.css",
+        "/assets/saas_theme/navigation/navbar.css",
+        "/assets/saas_theme/desk/branding.css",
     )
     for asset in expected_css:
         assert vals["app_include_css"].count(asset) == 1, asset
-    assert vals["app_include_js"].count("/assets/saas_theme/js/brand_shell.js?v=6") == 1
+    assert vals["app_include_js"].count("/assets/saas_theme/desk/branding.js") == 1
     assert len(set(vals["app_include_css"])) == len(vals["app_include_css"])
     assert len(set(vals["app_include_js"])) == len(vals["app_include_js"])
     assert vals["app_include_css"].index(expected_css[0]) > vals["app_include_css"].index(
-        "/assets/saas_theme/css/ui_consolidation_v7.css?v=14"
+        "/assets/saas_theme/overlays/priority.css"
     ), "modal CSS must load after the protected popup/ui_consolidation CSS pair"
     print("Dialog Link native show/hide, nested navbar gap + equal controls, responsive username-only dropdown validated")
 

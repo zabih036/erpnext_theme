@@ -13,8 +13,8 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const code = fs.readFileSync(path.resolve(__dirname,
-	"../saas_theme/public/js/interaction_finish_v2.js"), "utf8");
-new vm.Script(code, { filename: "interaction_finish_v2.js" });
+	"../saas_theme/public/grids/editor.js"), "utf8");
+new vm.Script(code, { filename: "grids/editor.js" });
 const start = code.indexOf("\tfunction portalEditor(editor) {");
 const end = code.indexOf("\n\tfunction restoreEditor(editor) {", start);
 assert.ok(start >= 0 && end > start, "Native editor portal owner must be present");

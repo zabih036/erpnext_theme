@@ -8,15 +8,15 @@ lists, custom Home, report filters, chart interactivity and widget editing.
 """
 from __future__ import annotations
 
-import ast
+from theme_assets import theme_hooks
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS = ROOT / "saas_theme/public/css/native_dashboard_view.css"
+CSS = ROOT / "saas_theme/public/dashboard/widgets.css"
 HOOKS = ROOT / "saas_theme/hooks.py"
 ARCH = ROOT / "scripts/validate_theme_architecture.py"
-URL = "/assets/saas_theme/css/native_dashboard_view.css?v=1"
+URL = "/assets/saas_theme/dashboard/widgets.css"
 
 
 def stylesheet_rules(source: str) -> str:
@@ -94,33 +94,26 @@ def main() -> None:
     assert ":focus-within" in css
     assert "widget.dashboard-widget-box .widget-control" in css
 
-    source = ast.parse(HOOKS.read_text(encoding="utf-8"))
-    css_hooks = next(
-        ast.literal_eval(node.value)
-        for node in source.body
-        if isinstance(node, ast.Assign) and any(
-            isinstance(t, ast.Name) and t.id == "app_include_css"
-            for t in node.targets
-        )
-    )
+    css_hooks = theme_hooks()["app_include_css"]
     assert css_hooks.count(URL) == 1
     assert css_hooks[-10] == URL, "Native DashboardView base remains before the separate final design layers"
-    assert css_hooks[-9] == "/assets/saas_theme/css/workspace_dashboard_design.css?v=4"
-    assert css_hooks[-8] == "/assets/saas_theme/css/native_dashboard_view_design.css?v=5"
-    assert css_hooks[-7] == "/assets/saas_theme/css/workspace_sidebar_design.css?v=4"
-    assert css_hooks[-6] == "/assets/saas_theme/css/desk_header_finish.css?v=4"
-    assert css_hooks[-12] == "/assets/saas_theme/css/ui_consolidation_v7.css?v=14"
-    assert css_hooks[-11] == "/assets/saas_theme/css/modal_link_actions.css?v=1"
+    assert css_hooks[-9] == "/assets/saas_theme/workspaces/cards.css"
+    assert css_hooks[-8] == "/assets/saas_theme/dashboard/cards.css"
+    assert css_hooks[-7] == "/assets/saas_theme/navigation/sidebar.css"
+    assert css_hooks[-6] == "/assets/saas_theme/navigation/header.css"
+    assert css_hooks[-13] == "/assets/saas_theme/overlays/priority.css"
+    assert css_hooks[-12] == "/assets/saas_theme/forms/tabs.css"
+    assert css_hooks[-11] == "/assets/saas_theme/inputs/modal_links.css"
     assert css_hooks[-5:-3] == [
-        "/assets/saas_theme/css/form_autocomplete_layer.css?v=2",
-        "/assets/saas_theme/css/rtl_navbar_alignment.css?v=1",
+        "/assets/saas_theme/inputs/autocomplete.css",
+        "/assets/saas_theme/navigation/rtl.css",
     ]
-    assert "/assets/saas_theme/css/workspace_dashboard.css?v=1" in css_hooks
-    assert "/assets/saas_theme/css/home.css?v=13" in css_hooks
+    assert "/assets/saas_theme/workspaces/widgets.css" in css_hooks
+    assert "/assets/saas_theme/home/overview.css" in css_hooks
 
     arch = ARCH.read_text(encoding="utf-8")
     assert URL in arch
-    assert '"native_dashboard_view.css"' in arch
+    assert '"dashboard/widgets.css"' in arch
     print("DashboardView styling passed: actual native view, Home visual parity,"
           " chart/menu safety, RTL, dark/mobile and last-load cascade.")
 

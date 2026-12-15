@@ -1,0 +1,106 @@
+/* Checkbox states and dimensions. */
+:root,
+[data-theme="light"] {
+	--st-finish-black: #000000;
+	--st-finish-navy: #14213D;
+	--st-finish-blue: #064ADB;
+	--st-finish-blue-hover: #043CB5;
+	--st-finish-border: #E5E5E5;
+	--st-finish-border-strong: #D5DCE8;
+	--st-finish-white: #FFFFFF;
+	--st-finish-surface: #F7F9FC;
+	--st-finish-muted: #667085;
+	--st-finish-shadow: 0 2px 8px rgba(20, 33, 61, 0.05), 0 12px 28px rgba(20, 33, 61, 0.055);
+	--st-finish-shadow-sm: 0 1px 2px rgba(20, 33, 61, 0.04), 0 5px 14px rgba(20, 33, 61, 0.045);
+}
+
+/* =========================================================
+   CHECKBOXES — EXPLICIT 16PX CHECKED / UNCHECKED STATES
+   ========================================================= */
+.form-page .checkbox input[type="checkbox"],
+.form-layout .checkbox input[type="checkbox"],
+.form-page .frappe-control[data-fieldtype="Check"] input[type="checkbox"],
+.form-layout .frappe-control[data-fieldtype="Check"] input[type="checkbox"],
+.form-page input.form-check-input[type="checkbox"],
+.form-layout input.form-check-input[type="checkbox"] {
+	-webkit-appearance: none !important;
+	appearance: none !important;
+	box-sizing: border-box !important;
+	display: inline-block !important;
+	width: 16px !important;
+	height: 16px !important;
+	min-width: 16px !important;
+	min-height: 16px !important;
+	max-width: 16px !important;
+	max-height: 16px !important;
+	flex: 0 0 16px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 1.5px solid #AEB8C8 !important;
+	border-radius: 4px !important;
+	background-color: #FFFFFF !important;
+	background-image: none !important;
+	background-repeat: no-repeat !important;
+	background-position: center !important;
+	background-size: 11px 11px !important;
+	box-shadow: 0 1px 2px rgba(20, 33, 61, 0.06) !important;
+	vertical-align: middle !important;
+	cursor: pointer !important;
+	opacity: 1 !important;
+	transition: background-color .14s ease, border-color .14s ease, box-shadow .14s ease !important;
+}
+
+.form-page .checkbox input[type="checkbox"]:checked,
+.form-layout .checkbox input[type="checkbox"]:checked,
+.form-page .frappe-control[data-fieldtype="Check"] input[type="checkbox"]:checked,
+.form-layout .frappe-control[data-fieldtype="Check"] input[type="checkbox"]:checked,
+.form-page input.form-check-input[type="checkbox"]:checked,
+.form-layout input.form-check-input[type="checkbox"]:checked {
+	background-color: #064ADB !important;
+	border-color: #064ADB !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.3 6.2 4.8 8.5 9.8 3.5' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+	box-shadow: 0 1px 3px rgba(6, 74, 219, 0.24) !important;
+}
+
+.form-page .checkbox input[type="checkbox"]:hover,
+.form-layout .checkbox input[type="checkbox"]:hover,
+.form-page .frappe-control[data-fieldtype="Check"] input[type="checkbox"]:hover,
+.form-layout .frappe-control[data-fieldtype="Check"] input[type="checkbox"]:hover {
+	border-color: #064ADB !important;
+}
+
+.form-page .checkbox input[type="checkbox"]:focus-visible,
+.form-layout .checkbox input[type="checkbox"]:focus-visible,
+.form-page .frappe-control[data-fieldtype="Check"] input[type="checkbox"]:focus-visible,
+.form-layout .frappe-control[data-fieldtype="Check"] input[type="checkbox"]:focus-visible {
+	outline: none !important;
+	box-shadow: 0 0 0 3px rgba(6, 74, 219, 0.13) !important;
+}
+
+.form-page .checkbox input[type="checkbox"]:disabled,
+.form-layout .checkbox input[type="checkbox"]:disabled {
+	cursor: default !important;
+	opacity: .55 !important;
+}
+
+.form-page .frappe-control[data-fieldtype="Check"] .checkbox,
+.form-layout .frappe-control[data-fieldtype="Check"] .checkbox,
+.form-page .checkbox,
+.form-layout .checkbox {
+	display: flex !important;
+	align-items: center !important;
+	min-height: 30px !important;
+	gap: 9px !important;
+}
+
+.form-page .frappe-control[data-fieldtype="Check"] .checkbox label,
+.form-layout .frappe-control[data-fieldtype="Check"] .checkbox label,
+.form-page .checkbox label,
+.form-layout .checkbox label {
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 9px !important;
+	margin: 0 !important;
+	color: #14213D !important;
+	line-height: 1.35 !important;
+}

@@ -1,0 +1,151 @@
+/* =========================================================
+   PAGE-HEAD SURFACE + ACTION ALIGNMENT
+   Keep the header white with restrained elevation and every action on one
+   baseline/control height. Dark mode retains its native dark shell.
+   ========================================================= */
+.page-head {
+	background: #FFFFFF !important;
+	box-shadow:
+		0 1px 2px rgba(20, 33, 61, .025),
+		0 4px 12px rgba(20, 33, 61, .045) !important;
+}
+
+[data-theme="dark"] .page-head {
+	background: #151B24 !important;
+	box-shadow:
+		0 1px 2px rgba(0, 0, 0, .16),
+		0 4px 12px rgba(0, 0, 0, .10) !important;
+}
+
+.page-head .page-head-content,
+.page-head .page-head-content > .row,
+.page-head .page-head-content .page-actions,
+.page-head .page-actions,
+.page-head .standard-actions,
+.page-head .custom-actions,
+.page-head .actions-btn-group,
+.page-head .btn-group {
+	align-items: center !important;
+}
+
+.page-head .page-actions,
+.page-head .standard-actions,
+.page-head .custom-actions {
+	display: inline-flex !important;
+	gap: 6px !important;
+	min-height: 36px !important;
+}
+
+.page-head .page-actions > *,
+.page-head .standard-actions > *,
+.page-head .custom-actions > * {
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+}
+
+.page-head .btn,
+.page-head .dropdown-toggle,
+.page-head .actions-btn-group .btn,
+.page-head .standard-actions .btn,
+.page-head .custom-actions .btn,
+.page-head .sidebar-toggle-btn {
+	height: 34px !important;
+	min-height: 34px !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	gap: 6px !important;
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+	border-radius: 9px !important;
+	line-height: 1 !important;
+	vertical-align: middle !important;
+}
+
+.page-head .btn-icon,
+.page-head .btn.btn-icon,
+.page-head .sidebar-toggle-btn,
+.page-head .page-actions .icon-btn,
+.page-head .standard-actions .icon-btn,
+.page-head .custom-actions .icon-btn {
+	width: 34px !important;
+	min-width: 34px !important;
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+}
+
+.page-head .btn svg,
+.page-head .dropdown-toggle svg,
+.page-head .sidebar-toggle-btn svg,
+.page-head .page-actions svg,
+.page-head .standard-actions svg,
+.page-head .custom-actions svg {
+	width: 16px !important;
+	height: 16px !important;
+	min-width: 16px !important;
+	margin: 0 !important;
+	vertical-align: middle !important;
+}
+
+.page-head .btn .icon,
+.page-head .dropdown-toggle .icon,
+.page-head .sidebar-toggle-btn .icon {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	margin: 0 !important;
+	line-height: 1 !important;
+}
+
+.page-head .btn-group > .btn,
+.page-head .actions-btn-group > .btn {
+	margin: 0 !important;
+}
+
+/* Keep next/previous/more/cancel groups visually coherent. */
+.page-head .page-actions .btn:not(.btn-primary),
+.page-head .standard-actions .btn:not(.btn-primary),
+.page-head .custom-actions .btn:not(.btn-primary) {
+	border-color: var(--st-ga-border) !important;
+	background: var(--st-ga-surface) !important;
+	color: var(--st-ga-title) !important;
+	box-shadow: 0 1px 2px rgba(20,33,61,.025) !important;
+}
+
+.page-head .page-actions .btn:not(.btn-primary):hover,
+.page-head .standard-actions .btn:not(.btn-primary):hover,
+.page-head .custom-actions .btn:not(.btn-primary):hover {
+	border-color: var(--st-ga-border-strong) !important;
+	background: var(--st-ga-soft) !important;
+	color: var(--st-ga-primary) !important;
+}
+
+/* Top-right Search / Bell / Profile align with page actions. */
+.page-head .st-top-actions,
+.page-head .st-desk-top-actions,
+.page-head .st-mobile-top-actions,
+.page-head .st-shell-top-actions {
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 6px !important;
+	min-height: 36px !important;
+}
+
+.page-head .st-top-actions button,
+.page-head .st-desk-top-actions button,
+.page-head .st-mobile-top-actions button,
+.page-head .st-shell-top-actions button,
+.page-head .desktop-notification-icon,
+.page-head .desktop-avatar,
+.page-head .st-top-search-trigger {
+	width: 34px !important;
+	height: 34px !important;
+	min-width: 34px !important;
+	min-height: 34px !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	vertical-align: middle !important;
+}

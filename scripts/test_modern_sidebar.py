@@ -2,14 +2,14 @@
 """Protect v2 inline Sidebar dropdown, final navbar and existing Workspaces."""
 from __future__ import annotations
 
-import ast
+from theme_assets import theme_hooks
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS = ROOT / "saas_theme/public/css/workspace_sidebar_design.css"
-JS = ROOT / "saas_theme/public/js/workspace_sidebar_design.js"
-HEADER = ROOT / "saas_theme/public/css/desk_header_finish.css"
-WORKSPACE = ROOT / "saas_theme/public/css/workspace_dashboard_design.css"
+CSS = ROOT / "saas_theme/public/navigation/sidebar.css"
+JS = ROOT / "saas_theme/public/navigation/sidebar.js"
+HEADER = ROOT / "saas_theme/public/navigation/header.css"
+WORKSPACE = ROOT / "saas_theme/public/workspaces/cards.css"
 HOOKS = ROOT / "saas_theme/hooks.py"
 ARCH = ROOT / "scripts/validate_theme_architecture.py"
 P = "/assets/saas_theme/"
@@ -78,29 +78,23 @@ def main() -> None:
     assert "height: 120px !important;" in workspace
     assert "height: 60px !important;" in workspace
 
-    parsed = ast.parse(HOOKS.read_text(encoding="utf-8"))
-    vals = {
-        key: next(ast.literal_eval(node.value) for node in parsed.body
-                  if isinstance(node, ast.Assign) and any(
-                      isinstance(t, ast.Name) and t.id == key for t in node.targets))
-        for key in ("app_include_css", "app_include_js")
-    }
+    vals = theme_hooks()
     assert vals["app_include_css"][-9:-5] == [
-        P + "css/workspace_dashboard_design.css?v=4",
-        P + "css/native_dashboard_view_design.css?v=5",
-        P + "css/workspace_sidebar_design.css?v=4",
-        P + "css/desk_header_finish.css?v=4",
+        P + "workspaces/cards.css",
+        P + "dashboard/cards.css",
+        P + "navigation/sidebar.css",
+        P + "navigation/header.css",
     ]
     assert vals["app_include_js"][-3:] == [
-        P + "js/native_dashboard_view.js?v=4",
-        P + "js/workspace_sidebar_design.js?v=5",
-        P + "js/desk_header_search.js?v=1",
+        P + "dashboard/cards.js",
+        P + "navigation/sidebar.js",
+        P + "navigation/header_search.js",
     ]
     assert len(vals["app_include_css"]) == len(set(vals["app_include_css"]))
     assert len(vals["app_include_js"]) == len(set(vals["app_include_js"]))
     manifest = ARCH.read_text(encoding="utf-8")
-    for asset in ("desk_header_finish.css?v=4", "workspace_sidebar_design.css?v=4",
-                  "workspace_sidebar_design.js?v=5", "desk_header_search.js?v=1"):
+    for asset in ("navigation/header.css", "navigation/sidebar.css",
+                  "navigation/sidebar.js", "navigation/header_search.js"):
         assert asset in manifest, f"Architecture manifest missing {asset}"
     print("Inline Sidebar Search: results dropdown, native permissions, keyboard navigation,"
           " no modal, navbar actions, compact Workspaces, asset order validated.")

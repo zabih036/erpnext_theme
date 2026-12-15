@@ -8,12 +8,8 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 const root = path.join(__dirname, "..");
 const read = p => fs.readFileSync(path.join(root, p), "utf8");
-const hooks = read("saas_theme/hooks.py");
-const assetPaths = [...hooks.split("app_include_css = [")[1].split("]")[0]
-	.matchAll(/\/assets\/saas_theme\/css\/([^"?]+\.css)/g)].map(m => m[1]);
-const late = ["desk_stability.css", "child_table_ui.css", "control_search_report.css", "search_report_refinements.css", "ui_consolidation_v7.css"];
-const css = [...assetPaths, ...late].map(name => read("saas_theme/public/css/" + name)).join("\n");
-const controller = read("saas_theme/public/js/overlay_link_suggestions.js");
+const css = require("./browser_assets");
+const controller = read("saas_theme/public/overlays/link_suggestions.js");
 const markup = `
 <div class="form-page">
   <div class="frappe-control" data-fieldtype="Link" data-fieldname="supplier">

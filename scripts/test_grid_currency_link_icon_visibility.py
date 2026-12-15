@@ -8,15 +8,17 @@ Frappe still owns input value, blur/commit, total, and Link button visibility.
 """
 
 from pathlib import Path
+from check_theme import test_files
+from theme_assets import theme_hooks
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS = ROOT / "saas_theme" / "public" / "css"
-grid = (CSS / "grid_and_action_alignment.css").read_text(encoding="utf-8")
-form = (CSS / "form.css").read_text(encoding="utf-8")
-modal = (CSS / "modal_link_actions.css").read_text(encoding="utf-8")
-rtl = (CSS / "rtl_form_link_actions.css").read_text(encoding="utf-8")
-hooks = (ROOT / "saas_theme" / "hooks.py").read_text(encoding="utf-8")
+CSS = ROOT / "saas_theme" / "public"
+grid = (CSS / "grids/rows.css").read_text(encoding="utf-8")
+form = (CSS / "inputs/controls.css").read_text(encoding="utf-8")
+modal = (CSS / "inputs/modal_links.css").read_text(encoding="utf-8")
+rtl = (CSS / "inputs/rtl_links.css").read_text(encoding="utf-8")
+hooks = theme_hooks()["app_include_css"]
 arch = (ROOT / "scripts" / "validate_theme_architecture.py").read_text(encoding="utf-8")
 ci = (ROOT / ".github" / "workflows" / "theme-architecture-check.yml").read_text(
     encoding="utf-8"
@@ -125,11 +127,11 @@ assert ".link-btn > .btn-clear:is(.hide," in rtl
 assert "display: none !important;" in rtl
 
 # Cache versions and canonical runtime architecture must be in lockstep.
-for file in ("form.css?v=5", "grid_and_action_alignment.css?v=5"):
-    path = "/assets/saas_theme/css/" + file
+for file in ("inputs/controls.css", "grids/rows.css"):
+    path = "/assets/saas_theme/" + file
     assert hooks.count(path) == 1, f"Missing stylesheet URL: {path}"
     assert arch.count(path) == 1, f"Missing manifest URL: {path}"
 
-assert "scripts/test_grid_currency_link_icon_visibility.py" in ci
-assert "python3 scripts/test_grid_currency_link_icon_visibility.py" in ci
+assert Path(__file__).resolve() in set(test_files(browser=True))
+assert "python3 scripts/check_theme.py --browser" in ci
 print("Inline Currency amount and Link Clear SVG visibility checks passed.")

@@ -1,0 +1,55 @@
+/* =========================================================
+   FLAT / NO-TAB FORMS
+   Forms like Asset Category should still read as professional cards.
+   ========================================================= */
+.form-page .form-layout:not(:has(.form-tabs-list)),
+.form-page .std-form-layout:not(:has(.form-tabs-list)) {
+	padding: 12px 14px 18px !important;
+	background: var(--st-rf-page) !important;
+}
+
+.form-page .form-layout:not(:has(.form-tabs-list)) .form-section,
+.form-page .std-form-layout:not(:has(.form-tabs-list)) .form-section {
+	margin: 0 0 12px !important;
+	padding: 0 14px !important;
+	border: 1px solid var(--st-rf-border) !important;
+	border-radius: 12px !important;
+	background: var(--st-rf-surface) !important;
+	box-shadow: var(--st-rf-shadow-sm) !important;
+	overflow: hidden !important;
+}
+
+.form-page .form-layout:not(:has(.form-tabs-list)) .form-section > .section-head,
+.form-page .std-form-layout:not(:has(.form-tabs-list)) .form-section > .section-head {
+	margin: 0 !important;
+	padding: 12px 0 8px !important;
+	color: var(--st-rf-title) !important;
+	font-size: 13.5px !important;
+	font-weight: 680 !important;
+	border-bottom: 1px solid var(--st-rf-border) !important;
+}
+
+.form-page .form-layout:not(:has(.form-tabs-list)) .form-section > .section-body,
+.form-page .std-form-layout:not(:has(.form-tabs-list)) .form-section > .section-body {
+	padding: 12px 0 14px !important;
+}
+
+.form-page .form-layout:not(:has(.form-tabs-list)) .form-grid {
+	margin-top: 5px !important;
+	border-radius: 10px !important;
+	box-shadow: none !important;
+}
+
+.form-page .form-layout:not(:has(.form-tabs-list)) .grid-footer {
+	background: var(--st-rf-soft) !important;
+}
+
+/* Reduce the long empty visual bands between fields/sections. */
+.form-page .form-layout:not(:has(.form-tabs-list)) .form-column {
+	padding-left: 8px !important;
+	padding-right: 8px !important;
+}
+
+.form-page .form-layout:not(:has(.form-tabs-list)) .frappe-control {
+	margin-bottom: 9px !important;
+}

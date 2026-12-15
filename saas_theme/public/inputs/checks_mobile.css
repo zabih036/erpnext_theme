@@ -1,0 +1,9 @@
+@media (max-width: 767px) {
+	.form-page .checkbox input[type="checkbox"],
+	.form-layout .checkbox input[type="checkbox"],
+	.form-page .frappe-control[data-fieldtype="Check"] input[type="checkbox"],
+	.form-layout .frappe-control[data-fieldtype="Check"] input[type="checkbox"] {
+		width: 16px !important;
+		height: 16px !important;
+	}
+}

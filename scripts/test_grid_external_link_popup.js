@@ -11,7 +11,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const src = fs.readFileSync(
-	path.join(__dirname, "../saas_theme/public/js/grid_external_link_popup.js"), "utf8"
+	path.join(__dirname, "../saas_theme/public/grids/external_link.js"), "utf8"
 );
 new vm.Script(src);
 
@@ -172,7 +172,7 @@ assert.equal(menu.hasAttribute("popover"),false);
 assert.equal(menu.parentNode,body);
 
 const css=fs.readFileSync(
-	path.join(__dirname, "../saas_theme/public/css/link_control_polish.css"), "utf8"
+	path.join(__dirname, "../saas_theme/public/inputs/links.css"), "utf8"
 );
 for(const token of [
 	".st-grid-external-link-popup:popover-open",

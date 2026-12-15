@@ -1,0 +1,35 @@
+/* =========================================================
+   FORM DETAILS SIDEBAR — PRE-PAINT PERSISTENCE
+   The root preference class is applied as soon as the JS asset evaluates.
+   Keep these selectors route-scoped so other pages are unaffected.
+   ========================================================= */
+html.st-form-sidebar-pref-collapsed body[data-route^="Form"]
+	.layout-main:not(:has(.layout-side-section .attachment-preview:not(.hidden)))
+	.layout-side-section,
+body.st-form-sidebar-collapsed[data-route^="Form"]
+	.layout-main:not(:has(.layout-side-section .attachment-preview:not(.hidden)))
+	.layout-side-section {
+	display: none !important;
+	width: 0 !important;
+	min-width: 0 !important;
+	max-width: 0 !important;
+	flex: 0 0 0 !important;
+	border-left: 0 !important;
+}
+
+html.st-form-sidebar-pref-collapsed body[data-route^="Form"]
+	.layout-main:not(:has(.layout-side-section .attachment-preview:not(.hidden)))
+	.layout-main-section-wrapper,
+body.st-form-sidebar-collapsed[data-route^="Form"]
+	.layout-main:not(:has(.layout-side-section .attachment-preview:not(.hidden)))
+	.layout-main-section-wrapper {
+	width: 100% !important;
+	max-width: 100% !important;
+	flex: 1 1 100% !important;
+}
+
+/* Avoid a width animation/flash while restoring the saved preference. */
+html.st-form-sidebar-pref-collapsed body[data-route^="Form"] .layout-side-section,
+html.st-form-sidebar-pref-collapsed body[data-route^="Form"] .layout-main-section-wrapper {
+	transition: none !important;
+}

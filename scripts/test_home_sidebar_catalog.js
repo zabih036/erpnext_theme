@@ -11,7 +11,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const src = fs.readFileSync(path.join(__dirname,
-	"../saas_theme/public/js/home_dashboard.js"), "utf8");
+	"../saas_theme/public/home/overview.js"), "utf8");
 new vm.Script(src);
 const start=src.indexOf("\tfunction get_sidebar_candidates() {");
 const end=src.indexOf("\n\tfunction quick_card(",start);

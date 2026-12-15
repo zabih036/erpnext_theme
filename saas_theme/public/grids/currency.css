@@ -1,0 +1,59 @@
+/* =========================================================
+   GRID CURRENCY — RESERVE REAL SPACE FOR SYMBOLS
+   ========================================================= */
+.form-grid .grid-row .grid-currency-input {
+	position: relative !important;
+	display: flex !important;
+	align-items: center !important;
+	width: 100% !important;
+	min-width: 0 !important;
+}
+
+.form-grid .grid-row .grid-currency-prefix,
+.form-grid .grid-row .grid-currency-suffix {
+	position: absolute !important;
+	top: 50% !important;
+	transform: translateY(-50%) !important;
+	z-index: 3 !important;
+	display: none !important;
+	align-items: center !important;
+	justify-content: center !important;
+	min-width: max-content !important;
+	color: var(--st-v2-muted) !important;
+	font-size: .92em !important;
+	font-weight: 600 !important;
+	line-height: 1 !important;
+	white-space: nowrap !important;
+	pointer-events: none !important;
+}
+
+.form-grid .grid-row .grid-currency-prefix {
+	left: 12px !important;
+}
+
+.form-grid .grid-row .grid-currency-suffix {
+	right: 12px !important;
+}
+
+.form-grid .grid-row .grid-currency-input.grid-currency-has-value .grid-currency-prefix,
+.form-grid .grid-row .grid-currency-input.grid-currency-has-value .grid-currency-suffix {
+	display: inline-flex !important;
+}
+
+.form-grid .grid-row .grid-currency-input.grid-currency-has-value:not(.grid-currency-symbol-right) .form-control {
+	padding-left: calc(22px + var(--grid-currency-symbol-width, 1em)) !important;
+	padding-right: 10px !important;
+	text-align: left !important;
+}
+
+.form-grid .grid-row .grid-currency-input.grid-currency-has-value.grid-currency-symbol-right .form-control {
+	padding-right: calc(22px + var(--grid-currency-symbol-width, 1em)) !important;
+	padding-left: 10px !important;
+	text-align: right !important;
+}
+
+.form-grid .grid-row input[data-fieldtype="Currency"],
+.form-grid .grid-row .grid-currency-input .form-control {
+	font-variant-numeric: tabular-nums !important;
+	font-feature-settings: "tnum" 1 !important;
+}

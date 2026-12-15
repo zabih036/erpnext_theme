@@ -4,11 +4,9 @@
 // including inputs already built before an asynchronous grid refresh.
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
-const source = fs.readFileSync(path.join(__dirname,"../saas_theme/public/js/interaction_finish_v2.js"),"utf8");
+const source = fs.readFileSync(path.join(__dirname,"../saas_theme/public/forms/journal_entry.js"),"utf8");
 new vm.Script(source);
-const begin = source.indexOf("function repairJournalEntryAmountColumns() {");
-const end = source.indexOf("\n\tfunction scan()",begin);
-assert.ok(begin>=0 && end>begin);
+const refresh = source + "\nwindow.saas_theme.journalEntry.refresh();window.saas_theme.journalEntry.refresh();";
 const amounts=["debit_in_account_currency","credit_in_account_currency"];
 function simulate(opts={}) {
 	const {doctype="Journal Entry",docstatus=0,reversal_of="",editable=true,inline=true,
@@ -33,7 +31,7 @@ function simulate(opts={}) {
 		toggle_display(n,show){toggles.push(n);parents.find(df=>df.fieldname===n).hidden=Number(!show);rows.find(df=>df.fieldname===n).hidden=Number(!show);},
 		grid_rows:[{doc:{name:"row"},docfields:rows,columns_list:columns}]};
 	const frm={doctype,doc:{docstatus,reversal_of},get_perm:()=>permission,fields_dict:{accounts:{grid}}};
-	vm.runInNewContext(source.slice(begin,end)+"\nrepairJournalEntryAmountColumns();repairJournalEntryAmountColumns();",{window:{cur_frm:frm,frappe:{meta:{docfield_map:{"Journal Entry Account":Object.fromEntries(originals.map(df=>[df.fieldname,df]))}},perm:{get_field_display_status:()=>nativeStatus}}}});
+	vm.runInNewContext(refresh,{window:{cur_frm:frm,frappe:{meta:{docfield_map:{"Journal Entry Account":Object.fromEntries(originals.map(df=>[df.fieldname,df]))}},perm:{get_field_display_status:()=>nativeStatus}}}});
 	return {calls,toggles,originalHidden:originals.map(x=>x.hidden),hidden:rows.map(x=>x.hidden),fieldHidden:columns.map(x=>x.field?.df.hidden),parentHidden:parents.map(x=>x.hidden)};
 }
 assert.deepEqual(simulate().calls,amounts,"refresh existing native fields exactly once");
@@ -74,7 +72,7 @@ function expandedFixture({inline=false,sectionHidden=0,baseSectionHidden=0,permi
         docfields:amounts.map(meta),visible_columns:[],column_disp_overrides:{debit_in_account_currency:1},
         grid_rows:[{doc:{name:"row",docstatus:0},docfields:[...rowDF,section],columns_list:[],grid_form:form}]};
     const frm={doctype:"Journal Entry",doc:{docstatus:0},get_perm:()=>permission,fields_dict:{accounts:{grid}}};
-    vm.runInNewContext(source.slice(begin,end)+"\nrepairJournalEntryAmountColumns();repairJournalEntryAmountColumns();",{window:{cur_frm:frm,frappe:{meta:{docfield_map:{"Journal Entry Account":original}},perm:{get_field_display_status:()=>permission?"Write":"None"}}}});
+    vm.runInNewContext(refresh,{window:{cur_frm:frm,frappe:{meta:{docfield_map:{"Journal Entry Account":original}},perm:{get_field_display_status:()=>permission?"Write":"None"}}}});
     return {calls,sectionRefresh,dependencies,hidden:amounts.map(n=>fields[n].df.hidden),sectionHidden:fields.sec_break1.df.hidden};
 }
 assert.deepEqual(expandedFixture().hidden,[0,0]);

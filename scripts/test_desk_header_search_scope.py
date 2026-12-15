@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Desk header/global-search isolation regression (Frappe v16)."""
 
-import ast
+from theme_assets import theme_hooks
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS = ROOT / "saas_theme/public/css/desk_header_finish.css"
-SIDEBAR = ROOT / "saas_theme/public/css/workspace_sidebar_design.css"
-JS = ROOT / "saas_theme/public/js/desk_header_search.js"
-SIDEBAR_JS = ROOT / "saas_theme/public/js/workspace_sidebar_design.js"
+CSS = ROOT / "saas_theme/public/navigation/header.css"
+SIDEBAR = ROOT / "saas_theme/public/navigation/sidebar.css"
+JS = ROOT / "saas_theme/public/navigation/header_search.js"
+SIDEBAR_JS = ROOT / "saas_theme/public/navigation/sidebar.js"
 HOOKS = ROOT / "saas_theme/hooks.py"
 ARCH = ROOT / "scripts/validate_theme_architecture.py"
 P = "/assets/saas_theme/"
@@ -73,7 +73,7 @@ def main() -> None:
     assert 'search_modal.modal(' not in javascript
     assert 'frappe.searchdialog.search' not in javascript
 
-    # The actual page-head from frappe/public/js/frappe/ui/page.html must
+    # The actual page-head from frappe/public/frappe/ui/page.html must
     # remain opaque white when selected theme is light, and stay sticky.
     for marker in (
         "body .page-head {",
@@ -89,31 +89,23 @@ def main() -> None:
         assert marker in header, f"Missing white sticky header: {marker}"
     assert 'body .desktop-wrapper .desktop-navbar' in header
 
-    root = ast.parse(HOOKS.read_text(encoding="utf-8"))
-    assets = {}
-    for node in root.body:
-        if isinstance(node, ast.Assign):
-            for target in node.targets:
-                if isinstance(target, ast.Name) and target.id in (
-                    "app_include_css", "app_include_js"
-                ):
-                    assets[target.id] = ast.literal_eval(node.value)
+    assets = theme_hooks()
     assert assets["app_include_css"][-7:-5] == [
-        P + "css/workspace_sidebar_design.css?v=4",
-        P + "css/desk_header_finish.css?v=4",
+        P + "navigation/sidebar.css",
+        P + "navigation/header.css",
     ]
     assert assets["app_include_js"][-2:] == [
-        P + "js/workspace_sidebar_design.js?v=5",
-        P + "js/desk_header_search.js?v=1",
+        P + "navigation/sidebar.js",
+        P + "navigation/header_search.js",
     ]
     assert len(assets["app_include_css"]) == len(set(assets["app_include_css"]))
     assert len(assets["app_include_js"]) == len(set(assets["app_include_js"]))
     manifest = ARCH.read_text(encoding="utf-8")
     for marker in (
-        "desk_header_finish.css?v=4",
-        "workspace_sidebar_design.css?v=4",
-        "workspace_sidebar_design.js?v=5",
-        "desk_header_search.js?v=1",
+        "navigation/header.css",
+        "navigation/sidebar.css",
+        "navigation/sidebar.js",
+        "navigation/header_search.js",
     ):
         assert marker in manifest
     print("Desk header search scope passed: Home preserved, non-Home search suppressed,"

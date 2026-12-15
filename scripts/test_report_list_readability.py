@@ -7,13 +7,14 @@ The runtime filter geometry is also covered by test_report_filter_geometry.js.
 """
 
 from pathlib import Path
+from theme_assets import theme_hooks
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC = ROOT / "saas_theme" / "public" / "css"
-report = (PUBLIC / "report_and_form_shell.css").read_text(encoding="utf-8")
-list_view = (PUBLIC / "list_view.css").read_text(encoding="utf-8")
-hooks = (ROOT / "saas_theme" / "hooks.py").read_text(encoding="utf-8")
+PUBLIC = ROOT / "saas_theme" / "public"
+report = (PUBLIC / "reports/datatable.css").read_text(encoding="utf-8")
+list_view = (PUBLIC / "lists/list.css").read_text(encoding="utf-8")
+hooks = theme_hooks()["app_include_css"]
 architecture = (ROOT / "scripts" / "validate_theme_architecture.py").read_text(
     encoding="utf-8"
 )
@@ -74,9 +75,8 @@ assert "var(--st-list-text)" not in report_layer, "Cross-domain list style leaka
 
 # Cache-bust both modified stylesheets while keeping hook and architecture
 # registrations in exact agreement.
-for name in ("report_and_form_shell.css", "list_view.css"):
-    version = 5 if name == "report_and_form_shell.css" else 3
-    path = f"/assets/saas_theme/css/{name}?v={version}"
+for name in ("reports/datatable.css", "lists/list.css"):
+    path = f"/assets/saas_theme/{name}"
     assert hooks.count(path) == 1, f"Missing Desk stylesheet: {path}"
     assert architecture.count(path) == 1, f"Out-of-sync architecture manifest: {path}"
 

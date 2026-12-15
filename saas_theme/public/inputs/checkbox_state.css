@@ -1,0 +1,118 @@
+/*
+ * SaaS Theme — UI Precision v6.1
+ * Targeted final layer for checkbox reliability, inline header search,
+ * responsive Query/Script Report filters and modern report DataTables.
+ */
+
+:root,
+[data-theme="light"] {
+	--st-v6-surface: #FFFFFF;
+	--st-v6-surface-soft: #F8FAFC;
+	--st-v6-surface-blue: #F4F7FC;
+	--st-v6-hover: #F8FBFF;
+	--st-v6-text: #000000;
+	--st-v6-body: #14213D;
+	--st-v6-muted: #667085;
+	--st-v6-border: #DCE4EE;
+	--st-v6-border-strong: #C7D2E2;
+	--st-v6-primary: #064ADB;
+	--st-v6-primary-hover: #053FB9;
+	--st-v6-shadow-xs: 0 1px 2px rgba(20, 33, 61, .05);
+	--st-v6-shadow-sm: 0 2px 8px rgba(20, 33, 61, .05), 0 10px 24px rgba(20, 33, 61, .045);
+	--st-v6-shadow-popover: 0 16px 42px rgba(20, 33, 61, .16), 0 3px 10px rgba(20, 33, 61, .07);
+	--st-v6-focus: 0 0 0 3px rgba(6, 74, 219, .12), 0 2px 7px rgba(6, 74, 219, .08);
+}
+
+[data-theme="dark"] {
+	--st-v6-surface: #111827;
+	--st-v6-surface-soft: #172033;
+	--st-v6-surface-blue: #162033;
+	--st-v6-hover: #1A2638;
+	--st-v6-text: #FFFFFF;
+	--st-v6-body: #E5E7EB;
+	--st-v6-muted: #94A3B8;
+	--st-v6-border: #2B394B;
+	--st-v6-border-strong: #3A4A5F;
+	--st-v6-primary: #6B91FF;
+	--st-v6-primary-hover: #86A5FF;
+	--st-v6-shadow-xs: 0 1px 2px rgba(0, 0, 0, .20);
+	--st-v6-shadow-sm: 0 8px 24px rgba(0, 0, 0, .22);
+	--st-v6-shadow-popover: 0 18px 44px rgba(0, 0, 0, .42);
+	--st-v6-focus: 0 0 0 3px rgba(107, 145, 255, .16);
+}
+
+/* =========================================================
+   1. CHECKBOXES — EXACTLY ONE VISIBLE CONTROL
+   ========================================================= */
+
+.frappe-control[data-fieldtype="Check"] .input-area.hide,
+.frappe-control[data-fieldtype="Check"] .disp-area.hide,
+.frappe-control[data-fieldtype="Check"] .input-area[aria-hidden="true"],
+.frappe-control[data-fieldtype="Check"] .disp-area[aria-hidden="true"] {
+	display: none !important;
+	visibility: hidden !important;
+}
+
+.frappe-control[data-fieldtype="Check"] .checkbox,
+.frappe-control[data-fieldtype="Check"] .checkbox > label {
+	margin: 0 !important;
+}
+
+.frappe-control[data-fieldtype="Check"] .checkbox > label {
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 8px !important;
+	min-height: 30px !important;
+	padding: 2px 0 !important;
+	color: var(--st-v6-body) !important;
+	font-size: 13px !important;
+	font-weight: 500 !important;
+	line-height: 1.35 !important;
+}
+
+.frappe-control[data-fieldtype="Check"] .input-area:not(.hide),
+.frappe-control[data-fieldtype="Check"] .disp-area:not(.hide) {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	flex: 0 0 17px !important;
+	width: 17px !important;
+	min-width: 17px !important;
+	max-width: 17px !important;
+	height: 17px !important;
+	min-height: 17px !important;
+	max-height: 17px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.frappe-control[data-fieldtype="Check"] input[type="checkbox"] {
+	-webkit-appearance: checkbox !important;
+	appearance: auto !important;
+	accent-color: var(--st-v6-primary) !important;
+	box-sizing: border-box !important;
+	width: 17px !important;
+	height: 17px !important;
+	min-width: 17px !important;
+	min-height: 17px !important;
+	max-width: 17px !important;
+	max-height: 17px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: initial !important;
+	background: initial !important;
+	background-image: none !important;
+	box-shadow: none !important;
+	transform: none !important;
+}
+
+.frappe-control[data-fieldtype="Check"] input[type="checkbox"]::before,
+.frappe-control[data-fieldtype="Check"] input[type="checkbox"]::after {
+	content: none !important;
+	display: none !important;
+}
+
+.frappe-control[data-fieldtype="Check"] input[type="checkbox"]:focus-visible {
+	outline: 2px solid rgba(6, 74, 219, .28) !important;
+	outline-offset: 2px !important;
+}

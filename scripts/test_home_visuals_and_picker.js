@@ -5,9 +5,11 @@ const fs=require("node:fs");
 const path=require("node:path");
 const vm=require("node:vm");
 const root=path.join(__dirname,"..");
-const analytics=fs.readFileSync(path.join(root,"saas_theme/public/js/home_analytics.js"),"utf8");
-const picker=fs.readFileSync(path.join(root,"saas_theme/public/js/quick_access_preferences.js"),"utf8");
-const css=fs.readFileSync(path.join(root,"saas_theme/public/css/home.css"),"utf8");
+const analytics=fs.readFileSync(path.join(root,"saas_theme/public/home/analytics.js"),"utf8");
+const picker=fs.readFileSync(path.join(root,"saas_theme/public/home/quick_access.js"),"utf8");
+const css = ["widgets", "layout", "overview", "cards"]
+    .map(name => fs.readFileSync(path.join(root, "saas_theme/public/home", name + ".css"), "utf8"))
+    .join("\n");
 new vm.Script(analytics);
 new vm.Script(picker);
 function block(src,start,end){

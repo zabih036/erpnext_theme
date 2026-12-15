@@ -11,7 +11,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-const scriptPath = path.join(__dirname, "..", "saas_theme", "public", "js", "stability_refinement_v3.js");
+const scriptPath = path.join(__dirname, "..", "saas_theme", "public", "core/stability.js");
 const source = fs.readFileSync(scriptPath, "utf8");
 
 function makeHarness(isMobile = false) {

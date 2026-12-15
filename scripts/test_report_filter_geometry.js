@@ -6,9 +6,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const root = path.join(__dirname, "..");
-const js = fs.readFileSync(path.join(root, "saas_theme/public/js/search_report_refinements.js"), "utf8");
-const css6 = fs.readFileSync(path.join(root, "saas_theme/public/css/control_search_report.css"), "utf8");
-const css62 = fs.readFileSync(path.join(root, "saas_theme/public/css/search_report_refinements.css"), "utf8");
+const js = fs.readFileSync(path.join(root, "saas_theme/public/reports/filters.js"), "utf8");
+const css6 = fs.readFileSync(path.join(root, "saas_theme/public/reports/filters.css"), "utf8");
+const css62 = fs.readFileSync(path.join(root, "saas_theme/public/core/search_filters.css"), "utf8");
 
 function declarations(css, selector) {
     // Later scoped override wins; the earlier combined selector has no padding reset.
@@ -32,10 +32,7 @@ assert.match(css62,
     "Outer filter cell must have zero padding");
 assert.ok(!js.includes("function sync_filter_cell("), "Old width synchronizer must not return");
 
-const functionStart = js.indexOf("\tfunction restore_native_filter_geometry(");
-const functionEnd = js.indexOf("\n\tfunction refresh()", functionStart);
-assert.ok(functionStart > 0 && functionEnd > functionStart, "Report filter controller missing");
-const implementation = js.slice(functionStart, functionEnd);
+const implementation = js + "\nwindow.saas_theme.reportFilters.repair_report_filter_row();";
 
 class FakeStyle {
     constructor(initial = {}) {
@@ -117,10 +114,10 @@ const doc = {
 };
 const context = {
     document: doc,
-    clean_text: (str) => String(str).trim(),
+    window: {},
     __: (text, args) => text.replace("{0}", args?.[0] ?? "")
 };
-vm.runInNewContext(implementation + "\nrepair_report_filter_row();", context);
+vm.runInNewContext(implementation, context);
 
 for (const col of [date, item, index, warehouse]) {
     for (const prop of ["width", "min-width", "max-width", "flex-basis"]) {
@@ -145,7 +142,7 @@ for (const col of [date, item, warehouse]) {
     assert.equal(col.attributes.placeholder, "Filter");
     assert.equal(col.attributes["aria-label"], "Filter " + col.header.textContent);
 }
-vm.runInNewContext(implementation + "\nrepair_report_filter_row();", context);
+vm.runInNewContext(implementation, context);
 assert.equal(date.cellStyle.writes.length, 0);
 assert.equal(item.contentStyle.writes.length, 0);
 console.log("Report filter geometry passed: native widths, no drift, correct filter targets.");

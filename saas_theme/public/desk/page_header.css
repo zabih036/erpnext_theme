@@ -1,0 +1,67 @@
+/* Shared page header for forms and reports. */
+:root,
+[data-theme="light"] {
+	--st-rf-page: #F7F9FC;
+	--st-rf-surface: #FFFFFF;
+	--st-rf-soft: #F8FAFC;
+	--st-rf-soft-blue: #F3F7FF;
+	--st-rf-text: #111827;
+	--st-rf-title: #14213D;
+	--st-rf-muted: #667085;
+	--st-rf-border: #DEE5EE;
+	--st-rf-border-strong: #C9D4E2;
+	--st-rf-primary: #064ADB;
+	--st-rf-shadow: 0 1px 2px rgba(20,33,61,.035), 0 8px 24px rgba(20,33,61,.055);
+	--st-rf-shadow-sm: 0 1px 2px rgba(20,33,61,.035), 0 3px 10px rgba(20,33,61,.04);
+}
+
+[data-theme="dark"] {
+	--st-rf-page: #0B1220;
+	--st-rf-surface: #111827;
+	--st-rf-soft: #172033;
+	--st-rf-soft-blue: #13203A;
+	--st-rf-text: #F8FAFC;
+	--st-rf-title: #FFFFFF;
+	--st-rf-muted: #94A3B8;
+	--st-rf-border: #26354A;
+	--st-rf-border-strong: #33445C;
+	--st-rf-primary: #5E8CFF;
+	--st-rf-shadow: 0 10px 28px rgba(0,0,0,.22), 0 1px 2px rgba(0,0,0,.18);
+	--st-rf-shadow-sm: 0 4px 12px rgba(0,0,0,.18);
+}
+
+/* =========================================================
+   PAGE HEADER — REPORTS + FORMS
+   ========================================================= */
+.page-container:has(.report-wrapper) .page-head,
+.page-container:has(.form-page) .page-head {
+	min-height: 58px !important;
+	background: var(--st-rf-surface) !important;
+	border-bottom: 1px solid var(--st-rf-border) !important;
+	box-shadow: 0 2px 12px rgba(20,33,61,.035) !important;
+}
+
+.page-container:has(.report-wrapper) .page-head .container,
+.page-container:has(.form-page) .page-head .container {
+	min-height: 58px !important;
+	padding-left: 14px !important;
+	padding-right: 14px !important;
+	display: flex !important;
+	align-items: center !important;
+}
+
+.page-container:has(.report-wrapper) .page-head .title-text,
+.page-container:has(.form-page) .page-head .title-text {
+	color: var(--st-rf-title) !important;
+	font-size: 17px !important;
+	font-weight: 650 !important;
+	letter-spacing: -.01em !important;
+}
+
+.page-container:has(.report-wrapper) .page-head .btn,
+.page-container:has(.form-page) .page-head .btn {
+	min-height: 34px !important;
+	border-radius: 8px !important;
+	font-size: 12.5px !important;
+	font-weight: 600 !important;
+}

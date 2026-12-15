@@ -1,0 +1,279 @@
+/* =========================================================
+   QUERY / SCRIPT REPORT FILTER PANEL
+   ========================================================= */
+.page-container:has(.report-wrapper) .page-body {
+	background: var(--st-rf-page) !important;
+}
+
+.page-container:has(.report-wrapper) .page-form {
+	margin: 12px 16px 14px !important;
+	padding: 14px !important;
+	dis: block;
+	display: grid !important;
+	grid-template-columns: repeat(6, minmax(150px, 1fr)) !important;
+	gap: 10px 12px !important;
+	align-items: start !important;
+	border: 1px solid var(--st-rf-border) !important;
+	border-radius: 12px !important;
+	background: var(--st-rf-surface) !important;
+	box-shadow: var(--st-rf-shadow) !important;
+}
+
+.page-container:has(.report-wrapper) .page-form > .frappe-control,
+.page-container:has(.report-wrapper) .page-form > .form-group,
+.page-container:has(.report-wrapper) .page-form .standard-filter-section > .frappe-control {
+	width: 100% !important;
+	min-width: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.page-container:has(.report-wrapper) .page-form .frappe-control .control-label {
+	margin: 0 0 5px !important;
+	color: var(--st-rf-muted) !important;
+	font-size: 11.5px !important;
+	font-weight: 650 !important;
+	line-height: 1.25 !important;
+}
+
+.page-container:has(.report-wrapper) .page-form .form-control,
+.page-container:has(.report-wrapper) .page-form .input-with-feedback,
+.page-container:has(.report-wrapper) .page-form .like-disabled-input {
+	width: 100% !important;
+	height: 36px !important;
+	min-height: 36px !important;
+	padding: 7px 10px !important;
+	border: 1px solid var(--st-rf-border) !important;
+	border-radius: 8px !important;
+	background: var(--st-rf-soft) !important;
+	color: var(--st-rf-text) !important;
+	font-size: 12.5px !important;
+	font-weight: 520 !important;
+	box-shadow: none !important;
+	transition: border-color .14s ease, background-color .14s ease, box-shadow .14s ease !important;
+}
+
+.page-container:has(.report-wrapper) .page-form .form-control:hover,
+.page-container:has(.report-wrapper) .page-form .input-with-feedback:hover {
+	border-color: var(--st-rf-border-strong) !important;
+	background: var(--st-rf-surface) !important;
+}
+
+.page-container:has(.report-wrapper) .page-form .form-control:focus,
+.page-container:has(.report-wrapper) .page-form .input-with-feedback:focus {
+	border-color: var(--st-rf-primary) !important;
+	background: var(--st-rf-surface) !important;
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-rf-primary) 11%, transparent) !important;
+	outline: none !important;
+}
+
+/* Checkbox filters live in their own native Frappe area. */
+.page-container:has(.report-wrapper) .page-form .check-filter-area {
+	grid-column: 1 / -1 !important;
+	display: grid !important;
+	grid-template-columns: repeat(6, minmax(150px, 1fr)) !important;
+	gap: 8px 12px !important;
+	margin-top: 2px !important;
+	padding-top: 10px !important;
+	border-top: 1px solid var(--st-rf-border) !important;
+}
+
+.page-container:has(.report-wrapper) .check-filter-area .frappe-control,
+.page-container:has(.report-wrapper) .check-filter-area .checkbox {
+	min-width: 0 !important;
+	margin: 0 !important;
+}
+
+.page-container:has(.report-wrapper) .check-filter-area .checkbox label,
+.page-container:has(.report-wrapper) .check-filter-area .frappe-control[data-fieldtype="Check"] label {
+	display: flex !important;
+	align-items: flex-start !important;
+	gap: 7px !important;
+	margin: 0 !important;
+	padding: 7px 8px !important;
+	border: 1px solid transparent !important;
+	border-radius: 8px !important;
+	color: var(--st-rf-text) !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+	line-height: 1.35 !important;
+	transition: background-color .14s ease, border-color .14s ease !important;
+}
+
+.page-container:has(.report-wrapper) .check-filter-area .checkbox label:hover,
+.page-container:has(.report-wrapper) .check-filter-area .frappe-control[data-fieldtype="Check"] label:hover {
+	background: var(--st-rf-soft) !important;
+	border-color: var(--st-rf-border) !important;
+}
+
+.page-container:has(.report-wrapper) .check-filter-area input[type="checkbox"] {
+	width: 16px !important;
+	height: 16px !important;
+	min-width: 16px !important;
+	margin: 0 !important;
+	flex: 0 0 16px !important;
+}
+
+/* =========================================================
+   REPORT CHART / SUMMARY
+   ========================================================= */
+.page-container:has(.report-wrapper) .report-summary {
+	margin: 0 16px 12px !important;
+	padding: 12px !important;
+	border: 1px solid var(--st-rf-border) !important;
+	border-radius: 12px !important;
+	background: var(--st-rf-surface) !important;
+	box-shadow: var(--st-rf-shadow-sm) !important;
+}
+
+.page-container:has(.report-wrapper) .chart-wrapper {
+	margin: 0 16px 14px !important;
+	padding: 14px !important;
+	min-height: 250px !important;
+	max-height: 360px !important;
+	overflow: hidden !important;
+	border: 1px solid var(--st-rf-border) !important;
+	border-radius: 12px !important;
+	background: var(--st-rf-surface) !important;
+	box-shadow: var(--st-rf-shadow) !important;
+}
+
+.page-container:has(.report-wrapper) .chart-wrapper .frappe-chart,
+.page-container:has(.report-wrapper) .chart-wrapper .chart-container {
+	min-height: 220px !important;
+	max-height: 325px !important;
+}
+
+.page-container:has(.report-wrapper) .chart-wrapper svg text {
+	fill: var(--st-rf-muted) !important;
+	font-size: 11px !important;
+}
+
+/* =========================================================
+   REPORT RESULT TABLE — FRAPPE DATATABLE
+   ========================================================= */
+.page-container:has(.report-wrapper) .report-wrapper {
+	margin: 0 16px 20px !important;
+	border: 1px solid var(--st-rf-border) !important;
+	border-radius: 12px !important;
+	background: var(--st-rf-surface) !important;
+	box-shadow: var(--st-rf-shadow) !important;
+	overflow: hidden !important;
+}
+
+.page-container:has(.report-wrapper) .datatable,
+.page-container:has(.report-wrapper) .dt-instance,
+.page-container:has(.report-wrapper) .dt-scrollable {
+	background: var(--st-rf-surface) !important;
+	color: var(--st-rf-text) !important;
+}
+
+.page-container:has(.report-wrapper) .dt-header,
+.page-container:has(.report-wrapper) .dt-header .dt-row,
+.page-container:has(.report-wrapper) .dt-row-header,
+.page-container:has(.report-wrapper) .dt-cell--header {
+	background: #F4F7FB !important;
+	color: var(--st-rf-title) !important;
+}
+
+[data-theme="dark"] .page-container:has(.report-wrapper) .dt-header,
+[data-theme="dark"] .page-container:has(.report-wrapper) .dt-header .dt-row,
+[data-theme="dark"] .page-container:has(.report-wrapper) .dt-row-header,
+[data-theme="dark"] .page-container:has(.report-wrapper) .dt-cell--header {
+	background: #172033 !important;
+}
+
+.page-container:has(.report-wrapper) .dt-header .dt-cell,
+.page-container:has(.report-wrapper) .dt-row-header .dt-cell,
+.page-container:has(.report-wrapper) .dt-cell--header {
+	min-height: 42px !important;
+	border-right-color: var(--st-rf-border) !important;
+	border-bottom-color: var(--st-rf-border) !important;
+}
+
+.page-container:has(.report-wrapper) .dt-header .dt-cell__content,
+.page-container:has(.report-wrapper) .dt-row-header .dt-cell__content,
+.page-container:has(.report-wrapper) .dt-cell--header .dt-cell__content {
+	padding-top: 11px !important;
+	padding-bottom: 10px !important;
+	color: var(--st-rf-title) !important;
+	font-size: 12px !important;
+	font-weight: 650 !important;
+	line-height: 1.2 !important;
+}
+
+.page-container:has(.report-wrapper) .dt-row:not(.dt-row-header) .dt-cell {
+	min-height: 40px !important;
+	background: var(--st-rf-surface) !important;
+	border-right-color: var(--st-rf-border) !important;
+	border-bottom-color: var(--st-rf-border) !important;
+	transition: background-color .12s ease !important;
+}
+
+.page-container:has(.report-wrapper) .dt-row:not(.dt-row-header):hover .dt-cell {
+	background: var(--st-rf-soft-blue) !important;
+}
+
+.page-container:has(.report-wrapper) .dt-row:not(.dt-row-header) .dt-cell__content {
+	padding-top: 9px !important;
+	padding-bottom: 8px !important;
+	color: var(--st-rf-text) !important;
+	font-size: 12.5px !important;
+	font-weight: 450 !important;
+	line-height: 1.25 !important;
+}
+
+.page-container:has(.report-wrapper) .dt-cell__content a {
+	color: var(--st-rf-primary) !important;
+	font-weight: 550 !important;
+	text-decoration: none !important;
+}
+
+.page-container:has(.report-wrapper) .dt-cell__content a:hover {
+	text-decoration: underline !important;
+	text-underline-offset: 2px !important;
+}
+
+/* Filter row directly below report headings. */
+.page-container:has(.report-wrapper) .dt-row-filter .dt-cell,
+.page-container:has(.report-wrapper) .dt-row--filter .dt-cell {
+	background: var(--st-rf-surface) !important;
+	padding: 5px 7px !important;
+}
+
+.page-container:has(.report-wrapper) .dt-row-filter input,
+.page-container:has(.report-wrapper) .dt-row--filter input,
+.page-container:has(.report-wrapper) .dt-cell__edit input {
+	height: 28px !important;
+	min-height: 28px !important;
+	padding: 5px 8px !important;
+	border: 1px solid transparent !important;
+	border-radius: 7px !important;
+	background: var(--st-rf-soft) !important;
+	color: var(--st-rf-text) !important;
+	font-size: 11.5px !important;
+	box-shadow: none !important;
+}
+
+.page-container:has(.report-wrapper) .dt-row-filter input:focus,
+.page-container:has(.report-wrapper) .dt-row--filter input:focus,
+.page-container:has(.report-wrapper) .dt-cell__edit input:focus {
+	border-color: var(--st-rf-primary) !important;
+	background: var(--st-rf-surface) !important;
+	outline: none !important;
+}
+
+.page-container:has(.report-wrapper) .dt-scrollable::-webkit-scrollbar {
+	height: 10px !important;
+	width: 10px !important;
+}
+
+.page-container:has(.report-wrapper) .dt-scrollable::-webkit-scrollbar-thumb {
+	border: 2px solid var(--st-rf-surface) !important;
+	border-radius: 999px !important;
+	background: #C8D2E0 !important;
+}
+
+[data-theme="dark"] .page-container:has(.report-wrapper) .dt-scrollable::-webkit-scrollbar-thumb {
+	background: #3C4B60 !important;
+}

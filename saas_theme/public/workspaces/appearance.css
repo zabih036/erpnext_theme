@@ -1,0 +1,213 @@
+/* =========================================================
+   NATIVE WORKSPACE NUMBER CARDS — CLEAN, MODERN, QUIET
+   ========================================================= */
+.widget.number-widget-box {
+	position: relative !important;
+	min-height: 126px !important;
+	padding: 14px 16px 16px !important;
+	border: 1px solid var(--st-follow-border) !important;
+	border-radius: 13px !important;
+	background: var(--st-follow-surface) !important;
+	box-shadow: var(--st-follow-shadow) !important;
+	overflow: hidden !important;
+	transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease !important;
+}
+
+.widget.number-widget-box::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 14px;
+	bottom: 14px;
+	width: 3px;
+	border-radius: 0 3px 3px 0;
+	background: var(--st-follow-blue);
+	opacity: .88;
+}
+
+.widget.number-widget-box:hover {
+	transform: translateY(-1px) !important;
+	border-color: rgba(6, 74, 219, .22) !important;
+	box-shadow: var(--st-follow-shadow-hover) !important;
+}
+
+.widget.number-widget-box .widget-head {
+	min-height: 32px !important;
+	padding: 0 0 10px !important;
+	margin: 0 !important;
+	border: 0 !important;
+	border-bottom: 1px solid var(--st-follow-border-soft) !important;
+	background: transparent !important;
+}
+
+.widget.number-widget-box .widget-title,
+.widget.number-widget-box .widget-label,
+.widget.number-widget-box .widget-label .widget-title {
+	color: var(--st-follow-heading) !important;
+	font-size: 13px !important;
+	font-weight: 650 !important;
+	line-height: 1.35 !important;
+}
+
+.widget.number-widget-box .widget-body {
+	padding: 12px 0 0 !important;
+	margin: 0 !important;
+}
+
+.widget.number-widget-box .widget-content {
+	min-height: 42px !important;
+	display: flex !important;
+	align-items: center !important;
+}
+
+.widget.number-widget-box .number {
+	color: var(--st-follow-navy) !important;
+	font-size: clamp(25px, 2vw, 31px) !important;
+	font-weight: 720 !important;
+	line-height: 1.08 !important;
+	letter-spacing: -.02em !important;
+	font-variant-numeric: tabular-nums !important;
+}
+
+.widget.number-widget-box .card-stats,
+.widget.number-widget-box .number-card-loading {
+	color: var(--st-follow-muted) !important;
+	font-size: 11.5px !important;
+}
+
+/* =========================================================
+   NATIVE WORKSPACE CHART / DASHBOARD CARDS
+   ========================================================= */
+.widget.dashboard-widget-box {
+	padding: 0 !important;
+	border: 1px solid var(--st-follow-border) !important;
+	border-radius: 14px !important;
+	background: var(--st-follow-surface) !important;
+	box-shadow: var(--st-follow-shadow) !important;
+	overflow: hidden !important;
+}
+
+.widget.dashboard-widget-box .widget-head {
+	min-height: 58px !important;
+	padding: 13px 16px !important;
+	margin: 0 !important;
+	border-bottom: 1px solid var(--st-follow-border-soft) !important;
+	background: var(--st-follow-surface) !important;
+}
+
+.widget.dashboard-widget-box .widget-title,
+.widget.dashboard-widget-box .widget-label .widget-title {
+	color: var(--st-follow-heading) !important;
+	font-size: 13.5px !important;
+	font-weight: 680 !important;
+	letter-spacing: -.005em !important;
+}
+
+.widget.dashboard-widget-box .widget-subtitle {
+	margin-top: 4px !important;
+	color: var(--st-follow-muted) !important;
+	font-size: 11.5px !important;
+}
+
+.widget.dashboard-widget-box .widget-control .btn,
+.widget.dashboard-widget-box .widget-control .es-button,
+.widget.dashboard-widget-box .filter-chart {
+	border: 1px solid var(--st-follow-border) !important;
+	border-radius: 8px !important;
+	background: var(--st-follow-soft) !important;
+	color: var(--st-follow-muted) !important;
+	box-shadow: none !important;
+}
+
+.widget.dashboard-widget-box .widget-control .btn:hover,
+.widget.dashboard-widget-box .widget-control .es-button:hover,
+.widget.dashboard-widget-box .filter-chart:hover {
+	border-color: rgba(6, 74, 219, .22) !important;
+	background: var(--st-follow-blue-soft) !important;
+	color: var(--st-follow-blue) !important;
+}
+
+.widget.dashboard-widget-box .widget-body {
+	padding: 14px 16px 18px !important;
+	background: var(--st-follow-surface) !important;
+}
+
+.widget.dashboard-widget-box .report-summary {
+	margin: 0 0 16px !important;
+	padding: 16px 18px !important;
+	gap: 12px 20px !important;
+	border: 1px solid var(--st-follow-border-soft) !important;
+	border-radius: 11px !important;
+	background: var(--st-follow-soft) !important;
+	box-shadow: none !important;
+}
+
+.widget.dashboard-widget-box .report-summary .summary-item {
+	min-height: 62px !important;
+	margin: 0 12px !important;
+}
+
+.widget.dashboard-widget-box .report-summary .summary-label {
+	color: #475569 !important;
+	font-size: 13px !important;
+	font-weight: 560 !important;
+}
+
+.widget.dashboard-widget-box .report-summary .summary-value,
+.widget.dashboard-widget-box .report-summary .summary-value div {
+	color: var(--st-follow-navy) !important;
+	font-size: 23px !important;
+	font-weight: 690 !important;
+	line-height: 1.15 !important;
+	font-variant-numeric: tabular-nums !important;
+}
+
+.widget.dashboard-widget-box .report-summary .summary-value.green,
+.widget.dashboard-widget-box .report-summary .summary-value.green div {
+	color: #159B62 !important;
+}
+
+.widget.dashboard-widget-box .report-summary .summary-value.red,
+.widget.dashboard-widget-box .report-summary .summary-value.red div {
+	color: #D64545 !important;
+}
+
+.widget.dashboard-widget-box .chart-container,
+.widget.dashboard-widget-box .frappe-chart {
+	background: transparent !important;
+}
+
+.widget.dashboard-widget-box .chart-label,
+.widget.dashboard-widget-box .tick,
+.widget.dashboard-widget-box .chart-legend,
+.widget.dashboard-widget-box .legend-dataset-text {
+	color: var(--st-follow-muted) !important;
+	fill: var(--st-follow-muted) !important;
+}
+
+[data-theme="dark"] .widget.dashboard-widget-box .report-summary .summary-label {
+	color: #B7C2D0 !important;
+}
+
+@media (max-width: 767.98px) {
+	.widget.number-widget-box {
+		min-height: 112px !important;
+		padding: 12px 14px 14px !important;
+	}
+
+	.widget.number-widget-box .number {
+		font-size: 24px !important;
+	}
+
+	.widget.dashboard-widget-box .widget-head {
+		padding: 12px 13px !important;
+	}
+
+	.widget.dashboard-widget-box .widget-body {
+		padding: 12px 13px 15px !important;
+	}
+
+	.widget.dashboard-widget-box .report-summary {
+		padding: 13px !important;
+	}
+}
