@@ -34,6 +34,8 @@ Use the feature's active card or control styles for routine visual work.
 
 ## Examples
 
+- For section arrows after a currency change, see [forms/collapsible.css](saas_theme/public/forms/collapsible.css). Frappe replaces the contents of the heading when it updates the label. The fallback follows the native collapsed class and yields to the native indicator.
+- For Purchase Invoice totals, see [forms/purchase_invoice.css](saas_theme/public/forms/purchase_invoice.css). Test both transaction and company currency, hidden controls, long labels and narrow screens. Keep the native amount fields and their permissions intact.
 - For a wider Stock Ledger header, inspect [reports/columns.js](saas_theme/public/reports/columns.js). For header colors or row typography, edit [reports/datatable.css](saas_theme/public/reports/datatable.css).
 - For an RTL Link icon covering text, start in [inputs/rtl_links.css](saas_theme/public/inputs/rtl_links.css). Check the standard form and the expanded child row separately.
 - For the Buying workspace KPI, edit [workspaces/cards.css](saas_theme/public/workspaces/cards.css). The Dashboard View and custom Home KPI each have independent card files.
@@ -48,7 +50,7 @@ edit. For a new stylesheet, add its path once to `STYLE_GROUPS` and update the
 URLs or data URLs. Directory-relative URLs would resolve under the build directory.
 
 The Frappe `after_build` hook joins adjacent sources without rewriting selectors,
-media conditions or RTL rules. The 113 source files produce 13 generated files
+media conditions or RTL rules. The 114 source files produce 13 generated files
 plus two direct links for overlays and form tabs. The groups preserve the existing
 order across features. Each output has its own content hash. Generated files
 under `saas_theme/public/dist/theme/` are ignored by Git.
