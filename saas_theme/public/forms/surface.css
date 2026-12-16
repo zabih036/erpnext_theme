@@ -1,0 +1,121 @@
+/* FORMS */
+.form-page .form-layout {
+	background: var(--st-pro-surface) !important;
+	border: 1px solid var(--st-pro-border) !important;
+	border-radius: var(--st-pro-radius) !important;
+	box-shadow: var(--st-pro-shadow) !important;
+	overflow: hidden;
+	margin: 8px 0 28px;
+}
+
+.form-page .form-layout > .form-page,
+.form-page .form-layout .form-page {
+	background: transparent !important;
+}
+
+.form-page .form-layout .form-tabs-list,
+.form-page .form-layout .form-tabs {
+	background: var(--st-pro-surface) !important;
+}
+
+.form-page .form-layout .form-tabs {
+	border-bottom: 1px solid var(--st-pro-border) !important;
+}
+
+.form-page .form-layout .form-tabs .nav-tabs {
+	padding-left: 18px !important;
+	padding-right: 18px !important;
+}
+
+.form-page .form-layout .form-tabs .nav-link {
+	padding: 10px 12px !important;
+	border-radius: 7px 7px 0 0 !important;
+}
+
+.form-page .form-layout .form-tabs .nav-link.active {
+	background: transparent !important;
+	box-shadow: inset 0 -2px 0 var(--st-pro-primary);
+}
+
+.form-page .form-layout .form-section,
+.form-page .form-layout .section-body {
+	border-color: var(--st-pro-border) !important;
+}
+
+.form-page .form-layout .form-section {
+	padding-left: clamp(18px, 2vw, 30px) !important;
+	padding-right: clamp(18px, 2vw, 30px) !important;
+}
+
+.form-page .form-layout .form-section:not(:last-child) {
+	border-bottom: 1px solid var(--st-pro-border) !important;
+}
+
+.form-page .form-layout .form-section .section-head,
+.form-page .form-layout .form-section .section-head a {
+	color: var(--st-pro-text) !important;
+	font-size: 14px !important;
+	font-weight: 650 !important;
+	letter-spacing: -0.005em;
+}
+
+.form-page .frappe-control .control-label,
+.form-layout .frappe-control .control-label {
+	color: var(--st-pro-muted) !important;
+	font-size: 12px !important;
+	font-weight: 600 !important;
+	margin-bottom: 6px !important;
+}
+
+.form-page .frappe-control .form-control,
+.form-layout .frappe-control .form-control,
+.form-page .frappe-control .like-disabled-input,
+.form-layout .frappe-control .like-disabled-input {
+	min-height: 42px !important;
+	height: 42px !important;
+	border-radius: var(--st-pro-radius-sm) !important;
+	border: 1px solid var(--st-pro-border-strong) !important;
+	background: var(--st-pro-surface) !important;
+	color: var(--st-pro-text) !important;
+	padding: 9px 12px !important;
+	font-size: 13px !important;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.015);
+	transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.form-page .frappe-control textarea.form-control,
+.form-layout .frappe-control textarea.form-control {
+	height: auto !important;
+	min-height: 86px !important;
+}
+
+.form-page .frappe-control .form-control:focus,
+.form-layout .frappe-control .form-control:focus {
+	border-color: var(--st-pro-primary) !important;
+	box-shadow: 0 0 0 3px rgba(11, 99, 246, 0.12) !important;
+}
+
+.form-page .frappe-control .like-disabled-input,
+.form-layout .frappe-control .like-disabled-input {
+	background: var(--st-pro-surface-soft) !important;
+	border-color: transparent !important;
+	color: var(--st-pro-muted) !important;
+}
+
+.form-page .alert,
+.form-layout .alert {
+	border-radius: var(--st-pro-radius-sm) !important;
+	border: 1px solid rgba(11, 99, 246, 0.10) !important;
+	box-shadow: none !important;
+}
+
+/* Give new-document layouts breathing room without restoring the old narrow center column. */
+.form-page .layout-main-section {
+	min-width: 0;
+}
+
+@media (min-width: 1200px) {
+	.form-page .layout-main-section {
+		flex: 1 1 auto;
+	}
+}

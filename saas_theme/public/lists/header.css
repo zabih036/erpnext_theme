@@ -1,0 +1,35 @@
+/* LISTVIEW HEADER — REMOVE HOVER UNDERLINE / EXTRA RULE */
+.list-view .list-row-head,
+.list-view .list-row-head:hover,
+.list-view .list-row-head:focus,
+.list-view .list-row-head:focus-within {
+	text-decoration: none !important;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, .40) !important;
+}
+
+.list-view .list-row-head::before,
+.list-view .list-row-head::after,
+.list-view .list-row-head .list-row-col::before,
+.list-view .list-row-head .list-row-col::after,
+.list-view .list-row-head .list-subject::before,
+.list-view .list-row-head .list-subject::after,
+.list-view .list-row-head [data-sort-by]::before,
+.list-view .list-row-head [data-sort-by]::after {
+	content: none !important;
+	display: none !important;
+	border: 0 !important;
+}
+
+.list-view .list-row-head a,
+.list-view .list-row-head a:hover,
+.list-view .list-row-head [data-sort-by],
+.list-view .list-row-head [data-sort-by]:hover {
+	text-decoration: none !important;
+	border-bottom: 0 !important;
+	box-shadow: none !important;
+}
+
+.list-view .list-row-head + .list-row-container,
+.list-view .list-row-head:hover + .list-row-container {
+	border-top-color: var(--st-list-border) !important;
+}

@@ -1,0 +1,27 @@
+/* TABS — SAME PALETTE, SLIGHTLY LESS SATURATED RAIL */
+.form-page .form-tabs-list,
+.std-form-layout .form-tabs-list,
+.form-tabs-list {
+	background: rgba(6, 74, 219, 0.055) !important;
+	border-color: rgba(6, 74, 219, 0.09) !important;
+}
+
+.form-tabs-list .nav-link {
+	color: rgba(20, 33, 61, 0.72) !important;
+}
+
+.form-tabs-list .nav-link:hover:not(.active) {
+	background: #FFFFFF !important;
+	color: #14213D !important;
+}
+
+.form-tabs-list .nav-link.active {
+	background: #064ADB !important;
+	color: #FFFFFF !important;
+	box-shadow: 0 2px 7px rgba(6, 74, 219, 0.20) !important;
+}
+
+[data-theme="dark"] .form-tabs-list .nav-link:hover:not(.active) {
+	background: rgba(255, 255, 255, 0.055) !important;
+	color: #E8EEF8 !important;
+}

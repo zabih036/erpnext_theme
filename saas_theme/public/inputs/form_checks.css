@@ -1,0 +1,43 @@
+/* CHECKBOXES — COMPACT 16PX ENTERPRISE STYLE */
+.form-page input[type="checkbox"],
+.form-layout input[type="checkbox"],
+.grid-body input[type="checkbox"],
+.list-row input[type="checkbox"],
+.desk-page input[type="checkbox"] {
+	width: 16px !important;
+	height: 16px !important;
+	min-width: 16px !important;
+	min-height: 16px !important;
+	border-radius: 4px !important;
+	border: 1px solid #BFC7D4 !important;
+	box-shadow: 0 1px 2px rgba(20, 33, 61, 0.035) !important;
+	accent-color: #064ADB !important;
+}
+
+.form-page .checkbox,
+.form-layout .checkbox {
+	min-height: 30px !important;
+	gap: 8px !important;
+}
+
+.form-page .checkbox label,
+.form-layout .checkbox label {
+	color: var(--st-palette-navy) !important;
+	font-size: 12.5px !important;
+	font-weight: 520 !important;
+}
+
+.form-page input[type="checkbox"]:hover,
+.form-layout input[type="checkbox"]:hover,
+.grid-body input[type="checkbox"]:hover,
+.list-row input[type="checkbox"]:hover {
+	border-color: rgba(6, 74, 219, 0.55) !important;
+}
+
+.form-page input[type="checkbox"]:focus-visible,
+.form-layout input[type="checkbox"]:focus-visible,
+.grid-body input[type="checkbox"]:focus-visible,
+.list-row input[type="checkbox"]:focus-visible {
+	outline: none !important;
+	box-shadow: 0 0 0 3px rgba(6, 74, 219, 0.12) !important;
+}

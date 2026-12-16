@@ -1,0 +1,106 @@
+/* LIST VIEW — card container + calmer rows + clearer toolbar */
+.list-view .page-form,
+.list-view .list-filter-area {
+	background: transparent !important;
+}
+
+.list-view .list-view-container,
+.list-view .frappe-list {
+	background: transparent !important;
+}
+
+.list-view .result,
+.list-view .frappe-list .result {
+	background: var(--st-pro-surface) !important;
+	border: 1px solid var(--st-pro-border) !important;
+	border-radius: var(--st-pro-radius) !important;
+	box-shadow: var(--st-pro-shadow) !important;
+	overflow: hidden;
+	margin-top: 10px;
+	margin-bottom: 24px;
+}
+
+.list-view .list-row-head,
+.list-view .list-row-head .list-row {
+	background: var(--st-pro-surface-soft) !important;
+	color: var(--st-pro-muted) !important;
+	font-weight: 600 !important;
+	border-bottom: 1px solid var(--st-pro-border) !important;
+	min-height: 44px;
+}
+
+.list-view .list-row-container {
+	border-bottom: 1px solid var(--st-pro-border) !important;
+	background: var(--st-pro-surface) !important;
+	transition: background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.list-view .list-row-container:last-child {
+	border-bottom: 0 !important;
+}
+
+.list-view .list-row-container:hover {
+	background: var(--st-pro-surface-soft) !important;
+	box-shadow: inset 3px 0 0 rgba(11, 99, 246, 0.45);
+}
+
+.list-view .list-row {
+	min-height: 48px !important;
+	padding-top: 6px !important;
+	padding-bottom: 6px !important;
+}
+
+.list-view .list-subject,
+.list-view .list-subject a {
+	color: var(--st-pro-text) !important;
+	font-weight: 560 !important;
+}
+
+.list-view .list-row .text-muted,
+.list-view .list-row .list-row-col,
+.list-view .list-row-head .list-row-col {
+	color: var(--st-pro-muted);
+}
+
+.list-view .indicator-pill,
+.list-view .list-row .indicator-pill {
+	border-radius: 999px !important;
+	padding: 4px 9px !important;
+	font-size: 11px !important;
+	font-weight: 600 !important;
+	box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.04);
+}
+
+.list-view .level-right .btn,
+.list-view .filter-button,
+.list-view .sort-selector-button,
+.list-view .list-sidebar-button {
+	border-radius: var(--st-pro-radius-sm) !important;
+	border-color: var(--st-pro-border) !important;
+	background: var(--st-pro-surface) !important;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.025);
+}
+
+.list-view .level-right .btn:hover,
+.list-view .filter-button:hover,
+.list-view .sort-selector-button:hover {
+	border-color: var(--st-pro-border-strong) !important;
+	background: var(--st-pro-surface-soft) !important;
+}
+
+.list-view .list-paging-area,
+.list-view .list-paging-area .btn {
+	border-radius: var(--st-pro-radius-sm) !important;
+}
+
+/* Field filter row above lists */
+.list-view .list-filters,
+.list-view .standard-filter-section,
+.list-view .filter-area {
+	border-radius: 10px !important;
+}
+
+.list-view .form-control {
+	border-radius: 8px !important;
+	border-color: var(--st-pro-border) !important;
+}

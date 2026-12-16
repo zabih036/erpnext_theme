@@ -1,0 +1,149 @@
+/* HOME DASHBOARD — UNIFIED BRAND PALETTE */
+.st-home-dashboard {
+	--st-hub-bg: var(--st-palette-bg) !important;
+	--st-hub-surface: var(--st-palette-white) !important;
+	--st-hub-soft: var(--st-palette-soft-navy) !important;
+	--st-hub-soft-blue: var(--st-palette-soft-blue) !important;
+	--st-hub-border: var(--st-palette-border) !important;
+	--st-hub-border-strong: #D6DAE2 !important;
+	--st-hub-text: var(--st-palette-navy) !important;
+	--st-hub-muted: var(--st-palette-muted) !important;
+	--st-hub-primary: var(--st-palette-blue) !important;
+	--st-hub-primary-soft: var(--st-palette-soft-blue) !important;
+	--st-hub-shadow: var(--st-palette-shadow) !important;
+	--st-hub-shadow-sm: var(--st-palette-shadow-sm) !important;
+	--st-hub-shadow-hover: var(--st-palette-shadow-hover) !important;
+}
+
+.desktop-wrapper .desktop-container.st-home-dashboard-active {
+	background:
+		radial-gradient(circle at 12% -12%, rgba(6, 74, 219, 0.055), transparent 30%),
+		var(--st-palette-bg) !important;
+}
+
+.st-hub-eyebrow,
+.st-hub-section-head h2,
+.st-hub-side-head span,
+.st-hub-metric-copy strong,
+.st-hub-quick-copy strong,
+.st-hub-recent-copy strong,
+.st-hub-clock-time,
+.st-hub-clock-date,
+.st-analytics-card-head strong,
+.st-analytics-kpi strong {
+	color: var(--st-palette-navy) !important;
+}
+
+.st-hub-welcome h1 {
+	color: var(--st-palette-black) !important;
+}
+
+.st-hub-welcome p,
+.st-hub-section-head p,
+.st-hub-metric-copy small,
+.st-hub-metric-copy span,
+.st-hub-quick-copy small,
+.st-hub-recent-copy small,
+.st-hub-clock-zone,
+.st-hub-side-head small,
+.st-analytics-kpi small,
+.st-analytics-kpi em,
+.st-analytics-card-head small,
+.st-chart-label,
+.st-chart-legend,
+.st-analytics-updated {
+	color: var(--st-palette-muted) !important;
+	fill: var(--st-palette-muted) !important;
+}
+
+.st-hub-metric,
+.st-hub-clock-card,
+.st-hub-side-card,
+.st-hub-section,
+.st-hub-quick-card,
+.st-analytics-card,
+.st-analytics-kpi {
+	background: var(--st-palette-white) !important;
+	border-color: var(--st-palette-border) !important;
+	box-shadow: var(--st-palette-shadow-sm) !important;
+}
+
+.st-hub-metric::after {
+	height: 2px !important;
+	background: var(--st-palette-blue) !important;
+	opacity: 0.92 !important;
+}
+
+.st-hub-metric-icon,
+.st-hub-quick-icon,
+.st-hub-recent-icon,
+.st-analytics-kpi-icon {
+	background: var(--st-palette-soft-blue) !important;
+	color: var(--st-palette-blue) !important;
+}
+
+.st-hub-clock-card::before {
+	background: rgba(6, 74, 219, 0.065) !important;
+}
+
+.st-hub-quick-card:hover,
+.st-hub-metric:hover,
+.st-analytics-kpi:hover {
+	border-color: rgba(6, 74, 219, 0.24) !important;
+	box-shadow: var(--st-palette-shadow-hover) !important;
+}
+
+.st-hub-recent-item:hover {
+	background: rgba(20, 33, 61, 0.035) !important;
+}
+
+.st-analytics-kpi {
+	background: #FFFFFF !important;
+}
+
+[data-theme="dark"] .st-analytics-kpi {
+	background: #161C24 !important;
+}
+
+.st-analytics-updated {
+	background: var(--st-palette-white) !important;
+	border-color: var(--st-palette-border) !important;
+}
+
+.st-analytics-empty {
+	background: rgba(20, 33, 61, 0.035) !important;
+	border: 1px dashed var(--st-palette-border) !important;
+}
+
+/* Charts use blue, navy and a restrained neutral instead of unrelated bright colors. */
+.st-chart-series-0 {
+	stroke: #064ADB !important;
+	fill: #064ADB !important;
+	color: #064ADB !important;
+}
+
+.st-chart-series-1 {
+	stroke: #14213D !important;
+	fill: #14213D !important;
+	color: #14213D !important;
+}
+
+.st-chart-series-2 {
+	stroke: #8A94A6 !important;
+	fill: #8A94A6 !important;
+	color: #8A94A6 !important;
+}
+
+.st-chart-grid {
+	stroke: rgba(20, 33, 61, 0.10) !important;
+}
+
+[data-theme="dark"] .st-chart-series-1 {
+	stroke: #D7E0F0 !important;
+	fill: #D7E0F0 !important;
+	color: #D7E0F0 !important;
+}
+
+[data-theme="dark"] .st-chart-grid {
+	stroke: rgba(232, 238, 248, 0.12) !important;
+}

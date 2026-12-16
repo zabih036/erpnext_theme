@@ -1,0 +1,117 @@
+/* Form Link actions and input clearance */
+.form-page .form-layout .frappe-control[data-fieldtype="Link"] .link-field > .link-btn,
+.form-page .form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-field > .link-btn,
+.std-form-layout .frappe-control[data-fieldtype="Link"] .link-field > .link-btn,
+.std-form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-field > .link-btn {
+	width: auto !important;
+	height: 32px !important;
+	min-width: 30px !important;
+	min-height: 32px !important;
+	max-height: 32px !important;
+	right: 4px !important;
+	top: 50% !important;
+	transform: translateY(-50%) !important;
+	margin: 0 !important;
+	padding: 1px !important;
+	border: 0 !important;
+	border-radius: 8px !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: var(--st-follow-blue) !important;
+	overflow: visible !important;
+	white-space: nowrap !important;
+}
+
+.form-page .form-layout .frappe-control[data-fieldtype="Link"] .link-field > .link-btn:hover,
+.form-page .form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-field > .link-btn:hover,
+.std-form-layout .frappe-control[data-fieldtype="Link"] .link-field > .link-btn:hover,
+.std-form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-field > .link-btn:hover {
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	transform: translateY(-50%) !important;
+}
+
+.form-page .form-layout .frappe-control[data-fieldtype="Link"] .link-btn .btn-open,
+.form-page .form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-btn .btn-open,
+.std-form-layout .frappe-control[data-fieldtype="Link"] .link-btn .btn-open,
+.std-form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-btn .btn-open {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	width: 30px !important;
+	height: 30px !important;
+	min-width: 30px !important;
+	min-height: 30px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 1px solid rgba(6, 74, 219, .18) !important;
+	border-radius: 7px !important;
+	background: var(--st-follow-blue-soft) !important;
+	color: var(--st-follow-blue) !important;
+	box-shadow: none !important;
+	text-decoration: none !important;
+	transition: background-color .14s ease, border-color .14s ease, transform .14s ease, box-shadow .14s ease !important;
+}
+
+.form-page .form-layout .frappe-control[data-fieldtype="Link"] .link-btn .btn-open:hover,
+.form-page .form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-btn .btn-open:hover,
+.std-form-layout .frappe-control[data-fieldtype="Link"] .link-btn .btn-open:hover,
+.std-form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-btn .btn-open:hover {
+	background: rgba(6, 74, 219, .12) !important;
+	border-color: rgba(6, 74, 219, .34) !important;
+	box-shadow: 0 3px 8px rgba(6, 74, 219, .12) !important;
+	transform: translateY(-1px) !important;
+}
+
+.form-page .form-layout .frappe-control[data-fieldtype="Link"] .link-btn .btn-open svg,
+.form-page .form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-btn .btn-open svg,
+.std-form-layout .frappe-control[data-fieldtype="Link"] .link-btn .btn-open svg,
+.std-form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-btn .btn-open svg {
+	display: none !important;
+}
+
+.form-page .form-layout .frappe-control[data-fieldtype="Link"] .link-btn .btn-open::before,
+.form-page .form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-btn .btn-open::before,
+.std-form-layout .frappe-control[data-fieldtype="Link"] .link-btn .btn-open::before,
+.std-form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-btn .btn-open::before {
+	content: "" !important;
+	display: block !important;
+	width: 15px !important;
+	height: 15px !important;
+	background-color: currentColor !important;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 3h7v7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M10 14 21 3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat !important;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 3h7v7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M10 14 21 3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat !important;
+}
+
+.form-page .form-layout .frappe-control[data-fieldtype="Link"] .link-btn .btn-clear,
+.form-page .form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-btn .btn-clear,
+.std-form-layout .frappe-control[data-fieldtype="Link"] .link-btn .btn-clear,
+.std-form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-btn .btn-clear {
+	width: 28px !important;
+	height: 30px !important;
+	align-items: center !important;
+	justify-content: center !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 7px !important;
+	background: transparent !important;
+	color: var(--st-follow-muted) !important;
+	box-shadow: none !important;
+}
+
+.form-page .form-layout .frappe-control[data-fieldtype="Link"] .link-btn .btn-clear:hover,
+.form-page .form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-btn .btn-clear:hover,
+.std-form-layout .frappe-control[data-fieldtype="Link"] .link-btn .btn-clear:hover,
+.std-form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-btn .btn-clear:hover {
+	background: rgba(100, 116, 139, .09) !important;
+	color: var(--st-follow-heading) !important;
+}
+
+.form-page .form-layout .frappe-control[data-fieldtype="Link"] .link-field > input.form-control,
+.form-page .form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-field > input.form-control,
+.std-form-layout .frappe-control[data-fieldtype="Link"] .link-field > input.form-control,
+.std-form-layout .frappe-control[data-fieldtype="Dynamic Link"] .link-field > input.form-control {
+	padding-right: 72px !important;
+}

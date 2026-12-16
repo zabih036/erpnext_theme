@@ -1,0 +1,9 @@
+@media (max-width: 767px) {
+	.form-page .form-section > .section-head.collapsible,
+	.std-form-layout .form-section > .section-head.collapsible,
+	.form-layout .form-section > .section-head.collapsible {
+		min-height: 40px !important;
+		padding: 0 11px !important;
+		font-size: 12.5px !important;
+	}
+}

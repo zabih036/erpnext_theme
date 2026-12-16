@@ -1,0 +1,30 @@
+/* =========================================================
+   FRAPPE v16 DOCK / APP RAIL — DISABLED BY THIS THEME
+   Keep one navigation system only: the main sidebar.
+   ========================================================= */
+#desk-dock,
+.dock,
+body > .dock {
+	display: none !important;
+	width: 0 !important;
+	min-width: 0 !important;
+	max-width: 0 !important;
+	visibility: hidden !important;
+	pointer-events: none !important;
+}
+
+body.dock-active,
+body.dock-open,
+body.dock-pinned {
+	--dock-width: 0px !important;
+}
+
+/* Defensive: remove any rail-generated left offset that survives until JS refreshes. */
+body.dock-active .body-sidebar-container,
+body.dock-open .body-sidebar-container,
+body.dock-pinned .body-sidebar-container,
+body.dock-active .main-section,
+body.dock-open .main-section,
+body.dock-pinned .main-section {
+	margin-left: 0 !important;
+}

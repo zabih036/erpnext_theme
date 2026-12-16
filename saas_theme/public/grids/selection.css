@@ -5,7 +5,7 @@
    force a hidden Delete action visible, or enable readonly grids.
 
    Frappe grid.js sticky_offsets assumes row-check = 31px,
-   row-index = 40px. The older 36px min-width in core/compatibility.css
+   row-index = 40px. The older 36px min-width in inputs/selection.css
    displaced the check cell outside the visible RTL scroll edge.
    ========================================================= */
 .form-grid .grid-heading-row .row-check:not(.search),

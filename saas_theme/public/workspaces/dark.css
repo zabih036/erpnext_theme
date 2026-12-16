@@ -1,0 +1,68 @@
+[data-theme="dark"] [data-page-route="Workspaces"] .widget,
+[data-theme="dark"] [data-page-route="Workspaces"] .number-widget-box,
+[data-theme="dark"] [data-page-route="Workspaces"] .dashboard-widget-box,
+[data-theme="dark"] [data-page-route="Workspaces"] .shortcut-widget-box,
+[data-theme="dark"] [data-page-route="Workspaces"] .links-widget-box {
+	background: var(--st-dark-surface) !important;
+	border-color: var(--st-dark-border) !important;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, .16) !important;
+}
+
+[data-theme="dark"] [data-page-route="Workspaces"] .widget-head,
+[data-theme="dark"] [data-page-route="Workspaces"] .widget-body,
+[data-theme="dark"] [data-page-route="Workspaces"] .number-widget-box .widget-head,
+[data-theme="dark"] [data-page-route="Workspaces"] .number-widget-box .widget-body,
+[data-theme="dark"] [data-page-route="Workspaces"] .dashboard-widget-box .widget-head,
+[data-theme="dark"] [data-page-route="Workspaces"] .dashboard-widget-box .widget-body,
+[data-theme="dark"] [data-page-route="Workspaces"] .shortcut-widget-box .widget-head,
+[data-theme="dark"] [data-page-route="Workspaces"] .shortcut-widget-box .widget-body {
+	background: var(--st-dark-surface) !important;
+	border-color: var(--st-dark-border-soft) !important;
+}
+
+[data-theme="dark"] [data-page-route="Workspaces"] .widget-title,
+[data-theme="dark"] [data-page-route="Workspaces"] .number-widget-box .widget-title,
+[data-theme="dark"] [data-page-route="Workspaces"] .dashboard-widget-box .widget-title,
+[data-theme="dark"] [data-page-route="Workspaces"] .shortcut-widget-box .widget-title,
+[data-theme="dark"] [data-page-route="Workspaces"] .number-widget-box .number,
+[data-theme="dark"] [data-page-route="Workspaces"] .number-widget-box .widget-content .number {
+	color: var(--st-dark-text) !important;
+}
+
+[data-theme="dark"] [data-page-route="Workspaces"] .widget-subtitle,
+[data-theme="dark"] [data-page-route="Workspaces"] .text-muted,
+[data-theme="dark"] [data-page-route="Workspaces"] .chart-legend,
+[data-theme="dark"] [data-page-route="Workspaces"] .axis-label {
+	color: var(--st-dark-muted) !important;
+	fill: var(--st-dark-muted) !important;
+}
+
+[data-theme="dark"] [data-page-route="Workspaces"] .shortcut-widget-box a,
+[data-theme="dark"] [data-page-route="Workspaces"] .shortcut-widget-box .widget-title {
+	color: var(--st-dark-text-2) !important;
+}
+
+[data-theme="dark"] [data-page-route="Workspaces"] .shortcut-widget-box:hover,
+[data-theme="dark"] [data-page-route="Workspaces"] .number-widget-box:hover {
+	border-color: rgba(79, 140, 255, .42) !important;
+	box-shadow: 0 10px 28px rgba(0, 0, 0, .22) !important;
+}
+
+[data-theme="dark"] [data-page-route="Workspaces"] .dashboard-widget-box .widget-control .btn,
+[data-theme="dark"] [data-page-route="Workspaces"] .dashboard-widget-box .filter-chart {
+	background: var(--st-dark-surface-2) !important;
+	border-color: var(--st-dark-border) !important;
+	color: var(--st-dark-text-2) !important;
+}
+
+[data-theme="dark"] [data-page-route="Workspaces"] svg text,
+[data-theme="dark"] [data-page-route="Workspaces"] .chart-label,
+[data-theme="dark"] [data-page-route="Workspaces"] .tick text {
+	fill: var(--st-dark-muted) !important;
+}
+
+[data-theme="dark"] [data-page-route="Workspaces"] .line-vertical,
+[data-theme="dark"] [data-page-route="Workspaces"] .line-horizontal,
+[data-theme="dark"] [data-page-route="Workspaces"] .guide-line {
+	stroke: rgba(148, 163, 184, .17) !important;
+}

@@ -1,0 +1,196 @@
+/* DASHBOARD WIDGETS — Polished Cards */
+
+/* --- All widgets: base card style --- */
+.widget {
+	border-radius: 4px !important;
+	border: 1px solid var(--border-color) !important;
+	background: var(--fg-color) !important;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
+	transition: box-shadow 0.2s ease, border-color 0.2s ease;
+	overflow: hidden;
+}
+
+.widget:hover {
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+	border-color: rgba(0, 82, 255, 0.15) !important;
+}
+
+/* --- Widget head — subtle bg + bottom border --- */
+.widget .widget-head {
+	padding: 10px 14px !important;
+	background: rgba(0, 0, 0, 0.015) !important;
+	border-bottom: 1px solid var(--border-color) !important;
+}
+
+[data-theme="dark"] .widget .widget-head {
+	background: rgba(255, 255, 255, 0.02) !important;
+}
+
+.widget .widget-head .widget-title {
+	font-weight: 600 !important;
+	font-size: 12px !important;
+	color: var(--gray-600) !important;
+	letter-spacing: 0.01em;
+}
+
+.widget .widget-head .widget-subtitle {
+	font-size: 11px !important;
+	color: var(--gray-400) !important;
+}
+
+/* --- Widget control (menu) --- */
+.widget .widget-control .card-actions a,
+.widget .widget-control .chart-actions .chart-menu {
+	border-radius: 4px !important;
+	transition: background 0.15s ease;
+}
+
+.widget .widget-control .card-actions a:hover,
+.widget .widget-control .chart-actions .chart-menu:hover {
+	background: rgba(0, 0, 0, 0.04) !important;
+}
+
+/* --- Number card --- */
+.widget.number-widget-box {
+	padding: 0 !important;
+	min-height: 90px !important;
+}
+
+.widget.number-widget-box .widget-head {
+	padding: 10px 14px !important;
+}
+
+.widget.number-widget-box .widget-body {
+	padding: 12px 14px !important;
+}
+
+.widget.number-widget-box .number {
+	font-size: 26px !important;
+	font-weight: 700 !important;
+	line-height: 1.2;
+}
+
+.widget.number-widget-box .card-stats {
+	margin-top: 4px;
+}
+
+.widget.number-widget-box .stat-period {
+	font-size: 11px !important;
+	color: var(--gray-400) !important;
+}
+
+.widget.number-widget-box .percentage-stat-area .indicator-pill-round {
+	font-size: 11px !important;
+	padding: 2px 6px !important;
+	border-radius: 4px !important;
+}
+
+/* --- Chart widget --- */
+.widget.dashboard-widget-box {
+	padding: 0 !important;
+}
+
+.widget.dashboard-widget-box .widget-head {
+	padding: 10px 14px !important;
+}
+
+.widget.dashboard-widget-box .widget-title {
+	font-size: 12px !important;
+	font-weight: 600 !important;
+	color: var(--gray-600) !important;
+}
+
+.widget.dashboard-widget-box .widget-body {
+	padding: 0 8px 8px !important;
+}
+
+/* Chart colors — use primary */
+.widget.dashboard-widget-box .line-graph-path {
+	stroke: var(--primary) !important;
+}
+
+.widget.dashboard-widget-box .region-fill {
+	fill: var(--primary) !important;
+	opacity: 0.05;
+}
+
+.widget.dashboard-widget-box .bar {
+	fill: var(--primary) !important;
+}
+
+.widget.dashboard-widget-box .data-point-list .circle {
+	fill: var(--primary) !important;
+	stroke: var(--primary) !important;
+}
+
+/* Chart filter buttons */
+.widget.dashboard-widget-box .filter-chart,
+.widget.dashboard-widget-box .time-interval-filter,
+.widget.dashboard-widget-box .timespan-filter {
+	border-radius: 4px !important;
+	font-size: 11px !important;
+}
+
+/* --- Shortcut widget --- */
+.widget.shortcut-widget-box {
+	padding: 0 !important;
+	border-radius: 4px !important;
+}
+
+.widget.shortcut-widget-box .widget-head {
+	padding: 10px 14px !important;
+}
+
+.widget.shortcut-widget-box:hover {
+	border-color: var(--primary) !important;
+}
+
+.widget.shortcut-widget-box .widget-title {
+	font-size: 13px !important;
+	font-weight: 600 !important;
+	color: var(--heading-color) !important;
+}
+
+.widget.shortcut-widget-box .indicator-pill {
+	font-size: 11px !important;
+	border-radius: 4px !important;
+	padding: 2px 8px !important;
+}
+
+/* --- Quick list widget --- */
+.widget.quick-list-widget-box .quick-list-item {
+	border-radius: 4px !important;
+	padding: 8px 12px !important;
+	transition: background 0.15s ease;
+}
+
+.widget.quick-list-widget-box .quick-list-item:hover {
+	background: var(--subtle-fg) !important;
+}
+
+/* --- Links widget --- */
+.widget.links-widget-box .link-item {
+	border-radius: 4px !important;
+	transition: background 0.15s ease;
+}
+
+.widget.links-widget-box .link-item:hover {
+	background: var(--subtle-fg) !important;
+}
+
+/* --- Widget group titles --- */
+.widget-group-head .widget-group-title {
+	font-size: 15px !important;
+	font-weight: 700 !important;
+	color: var(--heading-color) !important;
+}
+
+/* --- Dark mode --- */
+[data-theme="dark"] .widget {
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) !important;
+}
+
+[data-theme="dark"] .widget:hover {
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+	border-color: rgba(77, 148, 255, 0.2) !important;
+}

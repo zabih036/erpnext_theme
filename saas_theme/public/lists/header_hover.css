@@ -1,0 +1,38 @@
+/* =========================================================
+   LIST HEADER — REMOVE THE SECOND HOVER LINE EXACTLY
+   Frappe highlights the sticky first .list-row-container; because the
+   themed header has bottom margin, that highlight was visible as a line.
+   ========================================================= */
+.list-view .frappe-list .result > .list-row-container:first-child,
+.list-view .frappe-list .result > .list-row-container:first-child:hover,
+.list-view .frappe-list .result > .list-row-container:first-child:focus,
+.list-view .frappe-list .result > .list-row-container:first-child:focus-within {
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+.list-view .frappe-list .result > .list-row-container:first-child::before,
+.list-view .frappe-list .result > .list-row-container:first-child::after {
+	content: none !important;
+	display: none !important;
+}
+
+.list-view .frappe-list .result > .list-row-container:first-child:hover > .list-row-head,
+.list-view .frappe-list .result > .list-row-container:first-child:focus-within > .list-row-head {
+	background: var(--st-list-header) !important;
+	border-color: var(--st-list-border-strong) !important;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45) !important;
+}
+
+.list-view .frappe-list .list-row-head,
+.list-view .frappe-list .list-row-head:hover {
+	text-decoration: none !important;
+}
+
+.list-view .frappe-list .list-row-head [data-sort-by]:hover,
+.list-view .frappe-list .list-row-head a:hover {
+	text-decoration: none !important;
+	border-bottom: 0 !important;
+	box-shadow: none !important;
+}

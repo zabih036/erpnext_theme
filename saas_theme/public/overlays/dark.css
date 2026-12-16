@@ -1,0 +1,26 @@
+/* Menus and notifications */
+[data-theme="dark"] .dropdown-menu,
+[data-theme="dark"] .popover,
+[data-theme="dark"] .es-popover,
+[data-theme="dark"] .notifications-popover,
+[data-theme="dark"] .notifications-list {
+	background: var(--st-dark-surface) !important;
+	border-color: var(--st-dark-border) !important;
+	color: var(--st-dark-text-2) !important;
+	box-shadow: 0 18px 42px rgba(0, 0, 0, .34) !important;
+}
+
+[data-theme="dark"] .dropdown-item,
+[data-theme="dark"] .menu-item,
+[data-theme="dark"] .recent-item,
+[data-theme="dark"] .notification-item {
+	color: var(--st-dark-text-2) !important;
+}
+
+[data-theme="dark"] .dropdown-item:hover,
+[data-theme="dark"] .menu-item:hover,
+[data-theme="dark"] .recent-item:hover,
+[data-theme="dark"] .notification-item:hover {
+	background: var(--st-dark-surface-2) !important;
+	color: var(--st-dark-text) !important;
+}

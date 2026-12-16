@@ -27,7 +27,7 @@
 	direction: rtl !important;
 }
 
-/* Override BOTH the physical-right core/compatibility.css selector and the generic
+/* Override BOTH the physical-right inputs/form_link_actions.css selector and the generic
    overlays/priority.css .link-field .link-btn declaration. */
 :is(html[dir="rtl"], html:dir(rtl), body[dir="rtl"], body.rtl,
 	html[lang^="ps"], html[lang^="fa"], html[lang^="ar"], html[lang^="ur"],

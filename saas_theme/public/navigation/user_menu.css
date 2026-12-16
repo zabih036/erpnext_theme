@@ -1,0 +1,147 @@
+/* USER MENU POPOVER */
+
+.saas-user-menu {
+	position: absolute;
+	bottom: 64px;
+	left: 10px;
+	right: 10px;
+	background: var(--st-sidebar-bg);
+	border: 1px solid var(--st-sidebar-border);
+	border-radius: 8px;
+	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+	z-index: 1050;
+	padding: 8px;
+	animation: saas-menu-in 0.15s ease-out;
+}
+
+@keyframes saas-menu-in {
+	from { opacity: 0; transform: translateY(6px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+
+.saas-user-menu-header {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 6px;
+}
+
+.saas-user-menu-avatar {
+	flex-shrink: 0;
+}
+
+.saas-user-menu-avatar .avatar-large {
+	width: 38px !important;
+	height: 38px !important;
+	border-radius: 8px;
+}
+
+.saas-user-menu-info {
+	overflow: hidden;
+}
+
+.saas-user-menu-name {
+	font-weight: 600;
+	font-size: 13.5px;
+	color: var(--st-text-primary);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.saas-user-menu-email {
+	font-size: 12px;
+	color: var(--st-text-muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	margin-top: 2px;
+}
+
+.saas-user-menu-divider {
+	height: 1px;
+	background: var(--st-divider);
+	margin: 6px 0;
+}
+
+.saas-user-menu-items {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+
+.saas-user-menu-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 8px;
+	border-radius: var(--st-radius);
+	color: var(--st-text-secondary);
+	font-size: 13.5px;
+	font-weight: 460;
+	cursor: pointer;
+	text-decoration: none !important;
+	transition: all 0.12s ease;
+}
+
+.saas-user-menu-item:hover {
+	background: var(--st-item-hover);
+	color: var(--st-text-primary);
+	text-decoration: none;
+}
+
+.saas-menu-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	flex-shrink: 0;
+	color: var(--st-text-muted);
+}
+
+.saas-menu-star {
+	font-size: 16px;
+	color: #F59E0B;
+	width: 18px;
+	text-align: center;
+	flex-shrink: 0;
+}
+
+.saas-user-menu-item.highlight {
+	background: var(--st-update-bg);
+	color: var(--st-update-color);
+	font-weight: 500;
+}
+
+.saas-user-menu-item.highlight:hover {
+	background: var(--st-update-bg);
+	opacity: 0.9;
+}
+
+.saas-menu-dot {
+	width: 8px;
+	height: 8px;
+	background: var(--st-update-color);
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+
+.saas-user-menu-footer {
+	padding: 8px 8px 4px;
+	font-size: 11px;
+	color: var(--st-text-muted);
+	text-align: left;
+}
+
+/* NOTIFICATION DOT */
+
+.st-notification-dot {
+	width: 7px;
+	height: 7px;
+	background: #DF1B41;
+	border-radius: 50%;
+	position: absolute;
+	top: 0;
+	right: 0;
+}

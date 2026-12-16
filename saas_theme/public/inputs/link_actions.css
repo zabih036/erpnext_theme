@@ -1,0 +1,67 @@
+/* LINK FIELDS — QUIET, CLEAR OPEN-RECORD ACTION */
+.frappe-control[data-fieldtype="Link"] .control-input,
+.frappe-control[data-fieldtype="Dynamic Link"] .control-input {
+	position: relative !important;
+}
+
+.frappe-control[data-fieldtype="Link"] .link-btn,
+.frappe-control[data-fieldtype="Dynamic Link"] .link-btn {
+	width: 32px !important;
+	height: 30px !important;
+	min-width: 32px !important;
+	min-height: 30px !important;
+	right: 3px !important;
+	top: 50% !important;
+	transform: translateY(-50%) !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 1px solid rgba(6, 74, 219, .16) !important;
+	border-radius: 7px !important;
+	background: var(--st-precision-blue-soft) !important;
+	box-shadow: none !important;
+	color: var(--st-precision-blue) !important;
+	overflow: hidden !important;
+	transition: background .12s ease, border-color .12s ease !important;
+}
+
+.frappe-control[data-fieldtype="Link"] .link-btn:hover,
+.frappe-control[data-fieldtype="Dynamic Link"] .link-btn:hover {
+	background: rgba(6, 74, 219, .13) !important;
+	border-color: rgba(6, 74, 219, .28) !important;
+	transform: translateY(-50%) !important;
+}
+
+.frappe-control[data-fieldtype="Link"] .link-btn .btn-open,
+.frappe-control[data-fieldtype="Dynamic Link"] .link-btn .btn-open {
+	width: 100% !important;
+	height: 100% !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	background: transparent !important;
+	color: var(--st-precision-blue) !important;
+	text-decoration: none !important;
+}
+
+.frappe-control[data-fieldtype="Link"] .link-btn .btn-open svg,
+.frappe-control[data-fieldtype="Dynamic Link"] .link-btn .btn-open svg {
+	display: none !important;
+}
+
+.frappe-control[data-fieldtype="Link"] .link-btn .btn-open::before,
+.frappe-control[data-fieldtype="Dynamic Link"] .link-btn .btn-open::before {
+	content: "";
+	width: 15px;
+	height: 15px;
+	display: block;
+	background-color: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3h7v7'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3h7v7'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.frappe-control[data-fieldtype="Link"] input.form-control,
+.frappe-control[data-fieldtype="Dynamic Link"] input.form-control {
+	padding-right: 42px !important;
+}

@@ -1,0 +1,76 @@
+/* Shared Desk layout, page margins and surface colors. */
+/* DESIGN TOKENS */
+:root,
+[data-theme="light"] {
+	--st-pro-surface: #ffffff;
+	--st-pro-surface-soft: #f8fafc;
+	--st-pro-surface-muted: #f3f6fa;
+	--st-pro-border: #e4e9f0;
+	--st-pro-border-strong: #d6dee8;
+	--st-pro-text: #14213d;
+	--st-pro-muted: #66758a;
+	--st-pro-primary: #0b63f6;
+	--st-pro-primary-hover: #0757dc;
+	--st-pro-primary-soft: #edf5ff;
+	--st-pro-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.035);
+	--st-pro-shadow: 0 8px 30px rgba(15, 23, 42, 0.07), 0 2px 8px rgba(15, 23, 42, 0.035);
+	--st-pro-shadow-hover: 0 14px 36px rgba(15, 23, 42, 0.10), 0 4px 12px rgba(15, 23, 42, 0.04);
+	--st-pro-radius-sm: 8px;
+	--st-pro-radius: 12px;
+	--st-pro-radius-lg: 16px;
+}
+
+[data-theme="dark"] {
+	--st-pro-surface: #161b22;
+	--st-pro-surface-soft: #111720;
+	--st-pro-surface-muted: #1d2530;
+	--st-pro-border: #283240;
+	--st-pro-border-strong: #344152;
+	--st-pro-text: #e8edf4;
+	--st-pro-muted: #93a2b7;
+	--st-pro-primary: #4d94ff;
+	--st-pro-primary-hover: #6aa6ff;
+	--st-pro-primary-soft: rgba(77, 148, 255, 0.12);
+	--st-pro-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.20), 0 5px 14px rgba(0, 0, 0, 0.14);
+	--st-pro-shadow: 0 12px 34px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.18);
+	--st-pro-shadow-hover: 0 18px 40px rgba(0, 0, 0, 0.34), 0 4px 12px rgba(0, 0, 0, 0.20);
+}
+
+/* =========================================================
+   PAGE WIDTH / GENERAL SHELL
+   Remove the narrow bootstrap-style content cap so forms and
+   lists use the available desktop canvas more naturally.
+   ========================================================= */
+.page-head .container,
+.page-container .page-body > .container,
+.page-container .page-body .container {
+	max-width: none !important;
+	width: 100% !important;
+	padding-left: clamp(16px, 1.7vw, 28px) !important;
+	padding-right: clamp(16px, 1.7vw, 28px) !important;
+}
+
+.page-head {
+	border-bottom-color: var(--st-pro-border) !important;
+}
+
+.page-head .page-head-content {
+	min-height: 52px;
+}
+
+.page-head .page-title .title-text,
+.page-head .page-title .title-text a {
+	color: var(--st-pro-text) !important;
+	font-weight: 650 !important;
+	letter-spacing: -0.01em;
+}
+
+.page-head .btn,
+.page-head .btn-group > .btn {
+	border-radius: var(--st-pro-radius-sm) !important;
+	min-height: 34px;
+}
+
+.page-head .btn-primary {
+	box-shadow: 0 4px 10px rgba(11, 99, 246, 0.18) !important;
+}

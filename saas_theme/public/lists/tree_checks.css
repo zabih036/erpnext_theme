@@ -1,0 +1,21 @@
+/* TREE VIEW CHECKBOX — ALIGN WITH FILTER CONTROLS */
+.treeview .page-form .frappe-control[data-fieldtype="Check"] {
+	display: flex !important;
+	align-items: center !important;
+	min-height: 36px !important;
+	margin: 0 !important;
+}
+
+.treeview .page-form .frappe-control[data-fieldtype="Check"] .checkbox,
+.treeview .page-form .frappe-control[data-fieldtype="Check"] label {
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 8px !important;
+	min-height: 36px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.treeview .page-form .frappe-control[data-fieldtype="Check"] input[type="checkbox"] {
+	margin: 0 !important;
+}

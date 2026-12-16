@@ -1,0 +1,388 @@
+/* Sidebar container */
+
+.body-sidebar-container {
+	height: 100vh;
+}
+
+.body-sidebar-container .body-sidebar-placeholder {
+	width: 50px;
+}
+
+.body-sidebar-container.expanded .body-sidebar-placeholder {
+	width: var(--st-sidebar-width);
+}
+
+.body-sidebar {
+	background: var(--st-sidebar-bg) !important;
+	border-right: 1px solid var(--st-sidebar-border) !important;
+	padding: 5px 2px 3px 2px;
+	gap: 4px;
+	width: 100% !important;
+	transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.body-sidebar-container.expanded .body-sidebar {
+	width: var(--st-sidebar-width);
+}
+
+/* SIDEBAR HEADER */
+
+.sidebar-header {
+	padding: 8px 10px;
+	height: 52px;
+	border-radius: var(--st-radius);
+	transition: background 0.15s ease;
+	margin-bottom: 4px;
+}
+
+.sidebar-header:hover {
+	background: var(--st-item-hover);
+}
+
+.header-logo {
+	width: 36px;
+	height: 36px;
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+.header-logo .icon-container {
+	border-radius: 8px;
+}
+
+.header-logo-container {
+	border-radius: 8px;
+}
+
+.sidebar-item-icon[style*="background-color"] {
+	border-radius: 8px !important;
+}
+
+.header-title {
+	font-weight: 600 !important;
+	font-size: 14.5px !important;
+	color: var(--st-text-primary) !important;
+	line-height: 1.25 !important;
+}
+
+.header-subtitle {
+	font-size: 12px !important;
+	color: var(--st-text-muted) !important;
+	line-height: 1.25 !important;
+	margin-top: 2px !important;
+}
+
+.title-container {
+	margin-left: 10px;
+}
+
+/* Header chevron — visible */
+.body-sidebar .sidebar-header .drop-icon {
+	opacity: 0.5 !important;
+	transition: opacity 0.15s ease;
+}
+
+.body-sidebar .sidebar-header .drop-icon svg,
+.body-sidebar .sidebar-header .drop-icon .icon {
+	color: var(--st-text-muted) !important;
+}
+
+.body-sidebar .sidebar-header:hover .drop-icon {
+	opacity: 0.8 !important;
+}
+
+/* SEARCH */
+
+.standard-items-sections {
+	padding: 0 2px;
+	margin-bottom: 2px;
+}
+
+.body-sidebar .standard-items-sections .sidebar-item-container:first-child .standard-sidebar-item {
+	margin-bottom: 4px;
+}
+
+.body-sidebar-container.expanded .standard-items-sections .sidebar-item-container:first-child .item-anchor {
+	background: var(--st-search-bg);
+	border: 1px solid var(--st-search-border);
+	border-radius: var(--st-radius);
+	padding: 0 12px;
+	height: 36px;
+	transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.body-sidebar-container.expanded .standard-items-sections .sidebar-item-container:first-child .item-anchor:hover {
+	border-color: #D3D9E0;
+	background: #FFFFFF;
+}
+
+.body-sidebar-container.expanded .standard-items-sections .sidebar-item-container:first-child .sidebar-item-icon {
+	padding: 4px;
+}
+
+.body-sidebar-container.expanded .standard-items-sections .sidebar-item-container:first-child .sidebar-item-label {
+	color: var(--st-text-muted) !important;
+	font-weight: 400;
+}
+
+/* SIDEBAR ITEMS */
+
+.body-sidebar .body-sidebar-top {
+	gap: 2px;
+	padding: 0 2px;
+}
+
+.body-sidebar .standard-sidebar-item {
+	margin-bottom: 0;
+}
+
+.body-sidebar .standard-sidebar-item .item-anchor {
+	height: 36px;
+	padding: 0 10px;
+	border-radius: var(--st-radius);
+	color: var(--st-text-secondary) !important;
+	gap: 8px;
+	transition: all 0.15s ease;
+}
+
+.body-sidebar .standard-sidebar-item:not(.active-sidebar):has(a:not(.section-break)):hover {
+	background: var(--st-item-hover) !important;
+	border-radius: var(--st-radius) !important;
+}
+
+.body-sidebar .standard-sidebar-item .sidebar-item-icon {
+	padding: 4px;
+	width: 28px;
+	height: 28px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	border-radius: 6px;
+	transition: background 0.15s ease;
+}
+
+.body-sidebar .standard-sidebar-item .sidebar-item-icon svg,
+.body-sidebar .standard-sidebar-item .sidebar-item-icon .icon {
+	color: var(--st-text-muted) !important;
+}
+
+.body-sidebar .standard-sidebar-item .sidebar-item-label {
+	font-size: 13.5px;
+	font-weight: 480;
+	color: var(--st-text-secondary) !important;
+	line-height: 1;
+}
+
+/* Hover: darken text + icon */
+.body-sidebar .standard-sidebar-item:not(.active-sidebar):hover .sidebar-item-label {
+	color: var(--st-text-primary) !important;
+}
+
+.body-sidebar .standard-sidebar-item:not(.active-sidebar):hover .sidebar-item-icon svg,
+.body-sidebar .standard-sidebar-item:not(.active-sidebar):hover .sidebar-item-icon .icon {
+	color: var(--st-text-secondary) !important;
+}
+
+/* Keyboard shortcuts */
+.sidebar-item-suffix .keyboard-shortcut {
+	background: var(--st-kbd-bg) !important;
+	color: var(--st-kbd-color) !important;
+	font-size: 11px !important;
+	font-weight: 500 !important;
+	padding: 2px 6px;
+	border-radius: 3px;
+	line-height: 1.4;
+	font-family: inherit;
+}
+
+/* ============================================
+   12. ACTIVE ITEM — Blue bg, white text
+   Higher specificity to beat frappe defaults
+   ============================================ */
+
+.body-sidebar .standard-sidebar-item.active-sidebar {
+	background: var(--st-item-active-bg) !important;
+	box-shadow: 0 1px 3px rgba(0, 82, 255, 0.2) !important;
+	border-radius: var(--st-radius) !important;
+}
+
+.body-sidebar .standard-sidebar-item.active-sidebar .item-anchor {
+	color: var(--st-item-active-text) !important;
+}
+
+.body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-label {
+	font-weight: 560 !important;
+	color: var(--st-item-active-text) !important;
+}
+
+/*
+ * Icons — outlined, not filled.
+ * frappe icons use stroke="currentColor" for line icons (es-line).
+ * We set color + stroke, but NOT fill, so outlines stay outlined.
+ */
+.body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-icon svg,
+.body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-icon .icon,
+.body-sidebar .active-sidebar .sidebar-item-icon svg,
+.body-sidebar .active-sidebar .sidebar-item-icon .icon {
+	color: var(--st-item-active-text) !important;
+	stroke: var(--st-item-active-text) !important;
+}
+
+.body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-icon .text-ink-gray-7,
+.body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-icon .current-color,
+.body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-icon span,
+.body-sidebar .active-sidebar .sidebar-item-icon span {
+	color: var(--st-item-active-text) !important;
+}
+
+/* SVG use elements */
+.body-sidebar .active-sidebar .sidebar-item-icon svg use {
+	stroke: var(--st-item-active-text) !important;
+	color: var(--st-item-active-text) !important;
+}
+
+/* Nested active items */
+.body-sidebar .sidebar-item-container .active-sidebar .sidebar-item-label {
+	color: var(--st-item-active-text) !important;
+}
+
+.body-sidebar .sidebar-item-container .active-sidebar .sidebar-item-icon svg {
+	color: var(--st-item-active-text) !important;
+	stroke: var(--st-item-active-text) !important;
+}
+
+.body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-suffix .keyboard-shortcut {
+	background: rgba(255, 255, 255, 0.2) !important;
+	color: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* SECTION BREAKS */
+
+.section-break {
+	color: var(--st-section-color) !important;
+	margin-left: 10px !important;
+	margin-top: 2px;
+	padding-top: 12px;
+}
+
+.body-sidebar .section-item .divider {
+	border-top: 1px solid var(--st-divider) !important;
+	margin: 8px 10px !important;
+}
+
+.body-sidebar .section-item .divider.hidden {
+	display: none;
+}
+
+.section-break .sidebar-item-label {
+	font-size: 10.5px !important;
+	font-weight: 650 !important;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--st-section-color) !important;
+}
+
+.section-break .sidebar-item-control {
+	margin-left: auto;
+}
+
+.body-sidebar .section-break .sidebar-item-control .drop-icon,
+.body-sidebar .section-break .sidebar-item-control .btn-reset {
+	width: 22px;
+	height: 22px;
+	border-radius: 4px;
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	transition: background 0.12s ease;
+	opacity: 0.5;
+}
+
+.body-sidebar .section-break .sidebar-item-control .drop-icon svg,
+.body-sidebar .section-break .sidebar-item-control .btn-reset svg {
+	color: var(--st-section-color) !important;
+}
+
+.body-sidebar .section-item:hover .sidebar-item-control .drop-icon,
+.body-sidebar .section-item:hover .sidebar-item-control .btn-reset {
+	opacity: 0.8;
+}
+
+.section-break .sidebar-item-control .drop-icon:hover {
+	background: var(--st-item-hover);
+}
+
+/* Nested items */
+.sidebar-child-item.nested-container {
+	padding-left: 0;
+}
+
+.indent + .nested-container {
+	margin-left: 12px;
+}
+
+/* Divider */
+.body-sidebar .divider {
+	border-top-color: var(--st-divider) !important;
+	margin: 8px 10px !important;
+}
+
+/* BOTTOM SECTION */
+
+.body-sidebar .body-sidebar-bottom {
+	padding: 8px 4px 4px;
+	border-top: 1px solid var(--st-divider);
+	margin-top: 4px;
+}
+
+.body-sidebar .collapse-sidebar-link {
+	padding: 6px 10px;
+	border-radius: var(--st-radius);
+	color: var(--st-text-muted) !important;
+	font-size: 13px;
+	height: 36px;
+	display: flex;
+	align-items: center;
+	transition: background 0.15s ease;
+}
+
+.body-sidebar .collapse-sidebar-link svg {
+	flex-shrink: 0;
+	color: var(--st-text-muted) !important;
+}
+
+.body-sidebar .collapse-sidebar-link span {
+	font-weight: 460;
+	color: var(--st-text-muted) !important;
+}
+
+.body-sidebar .collapse-sidebar-link:hover {
+	background: var(--st-item-hover);
+	text-decoration: none;
+}
+
+.body-sidebar .collapse-sidebar-link:hover span,
+.body-sidebar .collapse-sidebar-link:hover svg {
+	color: var(--st-text-secondary) !important;
+}
+
+.body-sidebar .onboarding-sidebar {
+	padding: 6px 10px;
+	border-radius: var(--st-radius);
+	color: var(--st-text-muted) !important;
+	font-size: 13px;
+	height: 36px;
+	display: flex;
+	align-items: center;
+	transition: background 0.15s ease;
+}
+
+.body-sidebar .onboarding-sidebar:hover {
+	background: var(--st-item-hover);
+}
+
+.body-sidebar .onboarding-sidebar svg,
+.body-sidebar .onboarding-sidebar span {
+	color: var(--st-text-muted) !important;
+}
