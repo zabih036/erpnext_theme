@@ -1,24 +1,3 @@
-@media (max-width: 767px) {
-	[data-page-route="Workspaces"] .links-widget-box .link-item,
-	.workspace-container .links-widget-box .link-item,
-	.layout-main-section .links-widget-box .link-item {
-		min-height: 40px !important;
-		padding: 9px 36px 9px 11px !important;
-		font-size: 13px !important;
-	}
-
-	[data-page-route="Workspaces"] .links-widget-box .link-item:hover,
-	.workspace-container .links-widget-box .link-item:hover,
-	.layout-main-section .links-widget-box .link-item:hover {
-		transform: none !important;
-	}
-
-	.notifications-popover {
-		width: calc(100vw - 16px) !important;
-		max-width: calc(100vw - 16px) !important;
-	}
-}
-
 @media (prefers-reduced-motion: reduce) {
 	[data-page-route="Workspaces"] .links-widget-box .link-item,
 	.workspace-container .links-widget-box .link-item,
@@ -30,6 +9,7 @@
 	}
 }
 
+/* Workspace links and the notification menu share this dark surface. */
 [data-theme="dark"] .links-widget-box,
 [data-theme="dark"] .links-widget-box .widget-head,
 [data-theme="dark"] .links-widget-box .widget-body,

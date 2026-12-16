@@ -2,7 +2,7 @@
 """Pin Desk order and protected runtime contracts across feature directories."""
 
 import re
-from theme_assets import PUBLIC, ROOT, theme_hooks
+from theme_assets import PUBLIC, ROOT, source_files, theme_hooks
 from validate_theme_late_loaders import validate as validate_late_loaders
 
 LOGIN_STYLES = ["login/base.css", "login/branding.css"]
@@ -63,6 +63,8 @@ EXPECTED_DESK_CSS = [
     "/assets/saas_theme/workspaces/links.css",
     "/assets/saas_theme/navigation/notifications.css",
     "/assets/saas_theme/navigation/dock.css",
+    "/assets/saas_theme/workspaces/links_mobile.css",
+    "/assets/saas_theme/navigation/notifications_mobile.css",
     "/assets/saas_theme/workspaces/navigation.css",
     "/assets/saas_theme/workspaces/widgets.css",
     "/assets/saas_theme/core/dark.css",
@@ -511,9 +513,7 @@ def main():
 
     login = (ROOT / "saas_theme/www/login.html").read_text()
     assert re.findall(r'/assets/saas_theme/([\w./-]+\.css)', login) == LOGIN_STYLES
-    for asset in PUBLIC.rglob("*"):
-        if asset.suffix not in {".css", ".js"}:
-            continue
+    for asset in source_files():
         path = asset.relative_to(PUBLIC).as_posix()
         assert re.fullmatch(r"[a-z_]+/[a-z_]+\.(css|js)", path), f"Use feature/name.ext: {path}"
         assert asset.name not in RETIRED_ASSETS, f"Retired asset: {path}"

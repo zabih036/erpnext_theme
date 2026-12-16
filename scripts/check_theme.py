@@ -32,6 +32,13 @@ def main():
             parser.error("Set CHROME_BIN to a Chromium executable")
         os.environ["CHROME_BIN"] = chrome
 
+    if args.browser:
+        # Exercise the same physical CSS links that a completed Bench build serves.
+        from theme_assets import assets, verify_build
+
+        assets.write_stylesheets()
+        verify_build()
+
     run(sys.executable, "-m", "compileall", "-q", "saas_theme", "scripts")
     run("bash", "-n", "scripts/check_theme_deployment.sh")
     for script in sorted(SCRIPTS.glob("validate_*.py")):
