@@ -1,0 +1,21 @@
+/* LINKS */
+
+a {
+	color: #0052FF;
+}
+a:hover {
+	color: #0035A0;
+}
+
+/* PAGE & CARDS */
+
+.main-section {
+	background: var(--bg-color);
+}
+
+.frappe-card,
+.frappe-control .frappe-card {
+	border: 1px solid var(--border-color);
+	border-radius: 6px;
+	box-shadow: var(--shadow-sm);
+}

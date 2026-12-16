@@ -1,0 +1,171 @@
+/* USER PROFILE */
+
+.body-sidebar .dropdown-navbar-user {
+	margin-left: 0 !important;
+	margin-top: 8px !important;
+	border-top: 1px solid var(--st-divider);
+	padding-top: 12px;
+}
+
+.body-sidebar .dropdown-navbar-user .sidebar-user-button {
+	padding: 8px !important;
+	border-radius: var(--st-radius) !important;
+	transition: background 0.15s ease;
+}
+
+.body-sidebar .dropdown-navbar-user:hover {
+	background: var(--st-item-hover) !important;
+	border-radius: var(--st-radius) !important;
+}
+
+.body-sidebar .dropdown-navbar-user .avatar-name-email {
+	margin-left: 10px !important;
+}
+
+.body-sidebar .dropdown-navbar-user .avatar-name-email span:first-child {
+	font-weight: 600;
+	font-size: 13px;
+	color: var(--st-text-primary) !important;
+}
+
+.body-sidebar .dropdown-navbar-user .avatar-name-email .text-secondary {
+	font-size: 11.5px !important;
+	color: var(--st-text-muted) !important;
+	margin-top: 1px;
+}
+
+.body-sidebar .dropdown-navbar-user .avatar-medium {
+	width: 36px !important;
+	height: 36px !important;
+	border-radius: 8px !important;
+}
+
+.body-sidebar .dropdown-navbar-user .sidebar-user-button::after {
+	content: "";
+	display: inline-block;
+	width: 16px;
+	height: 16px;
+	margin-left: auto;
+	flex-shrink: 0;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A3ACB9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 15l5-5 5 5'/%3E%3Cpath d='M7 9l5 5 5-5'/%3E%3C/svg%3E");
+	background-size: contain;
+	background-repeat: no-repeat;
+	opacity: 0.5;
+	transition: opacity 0.15s ease;
+}
+
+.body-sidebar .dropdown-navbar-user:hover .sidebar-user-button::after {
+	opacity: 0.8;
+}
+
+/* DROPDOWNS & MENUS */
+
+.body-sidebar .dropdown-notifications {
+	border-radius: var(--st-radius);
+	overflow: visible;
+}
+
+/* Notification panel always positioned to the right of the sidebar */
+.body-sidebar .dropdown-notifications .notifications-list {
+	border-radius: 8px;
+	box-shadow: var(--shadow-lg);
+	border: 1px solid var(--st-sidebar-border);
+	left: 100% !important;
+	position: fixed;
+	top: 0;
+	height: 100vh;
+}
+
+/* When sidebar is collapsed (not in dual mode), position after the rail */
+.body-sidebar-container:not(.expanded) .dropdown-notifications .notifications-list {
+	left: 56px !important;
+}
+
+/* In dual sidebar mode, position after the rail + sidebar */
+body.st-dual-sidebar .dropdown-notifications .notifications-list {
+	left: calc(var(--st-rail-width) + 240px) !important;
+}
+
+body.st-dual-sidebar .body-sidebar-container:not(.expanded) .dropdown-notifications .notifications-list {
+	left: calc(var(--st-rail-width) + 50px) !important;
+}
+
+.hover {
+	background-color: var(--st-item-hover) !important;
+	border-radius: var(--st-radius) !important;
+}
+
+.body-sidebar .promotional-banners {
+	margin: 4px 0 !important;
+}
+
+.body-sidebar .promotional-banner {
+	font-size: 13px;
+	padding: 6px 10px;
+	border-radius: var(--st-radius);
+	color: var(--st-text-muted);
+	transition: all 0.15s ease;
+}
+
+.body-sidebar .promotional-banner:hover {
+	background: var(--st-item-hover);
+	color: var(--st-text-secondary);
+}
+
+/* Scrollbar */
+.body-sidebar .body-sidebar-top::-webkit-scrollbar {
+	width: 3px;
+}
+
+.body-sidebar .body-sidebar-top::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+.body-sidebar .body-sidebar-top::-webkit-scrollbar-thumb {
+	background: var(--st-divider);
+	border-radius: 3px;
+}
+
+.body-sidebar .body-sidebar-top::-webkit-scrollbar-thumb:hover {
+	background: #A3ACB9;
+}
+
+/* App switcher dropdown */
+.sidebar-header-menu {
+	border-radius: 8px !important;
+	box-shadow: var(--shadow-lg) !important;
+	border: 1px solid var(--st-sidebar-border) !important;
+	padding: 6px !important;
+	background: var(--st-sidebar-bg) !important;
+}
+
+.sidebar-header-menu .dropdown-menu-item {
+	border-radius: var(--st-radius);
+	padding: 0;
+}
+
+.sidebar-header-menu .dropdown-menu-item a {
+	padding: 8px 10px;
+	border-radius: var(--st-radius);
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	color: var(--st-text-primary) !important;
+	font-size: 13.5px;
+	font-weight: 460;
+	text-decoration: none;
+	transition: background 0.12s ease;
+}
+
+.sidebar-header-menu .dropdown-menu-item a:hover {
+	background: var(--st-item-hover);
+}
+
+.sidebar-header-menu .dropdown-menu-item .sidebar-item-icon {
+	width: 20px;
+	height: 20px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}

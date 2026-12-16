@@ -1,0 +1,57 @@
+/* CHILD TABLES — REMOVE REQUIRED RED FROM VALUES */
+.form-grid .grid-heading-row,
+.form-grid .grid-heading-row .grid-static-col,
+.form-grid .grid-heading-row .static-area,
+.form-grid .grid-heading-row .ellipsis {
+	color: var(--st-palette-navy) !important;
+}
+
+.form-grid .grid-row .grid-static-col,
+.form-grid .grid-row .static-area,
+.form-grid .grid-row .ellipsis,
+.form-grid .grid-row .data-row,
+.form-grid .grid-row .text-danger,
+.form-grid .grid-row .text-muted,
+.form-grid .grid-row [style*="color: red"],
+.form-grid .grid-row [style*="color:red"] {
+	color: var(--st-palette-navy) !important;
+}
+
+.form-grid .grid-row .grid-static-col a,
+.form-grid .grid-row .static-area a,
+.form-grid .grid-row a[data-doctype] {
+	color: var(--st-palette-navy) !important;
+	font-weight: 550 !important;
+	text-decoration: none !important;
+}
+
+.form-grid .grid-row .grid-static-col a:hover,
+.form-grid .grid-row .static-area a:hover,
+.form-grid .grid-row a[data-doctype]:hover {
+	color: var(--st-palette-blue) !important;
+	text-decoration: underline !important;
+	text-decoration-color: rgba(6, 74, 219, 0.35) !important;
+	text-underline-offset: 3px;
+}
+
+/* Keep the required star red in grid headers even when surrounding text is navy. */
+.form-grid .grid-heading-row .reqd::after,
+.form-grid .grid-heading-row .mandatory-star {
+	color: var(--st-palette-required) !important;
+}
+
+/* Table surfaces use neutral white + grey dividers. */
+.form-grid,
+.form-grid .grid-heading-row,
+.form-grid .grid-body,
+.form-grid .grid-row {
+	border-color: var(--st-palette-border) !important;
+}
+
+.form-grid .grid-heading-row {
+	background: #F8FAFC !important;
+}
+
+.form-grid .grid-row:hover .data-row {
+	background: #FBFCFE !important;
+}

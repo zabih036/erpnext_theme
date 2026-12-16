@@ -1,0 +1,69 @@
+/* CHILD TABLE / GRID — standard enterprise table treatment */
+.form-page .form-grid,
+.form-layout .form-grid {
+	border: 1px solid var(--st-pro-border) !important;
+	border-radius: 10px !important;
+	background: var(--st-pro-surface) !important;
+	box-shadow: var(--st-pro-shadow-sm);
+	overflow: hidden;
+}
+
+.form-page .form-grid .grid-heading-row,
+.form-layout .form-grid .grid-heading-row,
+.form-page .form-grid .grid-heading-row .grid-row,
+.form-layout .form-grid .grid-heading-row .grid-row {
+	background: var(--st-pro-surface-soft) !important;
+	color: var(--st-pro-muted) !important;
+	font-weight: 600 !important;
+	border-color: var(--st-pro-border) !important;
+}
+
+.form-page .form-grid .grid-heading-row .grid-static-col,
+.form-layout .form-grid .grid-heading-row .grid-static-col {
+	background: transparent !important;
+}
+
+.form-page .form-grid .grid-row,
+.form-layout .form-grid .grid-row {
+	min-height: 48px;
+	border-bottom: 1px solid var(--st-pro-border) !important;
+	transition: background 0.14s ease;
+}
+
+.form-page .form-grid .grid-body .grid-row:hover,
+.form-layout .form-grid .grid-body .grid-row:hover {
+	background: var(--st-pro-surface-soft) !important;
+}
+
+.form-page .form-grid .grid-static-col,
+.form-layout .form-grid .grid-static-col {
+	border-right-color: var(--st-pro-border) !important;
+}
+
+.form-page .form-grid .grid-footer,
+.form-layout .form-grid .grid-footer {
+	background: var(--st-pro-surface) !important;
+	border-top: 0 !important;
+	padding: 9px 10px !important;
+}
+
+.form-page .form-grid .grid-add-row,
+.form-layout .form-grid .grid-add-row {
+	border-radius: 8px !important;
+	padding: 6px 12px !important;
+	font-weight: 600;
+	background: var(--st-pro-primary-soft) !important;
+	color: var(--st-pro-primary) !important;
+	border: 1px solid transparent !important;
+}
+
+.form-page .form-grid .grid-add-row:hover,
+.form-layout .form-grid .grid-add-row:hover {
+	border-color: rgba(11, 99, 246, 0.18) !important;
+	background: rgba(11, 99, 246, 0.11) !important;
+}
+
+.form-page .form-grid .btn-open-row,
+.form-layout .form-grid .btn-open-row {
+	border-radius: 7px !important;
+}

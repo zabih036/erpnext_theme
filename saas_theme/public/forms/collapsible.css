@@ -1,0 +1,45 @@
+/* COLLAPSIBLE SECTION HEADERS — CLEANER, QUIETER, MODERN */
+.form-page .form-section > .section-head.collapsible,
+.std-form-layout .form-section > .section-head.collapsible,
+.form-layout .form-section > .section-head.collapsible {
+	min-height: 44px !important;
+	margin: 8px 0 6px !important;
+	padding: 0 14px !important;
+	gap: 8px !important;
+	border: 1px solid var(--st-palette-border) !important;
+	border-left: 3px solid var(--st-palette-blue) !important;
+	border-radius: 8px !important;
+	background: var(--st-palette-white) !important;
+	color: var(--st-palette-navy) !important;
+	font-size: 13px !important;
+	font-weight: 650 !important;
+	box-shadow: 0 1px 2px rgba(20, 33, 61, 0.025) !important;
+	transition: border-color .15s ease, background .15s ease, box-shadow .15s ease !important;
+}
+
+.form-page .form-section > .section-head.collapsible:hover,
+.std-form-layout .form-section > .section-head.collapsible:hover,
+.form-layout .form-section > .section-head.collapsible:hover {
+	background: rgba(6, 74, 219, 0.035) !important;
+	border-color: rgba(6, 74, 219, 0.20) !important;
+	border-left-color: var(--st-palette-blue) !important;
+	box-shadow: 0 3px 10px rgba(20, 33, 61, 0.045) !important;
+}
+
+.form-page .form-section > .section-head.collapsible .collapse-indicator,
+.std-form-layout .form-section > .section-head.collapsible .collapse-indicator,
+.form-layout .form-section > .section-head.collapsible .collapse-indicator,
+.form-page .form-section > .section-head.collapsible .collapse-indicator svg,
+.std-form-layout .form-section > .section-head.collapsible .collapse-indicator svg,
+.form-layout .form-section > .section-head.collapsible .collapse-indicator svg {
+	color: var(--st-palette-navy) !important;
+	stroke: var(--st-palette-navy) !important;
+}
+
+/* Keep normal non-collapsible section titles simple and neutral. */
+.form-page .form-section > .section-head:not(.collapsible),
+.std-form-layout .form-section > .section-head:not(.collapsible),
+.form-layout .form-section > .section-head:not(.collapsible) {
+	color: var(--st-palette-navy) !important;
+	font-weight: 650 !important;
+}

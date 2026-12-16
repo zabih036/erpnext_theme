@@ -1,0 +1,46 @@
+/* SECTIONS / TABS — SAME PALETTE FAMILY */
+.form-tabs-list,
+.form-page .form-tabs-list {
+	background: rgba(6, 74, 219, 0.07) !important;
+	border-color: rgba(6, 74, 219, 0.08) !important;
+}
+
+.form-tabs-list .nav-link,
+.form-page .form-tabs-list .nav-link {
+	color: var(--st-palette-navy) !important;
+}
+
+.form-tabs-list .nav-link.active,
+.form-page .form-tabs-list .nav-link.active {
+	background: var(--st-palette-blue) !important;
+	color: var(--st-palette-white) !important;
+	box-shadow: 0 3px 8px rgba(6, 74, 219, 0.18) !important;
+}
+
+.form-layout .section-head.collapsible,
+.form-page .section-head.collapsible,
+.form-layout .section-head.collapsed,
+.form-page .section-head.collapsed {
+	color: var(--st-palette-blue) !important;
+}
+
+/* FOCUS / SELECTION DETAILS */
+.form-page ::selection,
+.form-layout ::selection {
+	background: rgba(6, 74, 219, 0.16);
+	color: var(--st-palette-black);
+}
+
+.form-page a:focus-visible,
+.form-layout a:focus-visible,
+.form-page button:focus-visible,
+.form-layout button:focus-visible {
+	outline: 2px solid rgba(6, 74, 219, 0.32) !important;
+	outline-offset: 2px !important;
+}
+
+/* Dark mode keeps its own dark surfaces, but uses the same brand blue. */
+[data-theme="dark"] {
+	--st-form-primary: #4F7CFF;
+	--st-form-primary-hover: #6A91FF;
+}

@@ -1,0 +1,64 @@
+/* --- Tag pills --- */
+.form-sidebar .form-tag-row .data-pill {
+	border-radius: 20px !important;
+	font-size: 11px !important;
+	font-weight: 500;
+	padding: 4px 12px !important;
+	background: #E6F4EA !important;
+	color: #1E8E3E !important;
+	border: none !important;
+}
+
+[data-theme="dark"] .form-sidebar .form-tag-row .data-pill {
+	background: rgba(30, 142, 62, 0.15) !important;
+	color: #5CD87D !important;
+}
+
+.form-sidebar .form-tag-row .data-pill .remove-btn {
+	color: #1E8E3E !important;
+}
+
+/* --- Shared users --- */
+.form-sidebar .shares .shared-user {
+	margin-right: 2px !important;
+}
+
+.form-sidebar .shares .avatar {
+	border: 2px solid var(--fg-color) !important;
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* --- Followed by section --- */
+.form-sidebar .followed-by-section {
+	padding: 12px 16px !important;
+}
+
+/* --- Meta info footer (Last Edited, Created) --- */
+.form-sidebar .sidebar-menu {
+	padding: 14px 16px !important;
+	margin: 0 !important;
+	list-style: none !important;
+	background-color: rgba(0, 0, 0, 0.015);
+	border-top: 1px solid var(--border-color);
+}
+
+[data-theme="dark"] .form-sidebar .sidebar-menu {
+	background-color: rgba(255, 255, 255, 0.02);
+}
+
+.form-sidebar .sidebar-menu li {
+	padding: 4px 0 !important;
+	font-size: 11px !important;
+	color: var(--gray-500) !important;
+	border: none !important;
+	line-height: 1.5;
+}
+
+.form-sidebar .sidebar-menu li:last-child {
+	padding-bottom: 0 !important;
+}
+
+.form-sidebar .sidebar-menu .modified-by,
+.form-sidebar .sidebar-menu .created-by {
+	font-weight: 500;
+}

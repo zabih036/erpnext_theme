@@ -106,7 +106,7 @@ def main() -> None:
     i = css_list.index(URL)
     assert css_list[i - 1] == "/assets/saas_theme/workspaces/navigation.css"
     assert css_list[i + 1] == "/assets/saas_theme/core/dark.css"
-    assert css_list.index("/assets/saas_theme/core/compatibility.css") > i
+    assert css_list.index("/assets/saas_theme/core/control_colors.css") > i
     assert css_list.index("/assets/saas_theme/overlays/priority.css") > i
     assert "/assets/saas_theme/home/overview.css" in css_list
 

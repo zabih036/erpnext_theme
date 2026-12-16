@@ -9,6 +9,7 @@ served="$bench_root/sites/assets/saas_theme"
 
 python3 "$app/scripts/validate_theme_architecture.py"
 python3 "$app/scripts/audit_runtime_asset_references.py"
+python3 "$app/scripts/theme_assets.py" --verify-build
 count=0
 while IFS= read -r -d '' source; do
     relative="${source#"$public"/}"
@@ -21,7 +22,7 @@ done < <(find "$public" -type f \( -name '*.js' -o -name '*.css' \) -print0)
 printf 'Verified %d local CSS and JS assets.\n' "$count"
 
 if [[ -n "$site" ]]; then
-    for item in workspaces/cards.css dashboard/cards.css dashboard/cards.js inputs/controls.css; do
+    for item in dist/theme/foundation.css dist/theme/widgets.css dashboard/cards.js overlays/priority.css; do
         hash=$(sha256sum "$public/$item")
         if ! curl -fsSL --max-time 20 "${site%/}/assets/saas_theme/$item?v=${hash:0:12}" | cmp -s "$public/$item" -; then
             printf 'HTTP content differs for %s. Check the build, caches and any CDN transforms.\n' "$item" >&2

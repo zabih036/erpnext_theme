@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Trace reachable assets from hooks and login, ignoring docs, tests and disconnected cycles."""
 
-from theme_assets import PUBLIC, ROOT, PREFIX, theme_hooks
+from theme_assets import PUBLIC, ROOT, PREFIX, source_files, theme_hooks
 from validate_theme_late_loaders import URL
 
 
@@ -13,7 +13,7 @@ def audit():
         if template.suffix in {".html", ".py"}:
             pending.extend(URL.findall(template.read_text()))
 
-    inventory = {f.relative_to(PUBLIC).as_posix() for f in PUBLIC.rglob("*") if f.suffix in {".css", ".js"}}
+    inventory = {f.relative_to(PUBLIC).as_posix() for f in source_files()}
     seen = set()
     while pending:
         target = pending.pop().split("?")[0]

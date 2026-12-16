@@ -135,13 +135,16 @@ Start with the [feature guide](THEME_MAINTENANCE.md#where-to-edit) to find the C
 python3 scripts/check_theme.py
 ```
 
+Edit the feature sources under `saas_theme/public/`. The normal Bench build generates grouped Desk styles in the ignored `dist/theme/` directory. See [how Desk loads styles](THEME_MAINTENANCE.md#how-desk-loads-styles) for cache behavior and fallback.
+
 [Browser checks and rollout guidance](THEME_MAINTENANCE.md#checks) cover Chromium, RTL, mobile, cache refresh and deployment verification.
 
 ## Project structure
 
 | Path | Purpose |
 | --- | --- |
-| `saas_theme/hooks.py` | Frappe app metadata and CSS/JS asset registration |
+| `saas_theme/hooks.py` | Frappe app metadata, build hook and ordered Desk and website assets |
+| [saas_theme/assets.py](saas_theme/assets.py) | Desk CSS source order, content hashes and grouping during `bench build` |
 | `saas_theme/public/<feature>/` | Styles and behavior together by feature. See the [maintenance guide](THEME_MAINTENANCE.md) for the file map. |
 | `saas_theme/screenshots/` | Images used in this README |
 | `THEME_MAINTENANCE.md` | Technical notes and change-safety guidance |

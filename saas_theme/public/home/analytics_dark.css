@@ -1,0 +1,35 @@
+/* desk/icons_and_charts.js applies a light analytics header with !important. These selectors
+   deliberately have higher specificity so dark mode always wins. */
+[data-theme="dark"] .st-home-dashboard .st-analytics-card > .st-analytics-card-head,
+[data-theme="dark"] .st-home-dashboard .st-analytics-card .st-analytics-card-head,
+[data-theme="dark"] .st-home-dashboard .st-analytics-card > header,
+[data-theme="dark"] .st-home-dashboard .st-analytics-card header {
+	background: #111827 !important;
+	background-image: none !important;
+	border-color: #223047 !important;
+	color: #F8FAFC !important;
+}
+
+[data-theme="dark"] .st-home-dashboard .st-analytics-card .st-analytics-card-head strong,
+[data-theme="dark"] .st-home-dashboard .st-analytics-card .st-analytics-card-head h3,
+[data-theme="dark"] .st-home-dashboard .st-analytics-card .st-analytics-card-head h4,
+[data-theme="dark"] .st-home-dashboard .st-analytics-card header strong,
+[data-theme="dark"] .st-home-dashboard .st-analytics-card header h3,
+[data-theme="dark"] .st-home-dashboard .st-analytics-card header h4 {
+	background: transparent !important;
+	color: #F8FAFC !important;
+}
+
+[data-theme="dark"] .st-home-dashboard .st-analytics-card .st-analytics-card-head small,
+[data-theme="dark"] .st-home-dashboard .st-analytics-card .st-analytics-card-head p,
+[data-theme="dark"] .st-home-dashboard .st-analytics-card header small,
+[data-theme="dark"] .st-home-dashboard .st-analytics-card header p {
+	background: transparent !important;
+	color: #94A3B8 !important;
+}
+
+[data-theme="dark"] .st-home-dashboard .st-analytics-card,
+[data-theme="dark"] .st-home-dashboard .st-analytics-chart,
+[data-theme="dark"] .st-home-dashboard .st-chart-wrap {
+	background: #111827 !important;
+}

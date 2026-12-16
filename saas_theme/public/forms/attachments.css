@@ -1,0 +1,99 @@
+/* --- Attachment rows — card style --- */
+.form-sidebar .attachment-row {
+	margin: 4px 0 !important;
+	margin-left: 0 !important;
+}
+
+/* Enhanced card layout */
+.form-sidebar .st-attach-card {
+	display: flex !important;
+	align-items: center !important;
+	gap: 8px !important;
+	background: var(--fg-color) !important;
+	border: 1px solid var(--border-color) !important;
+	border-radius: 8px !important;
+	padding: 8px 10px !important;
+	height: auto !important;
+	width: 100% !important;
+	transition: all 0.15s ease;
+}
+
+.form-sidebar .st-attach-card:hover {
+	border-color: var(--primary) !important;
+	box-shadow: 0 1px 4px rgba(0, 82, 255, 0.1);
+}
+
+/* File type badge */
+.st-file-icon {
+	width: 30px;
+	height: 30px;
+	border-radius: 6px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 9px;
+	font-weight: 700;
+	text-transform: uppercase;
+	flex-shrink: 0;
+	letter-spacing: 0.02em;
+}
+
+.st-file-icon.st-pdf  { background: #FDECEA; color: #D93025; }
+.st-file-icon.st-doc  { background: #E8F0FE; color: #1A73E8; }
+.st-file-icon.st-xls  { background: #E6F4EA; color: #1E8E3E; }
+.st-file-icon.st-img  { background: #F3E8FD; color: #8430CE; }
+.st-file-icon.st-zip  { background: #FEF3E0; color: #E8A317; }
+.st-file-icon.st-code { background: #E8EAF6; color: #3F51B5; }
+.st-file-icon.st-file { background: var(--subtle-fg); color: var(--gray-500); }
+
+[data-theme="dark"] .st-file-icon.st-pdf  { background: rgba(217, 48, 37, 0.15); color: #F28B82; }
+[data-theme="dark"] .st-file-icon.st-doc  { background: rgba(26, 115, 232, 0.15); color: #6EAAFF; }
+[data-theme="dark"] .st-file-icon.st-xls  { background: rgba(30, 142, 62, 0.15); color: #5CD87D; }
+[data-theme="dark"] .st-file-icon.st-img  { background: rgba(132, 48, 206, 0.15); color: #BB86FC; }
+[data-theme="dark"] .st-file-icon.st-zip  { background: rgba(232, 163, 23, 0.15); color: #FFC94D; }
+[data-theme="dark"] .st-file-icon.st-code { background: rgba(63, 81, 181, 0.15); color: #9FA8DA; }
+[data-theme="dark"] .st-file-icon.st-file { background: rgba(255, 255, 255, 0.06); }
+
+/* File details */
+.st-attach-details {
+	flex: 1;
+	min-width: 0;
+	text-align: left;
+}
+
+.st-attach-name {
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--heading-color);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	display: block;
+	line-height: 1.3;
+	text-decoration: none;
+	text-align: left;
+}
+
+.st-attach-name:hover {
+	color: var(--primary);
+	text-decoration: underline;
+}
+
+.st-attach-lock {
+	font-size: 10px;
+	color: var(--gray-400);
+	line-height: 1;
+	display: block;
+	margin-top: 1px;
+}
+
+/* Remove btn */
+.form-sidebar .st-attach-card .remove-btn {
+	opacity: 0;
+	transition: opacity 0.15s ease;
+	flex-shrink: 0;
+}
+
+.form-sidebar .st-attach-card:hover .remove-btn {
+	opacity: 1;
+}

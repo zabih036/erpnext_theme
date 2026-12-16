@@ -142,7 +142,7 @@ body .frappe-control:is(
 	stroke-width: 1.8 !important;
 }
 
-/* core/compatibility.css replaces Frappe's native Open icon with a CSS pseudo-
+/* inputs/form_link_actions.css replaces Frappe's native Open icon with a CSS pseudo-
    graphic, while hiding the real SVG. Reuse Frappe's accessible SVG
    once, with no duplicate pseudo icon. */
 body .frappe-control:is(

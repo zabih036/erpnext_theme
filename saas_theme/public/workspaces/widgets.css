@@ -7,8 +7,7 @@
  * synthesize KPI values, recolor chart datasets, or intercept native actions.
  *
  * The selectors intentionally outrank the historical unscoped widget CSS
- * in core/base.css / core/compatibility.css without changing those parity-guarded
- * compatibility bundles. Custom Home (.st-home-dashboard) is separate.
+ * in desk/widgets.css. Custom Home (.st-home-dashboard) is separate.
  */
 
 /* Workspace-only palette. The Home dashboard shares these visual principles,

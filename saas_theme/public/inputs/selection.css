@@ -1,0 +1,114 @@
+/* CHECKBOXES — CONSISTENT, COMPACT, UNAMBIGUOUS */
+.grid-row-check,
+.sticky-column,
+.treeview input[type="checkbox"],
+.list-view input[type="checkbox"],
+.frappe-control[data-fieldtype="Check"] input[type="checkbox"],
+.checkbox input[type="checkbox"],
+input.form-check-input[type="checkbox"] {
+	-webkit-appearance: none !important;
+	appearance: none !important;
+	box-sizing: border-box !important;
+	display: inline-grid !important;
+	place-content: center !important;
+	width: 16px !important;
+	height: 16px !important;
+	min-width: 16px !important;
+	min-height: 16px !important;
+	max-width: 16px !important;
+	max-height: 16px !important;
+	flex: 0 0 16px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 1.5px solid #AEB8C8 !important;
+	border-radius: 4px !important;
+	background: #FFFFFF !important;
+	background-image: none !important;
+	box-shadow: 0 1px 2px rgba(20, 33, 61, .06) !important;
+	vertical-align: middle !important;
+	cursor: pointer !important;
+	opacity: 1 !important;
+	transition: background-color .12s ease, border-color .12s ease, box-shadow .12s ease !important;
+}
+
+[data-theme="dark"] .grid-row-check,
+[data-theme="dark"] .sticky-column,
+[data-theme="dark"] .treeview input[type="checkbox"],
+[data-theme="dark"] .list-view input[type="checkbox"],
+[data-theme="dark"] .frappe-control[data-fieldtype="Check"] input[type="checkbox"],
+[data-theme="dark"] .checkbox input[type="checkbox"],
+[data-theme="dark"] input.form-check-input[type="checkbox"] {
+	background: #111827 !important;
+	border-color: #607086 !important;
+}
+
+.grid-row-check:checked,
+.sticky-column:checked,
+.treeview input[type="checkbox"]:checked,
+.list-view input[type="checkbox"]:checked,
+.frappe-control[data-fieldtype="Check"] input[type="checkbox"]:checked,
+.checkbox input[type="checkbox"]:checked,
+input.form-check-input[type="checkbox"]:checked {
+	border-color: var(--st-precision-blue) !important;
+	background-color: var(--st-precision-blue) !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.2 6.1 4.7 8.45 9.8 3.35' stroke='white' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+	background-repeat: no-repeat !important;
+	background-position: center !important;
+	background-size: 11px 11px !important;
+	box-shadow: 0 1px 3px rgba(6, 74, 219, .22) !important;
+}
+
+.grid-row-check:indeterminate,
+.sticky-column:indeterminate,
+.treeview input[type="checkbox"]:indeterminate,
+.list-view input[type="checkbox"]:indeterminate,
+.frappe-control[data-fieldtype="Check"] input[type="checkbox"]:indeterminate,
+.checkbox input[type="checkbox"]:indeterminate,
+input.form-check-input[type="checkbox"]:indeterminate {
+	border-color: var(--st-precision-blue) !important;
+	background-color: var(--st-precision-blue) !important;
+	background-image: linear-gradient(#fff, #fff) !important;
+	background-repeat: no-repeat !important;
+	background-position: center !important;
+	background-size: 8px 2px !important;
+}
+
+.grid-row-check:focus-visible,
+.sticky-column:focus-visible,
+.treeview input[type="checkbox"]:focus-visible,
+.list-view input[type="checkbox"]:focus-visible,
+.frappe-control[data-fieldtype="Check"] input[type="checkbox"]:focus-visible,
+.checkbox input[type="checkbox"]:focus-visible,
+input.form-check-input[type="checkbox"]:focus-visible {
+	outline: none !important;
+	box-shadow: 0 0 0 3px rgba(6, 74, 219, .14) !important;
+}
+
+.grid-row-check:disabled,
+.sticky-column:disabled,
+.treeview input[type="checkbox"]:disabled,
+.list-view input[type="checkbox"]:disabled,
+.frappe-control[data-fieldtype="Check"] input[type="checkbox"]:disabled,
+.checkbox input[type="checkbox"]:disabled,
+input.form-check-input[type="checkbox"]:disabled {
+	cursor: default !important;
+	opacity: .55 !important;
+}
+
+/* Prevent generic .form-control rules from stretching checkbox controls. */
+input.form-control[type="checkbox"],
+.sticky-column.form-control {
+	padding: 0 !important;
+	line-height: 1 !important;
+}
+
+/* Child-table row selection stays centered in header and data rows. */
+.grid-row .row-check,
+.grid-row .row-check.col,
+.grid-heading-row .row-check {
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	min-width: 36px !important;
+	padding-inline: 8px !important;
+}

@@ -1,0 +1,128 @@
+/* =========================================================
+   WORKSPACE LINK CARDS
+   Make every link a clear action row instead of plain text.
+   ========================================================= */
+[data-page-route="Workspaces"] .links-widget-box,
+.workspace-container .links-widget-box,
+.layout-main-section .links-widget-box {
+	height: auto !important;
+	min-height: 0 !important;
+	max-height: none !important;
+	overflow: visible !important;
+	padding: 0 0 10px !important;
+	border: 1px solid #DDE3EC !important;
+	border-radius: 11px !important;
+	background: #FFFFFF !important;
+	box-shadow: 0 3px 10px rgba(20, 33, 61, 0.045), 0 12px 28px rgba(20, 33, 61, 0.035) !important;
+}
+
+[data-page-route="Workspaces"] .links-widget-box .widget-head,
+.workspace-container .links-widget-box .widget-head,
+.layout-main-section .links-widget-box .widget-head {
+	min-height: 48px !important;
+	padding: 13px 14px 11px !important;
+	border-bottom: 1px solid #E5E5E5 !important;
+	background: #FFFFFF !important;
+}
+
+[data-page-route="Workspaces"] .links-widget-box .widget-title,
+.workspace-container .links-widget-box .widget-title,
+.layout-main-section .links-widget-box .widget-title {
+	color: #14213D !important;
+	font-size: 14px !important;
+	font-weight: 700 !important;
+	line-height: 1.3 !important;
+}
+
+[data-page-route="Workspaces"] .links-widget-box .widget-body,
+.workspace-container .links-widget-box .widget-body,
+.layout-main-section .links-widget-box .widget-body {
+	height: auto !important;
+	max-height: none !important;
+	overflow: visible !important;
+	padding: 5px 12px 0 !important;
+	background: #FFFFFF !important;
+}
+
+[data-page-route="Workspaces"] .links-widget-box .link-item,
+.workspace-container .links-widget-box .link-item,
+.layout-main-section .links-widget-box .link-item {
+	position: relative !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: space-between !important;
+	width: 100% !important;
+	min-height: 42px !important;
+	margin: 7px 0 0 !important;
+	padding: 9px 38px 9px 12px !important;
+	border: 1px solid transparent !important;
+	border-radius: 9px !important;
+	background: #F6F8FC !important;
+	color: #14213D !important;
+	font-size: 13.5px !important;
+	font-weight: 520 !important;
+	line-height: 1.35 !important;
+	text-decoration: none !important;
+	box-shadow: none !important;
+	transition:
+		transform .16s ease,
+		background-color .16s ease,
+		border-color .16s ease,
+		box-shadow .16s ease !important;
+}
+
+[data-page-route="Workspaces"] .links-widget-box .link-item::after,
+.workspace-container .links-widget-box .link-item::after,
+.layout-main-section .links-widget-box .link-item::after {
+	content: "↗";
+	position: absolute;
+	right: 13px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: #667085;
+	font-size: 14px;
+	font-weight: 600;
+	transition: transform .16s ease, color .16s ease;
+}
+
+[data-page-route="Workspaces"] .links-widget-box .link-item:hover,
+[data-page-route="Workspaces"] .links-widget-box .link-item:focus-visible,
+.workspace-container .links-widget-box .link-item:hover,
+.workspace-container .links-widget-box .link-item:focus-visible,
+.layout-main-section .links-widget-box .link-item:hover,
+.layout-main-section .links-widget-box .link-item:focus-visible {
+	transform: translateX(3px) !important;
+	border-color: rgba(6, 74, 219, .22) !important;
+	background: #EEF4FF !important;
+	color: #064ADB !important;
+	box-shadow: 0 4px 12px rgba(6, 74, 219, .08) !important;
+	outline: none !important;
+}
+
+[data-page-route="Workspaces"] .links-widget-box .link-item:hover::after,
+[data-page-route="Workspaces"] .links-widget-box .link-item:focus-visible::after,
+.workspace-container .links-widget-box .link-item:hover::after,
+.workspace-container .links-widget-box .link-item:focus-visible::after,
+.layout-main-section .links-widget-box .link-item:hover::after,
+.layout-main-section .links-widget-box .link-item:focus-visible::after {
+	transform: translate(2px, -2px);
+	color: #064ADB;
+}
+
+[data-page-route="Workspaces"] .links-widget-box .link-content,
+[data-page-route="Workspaces"] .links-widget-box .link-text,
+.workspace-container .links-widget-box .link-content,
+.workspace-container .links-widget-box .link-text,
+.layout-main-section .links-widget-box .link-content,
+.layout-main-section .links-widget-box .link-text {
+	min-width: 0 !important;
+	color: inherit !important;
+	font: inherit !important;
+}
+
+[data-page-route="Workspaces"] .links-widget-box .disabled-link,
+.workspace-container .links-widget-box .disabled-link,
+.layout-main-section .links-widget-box .disabled-link {
+	opacity: .52 !important;
+	cursor: not-allowed !important;
+}

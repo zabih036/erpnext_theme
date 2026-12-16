@@ -2,13 +2,32 @@
 """Pin Desk order and protected runtime contracts across feature directories."""
 
 import re
-from theme_assets import PUBLIC, ROOT, theme_hooks
+from theme_assets import PUBLIC, ROOT, source_files, theme_hooks
 from validate_theme_late_loaders import validate as validate_late_loaders
 
 LOGIN_STYLES = ["login/base.css", "login/branding.css"]
 
 EXPECTED_DESK_CSS = [
     "/assets/saas_theme/core/base.css",
+    "/assets/saas_theme/inputs/base.css",
+    "/assets/saas_theme/forms/tab_states.css",
+    "/assets/saas_theme/forms/sidebar_profile.css",
+    "/assets/saas_theme/forms/attachments.css",
+    "/assets/saas_theme/forms/sidebar_details.css",
+    "/assets/saas_theme/core/surfaces.css",
+    "/assets/saas_theme/navigation/sidebar_layout.css",
+    "/assets/saas_theme/navigation/sidebar_menus.css",
+    "/assets/saas_theme/navigation/collapsed_sidebar.css",
+    "/assets/saas_theme/navigation/user_menu.css",
+    "/assets/saas_theme/navigation/rail.css",
+    "/assets/saas_theme/desk/module_picker.css",
+    "/assets/saas_theme/desk/widgets.css",
+    "/assets/saas_theme/forms/connections.css",
+    "/assets/saas_theme/grids/row_sheet.css",
+    "/assets/saas_theme/desk/layout.css",
+    "/assets/saas_theme/forms/surface.css",
+    "/assets/saas_theme/grids/surface.css",
+    "/assets/saas_theme/lists/surface.css",
     "/assets/saas_theme/workspaces/desktop.css",
     "/assets/saas_theme/inputs/controls.css",
     "/assets/saas_theme/forms/sections.css",
@@ -24,6 +43,15 @@ EXPECTED_DESK_CSS = [
     "/assets/saas_theme/inputs/links.css",
     "/assets/saas_theme/overlays/link_suggestions.css",
     "/assets/saas_theme/forms/palette.css",
+    "/assets/saas_theme/grids/palette.css",
+    "/assets/saas_theme/forms/section_colors.css",
+    "/assets/saas_theme/core/palette.css",
+    "/assets/saas_theme/home/palette.css",
+    "/assets/saas_theme/forms/collapsible.css",
+    "/assets/saas_theme/inputs/form_checks.css",
+    "/assets/saas_theme/forms/tab_colors.css",
+    "/assets/saas_theme/forms/collapsible_mobile.css",
+    "/assets/saas_theme/home/palette_mobile.css",
     "/assets/saas_theme/inputs/checks.css",
     "/assets/saas_theme/home/charts.css",
     "/assets/saas_theme/inputs/checks_mobile.css",
@@ -31,13 +59,32 @@ EXPECTED_DESK_CSS = [
     "/assets/saas_theme/workspaces/widget_layout.css",
     "/assets/saas_theme/navigation/mobile.css",
     "/assets/saas_theme/navigation/flow_visibility.css",
+    "/assets/saas_theme/core/typography.css",
+    "/assets/saas_theme/workspaces/links.css",
+    "/assets/saas_theme/navigation/notifications.css",
+    "/assets/saas_theme/navigation/dock.css",
+    "/assets/saas_theme/workspaces/links_mobile.css",
+    "/assets/saas_theme/navigation/notifications_mobile.css",
     "/assets/saas_theme/workspaces/navigation.css",
     "/assets/saas_theme/workspaces/widgets.css",
     "/assets/saas_theme/core/dark.css",
+    "/assets/saas_theme/workspaces/dark.css",
+    "/assets/saas_theme/home/dark.css",
+    "/assets/saas_theme/overlays/dark.css",
+    "/assets/saas_theme/inputs/dark.css",
+    "/assets/saas_theme/home/analytics_dark.css",
     "/assets/saas_theme/navigation/navbar.css",
     "/assets/saas_theme/lists/tree.css",
     "/assets/saas_theme/home/spacing.css",
-    "/assets/saas_theme/core/compatibility.css",
+    "/assets/saas_theme/core/control_colors.css",
+    "/assets/saas_theme/inputs/selection.css",
+    "/assets/saas_theme/grids/column_picker.css",
+    "/assets/saas_theme/inputs/link_actions.css",
+    "/assets/saas_theme/lists/tree_checks.css",
+    "/assets/saas_theme/lists/header.css",
+    "/assets/saas_theme/core/component_colors.css",
+    "/assets/saas_theme/inputs/form_link_actions.css",
+    "/assets/saas_theme/lists/header_hover.css",
     "/assets/saas_theme/forms/sidebar.css",
     "/assets/saas_theme/workspaces/appearance.css",
     "/assets/saas_theme/navigation/drawer.css",
@@ -77,6 +124,9 @@ EXPECTED_DESK_CSS = [
 ]
 
 EXPECTED_DESK_JS = [
+    "/assets/saas_theme/navigation/rail.js",
+    "/assets/saas_theme/navigation/user_menu.js",
+    "/assets/saas_theme/forms/attachments.js",
     "/assets/saas_theme/core/base.js",
     "/assets/saas_theme/workspaces/desktop.js",
     "/assets/saas_theme/lists/list.js",
@@ -88,7 +138,7 @@ EXPECTED_DESK_JS = [
     "/assets/saas_theme/desk/icons_and_charts.js",
     "/assets/saas_theme/core/route_loader.js",
     "/assets/saas_theme/navigation/mobile.js",
-    "/assets/saas_theme/workspaces/navigation.js",
+    "/assets/saas_theme/navigation/shell.js",
     "/assets/saas_theme/navigation/home_button.js",
     "/assets/saas_theme/inputs/checks.js",
     "/assets/saas_theme/reports/filters.js",
@@ -463,9 +513,7 @@ def main():
 
     login = (ROOT / "saas_theme/www/login.html").read_text()
     assert re.findall(r'/assets/saas_theme/([\w./-]+\.css)', login) == LOGIN_STYLES
-    for asset in PUBLIC.rglob("*"):
-        if asset.suffix not in {".css", ".js"}:
-            continue
+    for asset in source_files():
         path = asset.relative_to(PUBLIC).as_posix()
         assert re.fullmatch(r"[a-z_]+/[a-z_]+\.(css|js)", path), f"Use feature/name.ext: {path}"
         assert asset.name not in RETIRED_ASSETS, f"Retired asset: {path}"

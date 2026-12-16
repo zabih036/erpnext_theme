@@ -1,0 +1,122 @@
+/* CONFIGURE COLUMNS DIALOG — EXACT COLUMN ALIGNMENT */
+.modal .form-group:has(.selected-fields) > .row:first-child,
+.modal .selected-fields .fields_order {
+	display: grid !important;
+	grid-template-columns: 28px minmax(0, 1fr) 112px 72px 34px !important;
+	align-items: center !important;
+	column-gap: 8px !important;
+}
+
+.modal .form-group:has(.selected-fields) > .row:first-child {
+	margin: 0 0 8px !important;
+	padding: 0 10px !important;
+	min-height: 32px !important;
+	color: var(--st-precision-muted) !important;
+}
+
+.modal .form-group:has(.selected-fields) > .row:first-child > [class*="col-"],
+.modal .selected-fields .fields_order > [class*="col-"] {
+	width: auto !important;
+	max-width: none !important;
+	flex: none !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	min-width: 0 !important;
+}
+
+.modal .form-group:has(.selected-fields) > .row:first-child > [class*="col-"] {
+	font-size: 12px !important;
+	font-weight: 650 !important;
+}
+
+.modal .selected-fields .fields_order {
+	height: 44px !important;
+	min-height: 44px !important;
+	margin: 0 0 7px !important;
+	padding: 0 10px !important;
+	border: 1px solid var(--st-precision-border-soft) !important;
+	border-radius: 9px !important;
+	background: var(--st-precision-surface) !important;
+	box-shadow: var(--st-precision-shadow) !important;
+	cursor: grab !important;
+}
+
+.modal .selected-fields .fields_order:active {
+	cursor: grabbing !important;
+}
+
+.modal .selected-fields .fields_order > [class*="col-"] {
+	display: flex !important;
+	align-items: center !important;
+}
+
+.modal .selected-fields .fields_order > .col-5 {
+	font-size: 14px !important;
+	font-weight: 520 !important;
+	color: var(--st-precision-text) !important;
+	overflow: hidden !important;
+	text-overflow: ellipsis !important;
+	white-space: nowrap !important;
+}
+
+.modal .selected-fields .column-width {
+	width: 96px !important;
+	max-width: 96px !important;
+	height: 34px !important;
+	min-height: 34px !important;
+	margin: 0 !important;
+	padding: 0 10px !important;
+	border: 1px solid var(--st-precision-border) !important;
+	border-radius: 8px !important;
+	background: var(--st-precision-surface) !important;
+	color: var(--st-precision-text) !important;
+	font-size: 13px !important;
+	font-weight: 520 !important;
+	text-align: center !important;
+	box-shadow: 0 1px 2px rgba(20, 33, 61, .04) !important;
+}
+
+.modal .selected-fields .sticky-col-container {
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+}
+
+.modal .selected-fields .sticky-column {
+	margin: 0 auto !important;
+}
+
+.modal .selected-fields .remove-field {
+	width: 28px !important;
+	height: 28px !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	border-radius: 6px !important;
+	color: var(--st-precision-muted) !important;
+	transition: color .12s ease, background .12s ease !important;
+}
+
+.modal .selected-fields .remove-field:hover {
+	background: rgba(239, 68, 68, .08) !important;
+	color: #DC2626 !important;
+	text-decoration: none !important;
+}
+
+.modal .selected-fields .remove-field svg {
+	width: 14px !important;
+	height: 14px !important;
+}
+
+@media (max-width: 720px) {
+	.modal .form-group:has(.selected-fields) > .row:first-child,
+	.modal .selected-fields .fields_order {
+		grid-template-columns: 24px minmax(120px, 1fr) 88px 54px 30px !important;
+		column-gap: 5px !important;
+	}
+
+	.modal .selected-fields .column-width {
+		width: 78px !important;
+		max-width: 78px !important;
+	}
+}

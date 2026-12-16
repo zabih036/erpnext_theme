@@ -1,0 +1,179 @@
+/* COLLAPSED SIDEBAR */
+
+.body-sidebar-container:not(.expanded) .body-sidebar {
+	width: 56px !important;
+	padding: 14px 6px;
+	align-items: center;
+	overflow: hidden;
+}
+
+.body-sidebar-container:not(.expanded) .body-sidebar-placeholder {
+	width: 56px !important;
+}
+
+/* Hide all text and controls */
+.body-sidebar-container:not(.expanded) .body-sidebar .sidebar-item-label,
+.body-sidebar-container:not(.expanded) .body-sidebar .sidebar-item-suffix,
+.body-sidebar-container:not(.expanded) .body-sidebar .section-break,
+.body-sidebar-container:not(.expanded) .body-sidebar .sidebar-item-control,
+.body-sidebar-container:not(.expanded) .body-sidebar .title-container,
+.body-sidebar-container:not(.expanded) .body-sidebar .drop-icon,
+.body-sidebar-container:not(.expanded) .body-sidebar .divider,
+.body-sidebar-container:not(.expanded) .body-sidebar .avatar-name-email,
+.body-sidebar-container:not(.expanded) .body-sidebar .section-item .section-break,
+.body-sidebar-container:not(.expanded) .body-sidebar .sidebar-item-edit-controls {
+	display: none !important;
+}
+
+/* Hide section items entirely in collapsed mode */
+.body-sidebar-container:not(.expanded) .body-sidebar .section-item {
+	display: none !important;
+}
+
+/* Header — center the logo */
+.body-sidebar-container:not(.expanded) .sidebar-header {
+	justify-content: center;
+	padding: 4px;
+	margin-bottom: 4px;
+	width: 44px;
+	height: 44px;
+}
+
+/* Items — centered icon squares */
+.body-sidebar-container:not(.expanded) .body-sidebar .standard-sidebar-item {
+	width: 44px;
+	margin: 0 auto;
+}
+
+.body-sidebar-container:not(.expanded) .body-sidebar .standard-sidebar-item .item-anchor {
+	justify-content: center;
+	padding: 0;
+	height: 40px;
+	width: 44px;
+	margin: 0 auto;
+	border-radius: var(--st-radius);
+	gap: 0;
+}
+
+.body-sidebar-container:not(.expanded) .body-sidebar .standard-sidebar-item .sidebar-item-icon {
+	padding: 0;
+	width: 20px;
+	height: 20px;
+}
+
+/* Active item in collapsed */
+.body-sidebar-container:not(.expanded) .body-sidebar .standard-sidebar-item.active-sidebar {
+	width: 44px;
+	margin: 0 auto;
+}
+
+/* Bottom section */
+.body-sidebar-container:not(.expanded) .body-sidebar .body-sidebar-bottom {
+	border-top: 1px solid var(--st-divider);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 100%;
+	padding: 6px 0 0;
+}
+
+/* Collapse link */
+.body-sidebar-container:not(.expanded) .body-sidebar .collapse-sidebar-link {
+	justify-content: center;
+	width: 44px;
+	height: 40px;
+	padding: 0;
+	margin: 0 auto;
+}
+
+.body-sidebar-container:not(.expanded) .body-sidebar .collapse-sidebar-link span {
+	display: none !important;
+}
+
+/* Onboarding */
+.body-sidebar-container:not(.expanded) .body-sidebar .onboarding-sidebar span {
+	display: none !important;
+}
+
+.body-sidebar-container:not(.expanded) .body-sidebar .onboarding-sidebar {
+	justify-content: center;
+	width: 44px;
+	height: 40px;
+	padding: 0;
+	margin: 0 auto;
+}
+
+/* User profile */
+.body-sidebar-container:not(.expanded) .body-sidebar .dropdown-navbar-user {
+	border-top: none;
+	padding-top: 6px !important;
+	margin-top: 4px !important;
+}
+
+.body-sidebar-container:not(.expanded) .body-sidebar .dropdown-navbar-user .sidebar-user-button {
+	justify-content: center;
+	width: 44px;
+	padding: 4px !important;
+}
+
+/* Hide the user chevron */
+.body-sidebar-container:not(.expanded) .body-sidebar .dropdown-navbar-user .sidebar-user-button::after {
+	display: none !important;
+}
+
+/* Promotional banners */
+.body-sidebar-container:not(.expanded) .body-sidebar .promotional-banners {
+	display: none !important;
+}
+
+/* Cards */
+.body-sidebar-container:not(.expanded) .body-sidebar .body-sidebar-cards {
+	display: none !important;
+}
+
+.body-sidebar-container:not(.expanded) .body-sidebar .dropdown-navbar-user .sidebar-user-button::after {
+	display: none;
+}
+
+/* TOOLTIP */
+
+.tooltip .tooltip-inner {
+	background: #0A2540;
+	border-radius: 4px;
+	font-size: 12px;
+	font-weight: 500;
+	padding: 5px 10px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 576px) {
+	.body-sidebar-container.expanded .body-sidebar {
+		width: var(--st-sidebar-width);
+		padding: 14px 12px 14px;
+	}
+}
+
+/* EDIT MODE */
+
+.body-sidebar-container[data-mode="edit"] .body-sidebar {
+	background: var(--st-sidebar-bg) !important;
+}
+
+.body-sidebar .bottom-edit-controls {
+	gap: 8px;
+	padding: 8px 0;
+}
+
+.body-sidebar .bottom-edit-controls .btn {
+	border-radius: 4px;
+	font-size: 13px;
+}
+
+/* SIDEBAR CARDS */
+
+.body-sidebar .body-sidebar-cards .sidebar-card {
+	border-radius: var(--st-radius) !important;
+	border: 1px solid var(--st-divider);
+	margin: 4px 4px;
+}

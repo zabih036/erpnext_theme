@@ -1,0 +1,31 @@
+/* Colors shared by Home, section headings, checkboxes and tabs. */
+:root,
+[data-theme="light"] {
+	--st-palette-black: #000000;
+	--st-palette-navy: #14213D;
+	--st-palette-blue: #064ADB;
+	--st-palette-border: #E5E5E5;
+	--st-palette-white: #FFFFFF;
+	--st-palette-bg: #F8FAFC;
+	--st-palette-muted: rgba(20, 33, 61, 0.62);
+	--st-palette-soft-blue: rgba(6, 74, 219, 0.07);
+	--st-palette-soft-navy: rgba(20, 33, 61, 0.045);
+	--st-palette-shadow-sm: 0 1px 2px rgba(20, 33, 61, 0.035), 0 4px 12px rgba(20, 33, 61, 0.04);
+	--st-palette-shadow: 0 2px 8px rgba(20, 33, 61, 0.035), 0 14px 36px rgba(20, 33, 61, 0.045);
+	--st-palette-shadow-hover: 0 7px 20px rgba(20, 33, 61, 0.075), 0 18px 40px rgba(20, 33, 61, 0.055);
+}
+
+[data-theme="dark"] {
+	--st-palette-black: #F6F8FC;
+	--st-palette-navy: #E8EEF8;
+	--st-palette-blue: #5E8CFF;
+	--st-palette-border: #334155;
+	--st-palette-white: #161C24;
+	--st-palette-bg: #0F141B;
+	--st-palette-muted: rgba(232, 238, 248, 0.64);
+	--st-palette-soft-blue: rgba(94, 140, 255, 0.12);
+	--st-palette-soft-navy: rgba(255, 255, 255, 0.05);
+	--st-palette-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.16);
+	--st-palette-shadow: 0 4px 16px rgba(0, 0, 0, 0.18), 0 18px 40px rgba(0, 0, 0, 0.14);
+	--st-palette-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.26);
+}

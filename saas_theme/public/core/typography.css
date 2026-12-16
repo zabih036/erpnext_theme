@@ -1,0 +1,48 @@
+/* Shared Desk typography and colors. */
+:root,
+[data-theme="light"] {
+	--st-app-font: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	--st-app-black: #000000;
+	--st-app-navy: #14213D;
+	--st-app-blue: #064ADB;
+	--st-app-border: #E5E5E5;
+	--st-app-white: #FFFFFF;
+	--st-app-soft: #F6F8FC;
+	--st-app-soft-blue: #EEF4FF;
+	--st-app-muted: #667085;
+}
+
+/* TYPOGRAPHY — ONE CONSISTENT APP FONT SYSTEM */
+html,
+body,
+.desk-container,
+.main-section,
+.page-container,
+.page-head,
+.page-body,
+.form-page,
+.list-view-container,
+.modal,
+.popover,
+.dropdown-menu,
+.btn,
+button,
+input,
+select,
+textarea {
+	font-family: var(--st-app-font) !important;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+}
+
+.page-title,
+.form-section .section-head,
+.widget-title,
+.sidebar-item-label,
+.list-row-head,
+.modal-title,
+.es-panel__title,
+.notifications-list .panel-title {
+	letter-spacing: -0.01em !important;
+}

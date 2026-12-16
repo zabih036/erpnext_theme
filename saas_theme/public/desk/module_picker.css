@@ -1,0 +1,258 @@
+/* DESK PAGE (/desk) — Module Picker */
+
+/* Navbar */
+.desktop-wrapper .navbar-container {
+	height: 56px;
+	padding: 10px 24px;
+	background: #FFFFFF;
+	border-bottom: 1px solid #E3E8EE;
+	box-shadow: none;
+}
+
+[data-theme="dark"] .desktop-wrapper .navbar-container {
+	background: #161B22;
+	border-bottom-color: #21262D;
+}
+
+/* Brand logo */
+.desktop-wrapper #brand-logo {
+	height: 28px;
+	width: auto;
+}
+
+/* Search bar */
+.desktop-wrapper .desktop-navbar-modal-search {
+	background: var(--control-bg);
+	border: 1px solid var(--border-color);
+	border-radius: 6px;
+	height: 36px;
+	padding: 0 14px;
+	max-width: 480px;
+	transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.desktop-wrapper .desktop-navbar-modal-search:hover {
+	border-color: #D3D9E0;
+	background: #FFFFFF;
+	outline: none;
+}
+
+.desktop-wrapper .desktop-search-icon {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--text-muted);
+	font-size: 13px;
+}
+
+.desktop-wrapper .desktop-keyboard-shortcut {
+	color: var(--text-light);
+	font-size: 12px;
+	background: var(--subtle-fg);
+	padding: 2px 6px;
+	border-radius: 4px;
+	font-weight: 500;
+}
+
+/* Notification bell */
+.desktop-wrapper .desktop-notifications .btn-reset {
+	width: 36px;
+	height: 36px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 8px;
+	transition: background 0.15s ease;
+}
+
+.desktop-wrapper .desktop-notifications .btn-reset:hover {
+	background: var(--subtle-fg);
+}
+
+/* Avatar */
+.desktop-wrapper .desktop-avatar .avatar {
+	width: 32px !important;
+	height: 32px !important;
+	border-radius: 8px !important;
+}
+
+/* ===== Main container ===== */
+.desktop-wrapper .desktop-container {
+	min-height: calc(100vh - 56px);
+	background: var(--bg-color);
+	padding: 40px 24px 24px;
+	justify-content: center;
+}
+
+/* Icons container */
+.desktop-wrapper .icons-container {
+	margin-top: 0;
+	padding: 0;
+	width: 100%;
+	max-width: 1000px;
+}
+
+/* Grid — 6 columns on desktop */
+.desktop-wrapper .icons {
+	gap: 12px 8px;
+	grid-template-columns: repeat(6, 1fr) !important;
+	grid-template-rows: auto !important;
+	justify-items: center;
+}
+
+/* Individual icon */
+.desktop-wrapper .desktop-icon {
+	width: 100%;
+	max-width: 140px;
+	height: auto;
+	padding: 18px 10px 14px;
+	border-radius: 10px;
+	border: 1px solid transparent;
+	gap: 10px;
+	transition: all 0.2s ease;
+	text-decoration: none;
+}
+
+.desktop-wrapper .desktop-icon:hover {
+	background: var(--fg-color);
+	border-color: var(--gray-200);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+	transform: translateY(-2px);
+}
+
+[data-theme="dark"] .desktop-wrapper .desktop-icon:hover {
+	background: #21262D;
+	border-color: #30363D;
+}
+
+/* Icon container (the rounded square with icon) */
+.desktop-wrapper .icon-container {
+	width: 52px;
+	height: 52px;
+	border-radius: 14px;
+	padding: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: transform 0.2s ease;
+}
+
+.desktop-wrapper .icon-container:has(.icon) {
+	background: var(--gray-100);
+}
+
+[data-theme="dark"] .desktop-wrapper .icon-container:has(.icon) {
+	background: #21262D;
+}
+
+.desktop-wrapper .icon-container:hover {
+	transform: scale(1.08);
+}
+
+.desktop-wrapper .icon-container img {
+	width: 48px;
+	height: 48px;
+}
+
+.desktop-wrapper .icon-container .icon {
+	width: 26px;
+	height: 26px;
+	color: var(--text-color);
+}
+
+/* Icon caption */
+.desktop-wrapper .icon-caption {
+	height: auto;
+	gap: 2px;
+}
+
+.desktop-wrapper .icon-title {
+	font-size: 12.5px;
+	font-weight: 550;
+	color: var(--text-color);
+	line-height: 1.3;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.desktop-wrapper .icon-subtitle {
+	font-size: 11px;
+	color: var(--text-muted);
+	line-height: 1.3;
+}
+
+/* ===== Folder icons ===== */
+.desktop-wrapper .folder-icon {
+	border-radius: 14px;
+	padding: 6px;
+	background: var(--gray-100) !important;
+	box-shadow: 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="dark"] .desktop-wrapper .folder-icon {
+	background: #21262D !important;
+}
+
+/* ===== Modal (folder open view) ===== */
+.desktop-modal .modal-content {
+	border-radius: 16px !important;
+	box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15);
+}
+
+.desktop-modal-body {
+	border-radius: 16px;
+}
+
+/* ===== Edit mode ===== */
+.desktop-wrapper .desktop-edit-mode {
+	border-color: var(--gray-300);
+}
+
+.desktop-wrapper .edit-mode-buttons .btn {
+	border-radius: 6px;
+}
+
+/* ===== Page indicator ===== */
+.desktop-wrapper .page-indicator {
+	background: var(--gray-300);
+	width: 6px;
+	height: 6px;
+}
+
+.desktop-wrapper .active-page {
+	background: var(--primary) !important;
+}
+
+/* ===== Welcome text ===== */
+.desktop-wrapper .no-apps-message {
+	color: var(--text-muted);
+	font-size: var(--text-lg);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+	.desktop-wrapper .icons {
+		grid-template-columns: repeat(4, 1fr) !important;
+		gap: 10px 6px;
+	}
+
+	.desktop-wrapper .desktop-icon {
+		max-width: none;
+	}
+}
+
+@media (max-width: 480px) {
+	.desktop-wrapper .icons {
+		grid-template-columns: repeat(3, 1fr) !important;
+		gap: 8px 4px;
+	}
+
+	.desktop-wrapper .desktop-icon {
+		padding: 14px 6px 10px;
+	}
+
+	.desktop-wrapper .icons-container {
+		margin-top: 0;
+	}
+}

@@ -1,0 +1,6 @@
+@media (max-width: 767px) {
+	.notifications-popover {
+		width: calc(100vw - 16px) !important;
+		max-width: calc(100vw - 16px) !important;
+	}
+}

@@ -39,6 +39,34 @@ const markup = (dir, theme) => `<!doctype html><html dir="${dir}" data-theme="${
 ${scripts.map(tag).join("")}
 </body></html>`;
 
+// Parsing a sheet separately can hide an unclosed rule that swallows the next
+// file when grouped. Compare Chromium's actual rules in both delivery modes.
+async function checkStyles(browser) {
+	const page = await browser.newPage();
+	try {
+		const { css: sources } = JSON.parse(execFileSync("python3",
+			[path.join(__dirname, "theme_assets.py"), "--sources"]));
+		const read = name => fs.readFileSync(path.join(root, name), "utf8");
+		const result = await page.evaluate(({ sources, delivered }) => {
+			function parse(css) {
+				const sheet = new CSSStyleSheet();
+				sheet.replaceSync(css);
+				return Array.from(sheet.cssRules, rule => rule.cssText);
+			}
+			const original = sources.flatMap(parse);
+			const built = delivered.flatMap(parse);
+			const mismatch = original.findIndex((rule, index) => rule !== built[index]);
+			return { count: built.length, expected: original.length, mismatch };
+		}, { sources: sources.map(read), delivered: hooks.css.map(read) });
+		assert.ok(result.count > 0);
+		assert.equal(result.count, result.expected);
+		assert.equal(result.mismatch, -1, "CSS rule changed during grouping");
+		console.log("Chromium CSS rules match across", sources.length, "sources and", hooks.css.length, "links");
+	} finally {
+		await page.close();
+	}
+}
+
 async function check(browser, dir, theme, width) {
 	const page = await browser.newPage({ viewport: { width, height: 800 } });
 	const errors = [];
@@ -98,6 +126,7 @@ async function check(browser, dir, theme, width) {
 (async () => {
 	const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || "/usr/bin/google-chrome" });
 	try {
+		await checkStyles(browser);
 		await check(browser, "ltr", "light", 1366);
 		await check(browser, "rtl", "dark", 390);
 	} finally {
