@@ -56,7 +56,8 @@ for token in (
     "context[\"company_initial\"]",
     "context[\"copyright_year\"]",
     'branding.get("company_logo")',
-    'startswith("/private/")',
+    '_safe_public_brand_image(branding.get("company_logo"))',
+    '_safe_public_brand_image(get_app_logo())',
 ):
     assert token in py, f"Missing server-side Company branding: {token}"
 assert '@frappe.whitelist(allow_guest=True)' in branding

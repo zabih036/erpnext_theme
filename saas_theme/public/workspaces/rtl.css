@@ -45,26 +45,6 @@
 }
 :is(html[dir="rtl"], html:dir(rtl), body[dir="rtl"], body.rtl,
 	html[lang^="ps"], html[lang^="fa"], html[lang^="ar"], html[lang^="ur"])
-[data-page-route="Workspaces"] .widget.number-widget-box.st-ws-kpi-v2 .st-ws-kpi-wave {
-	/* Match the English composition after mirroring the SVG: the
-	   waveform rises above the left Open icon instead of shifting
-	   away from it or crossing its visible outline. */
-	inset-inline-end: 17px !important;
-	left: 17px !important;
-	right: auto !important;
-	inset-block-end: 27px !important; /* clear the Open icon's top edge */
-	width: 72px !important;
-}
-/* The original Frappe-independent decorative SVG rises on the RIGHT.
-   Flip its drawing in RTL, not the card or its native currency data. */
-:is(html[dir="rtl"], html:dir(rtl), body[dir="rtl"], body.rtl,
-	html[lang^="ps"], html[lang^="fa"], html[lang^="ar"], html[lang^="ur"])
-[data-page-route="Workspaces"] .widget.number-widget-box.st-ws-kpi-v2 .st-ws-kpi-wave svg {
-	transform: scaleX(-1) !important;
-	transform-origin: center !important;
-}
-:is(html[dir="rtl"], html:dir(rtl), body[dir="rtl"], body.rtl,
-	html[lang^="ps"], html[lang^="fa"], html[lang^="ar"], html[lang^="ur"])
 [data-page-route="Workspaces"] .widget.number-widget-box.st-ws-kpi-v2 .st-ws-kpi-open {
 	inset-inline-end: 14px !important;
 	left: 14px !important;

@@ -185,7 +185,11 @@
 .st-dashboard-v9 .st-dash-chart { min-height: 245px; }
 .st-dashboard-v9 .st-dash-chart-svg { min-height: 230px; }
 .st-dashboard-v9 .st-dash-grid-line { stroke: rgba(117, 72, 232, .13); stroke-dasharray: 3 4; }
-.st-dashboard-v9 .st-dash-axis { fill: var(--st-hub-muted); font-size: 10px; }
+.st-dashboard-v9 .st-v9-trend-chart .st-dash-axis {
+	fill: var(--st-hub-muted);
+	font: 500 12px Arial, sans-serif;
+	direction: ltr;
+}
 .st-dashboard-v9 .st-dash-month { font-weight: 650; }
 .st-dashboard-v9 .st-dash-chart-area.revenue { fill: url(#st-home-trend-primary); }
 .st-dashboard-v9 .st-dash-chart-area.expenses { fill: url(#st-v9-trend-cyan); }
@@ -631,7 +635,17 @@
 .st-dashboard-v10 .st-v10-sales-segment.bucket-2 { background: #86b8f1; }
 .st-dashboard-v10 .st-v10-sales-segment.bucket-3 { background: #56bbf2; }
 .st-dashboard-v10 .st-v10-sales-segment.bucket-4 { background: #96d9f5; }
-.st-dashboard-v10 .st-v10-sales-caption { text-align: center; margin-top: 14px; font-size: 9px; color: #738ba6; }
+.st-dashboard-v10 .st-v10-sales-caption {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 6px 12px;
+	margin-top: 14px;
+	font-size: 11px;
+	color: var(--st-hub-muted);
+}
+.st-dashboard-v10 .st-v10-sales-caption span { display: inline-flex; align-items: center; gap: 5px; }
+.st-dashboard-v10 .st-v10-sales-caption i { width: 10px; height: 10px; border-radius: 3px; }
 .st-dashboard-v10 .st-invoice-status { grid-template-columns: minmax(0, 1fr) minmax(115px, 1fr); align-items: center; }
 .st-dashboard-v10 .st-invoice-ring { width: 130px; height: 130px; }
 .st-dashboard-v10 .st-invoice-ring::after { inset: 17px; }

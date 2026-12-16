@@ -5,7 +5,6 @@
 	border-radius: 10px !important;
 	background: var(--st-pro-surface) !important;
 	box-shadow: var(--st-pro-shadow-sm);
-	overflow: hidden;
 }
 
 .form-page .form-grid .grid-heading-row,

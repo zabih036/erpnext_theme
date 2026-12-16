@@ -9,10 +9,8 @@
 
 	const ROOT = "#page-dashboard-view .dashboard";
 	const KPI = ".widget.number-widget-box";
-	const featuredIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 16 5-5 4 3 7-8"/><path d="M15 6h5v5"/></svg>';
+	const featuredIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
 	const standardIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M3.5 10h17"/></svg>';
-	// A decorative visual stroke, not a claim about historical prices or growth.
-	const wave = '<svg viewBox="0 0 98 34" fill="none" aria-hidden="true"><path d="M1 28 H46 Q58 28 65 24 T78 14 L87 14 L97 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 	const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
 	let timer = null;
 	let observer = null;
@@ -55,7 +53,6 @@
 			icon.innerHTML = index === 0 ? featuredIcon : standardIcon;
 			icon.dataset.variant = variant;
 		}
-		decorative(card, "st-dv-kpi-wave", wave);
 		decorative(card, "st-dv-kpi-open", arrow);
 	}
 
@@ -65,6 +62,25 @@
 		Array.from(root.querySelectorAll(KPI)).filter(visible).forEach(enhanceCard);
 		root.querySelectorAll(".widget.dashboard-widget-box").forEach(card => {
 			card.classList.add("st-dv-chart-v2");
+			for (const [selector, message] of [
+				[".chart-empty-state", "No data yet"],
+				[".chart-loading-state", "Loading…"],
+				[".chart-error-state", "Unable to load chart"],
+			]) {
+				const state = card.querySelector(selector);
+				if (!visible(state)) continue;
+				// An empty sample SVG can itself contain axis labels.
+				const hasMessage = Array.from(state.childNodes).some(node =>
+					!node.matches?.(".chart-empty-sample, .st-chart-status") && node.textContent.trim());
+				const hint = state.querySelector(".st-chart-status");
+				if (hasMessage) hint?.remove();
+				else if (!hint) {
+					const label = document.createElement("span");
+					label.className = "st-chart-status";
+					label.textContent = __(message);
+					state.appendChild(label);
+				}
+			}
 		});
 	}
 

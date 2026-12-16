@@ -63,7 +63,7 @@ def main() -> None:
     assert_rule(css, ".col:last-child:not(.grid-data-last)", "left: 0 !important;")
     assert_rule(css, ".col:last-child:not(.grid-data-last)", "right: auto !important;")
     assert css.index("Native child-row selection") < css.index("st-grid-row-selection-ready")
-    assert "grids/child_table.css?v=1" in loader  # protected late-loader remains unchanged
+    assert "grids/child_table.css?v=2" in loader
 
     # Identity belongs to existing Settings/Reload/Logout dropdown, not a
     # substitute account menu or duplicated sidebar user control.

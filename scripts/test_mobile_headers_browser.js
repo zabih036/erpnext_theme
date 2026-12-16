@@ -89,6 +89,8 @@ async function check(page, markup, width, dir) {
 			for (const el of document.querySelectorAll(selector)) {
 				if (!visible(el)) continue;
 				const r = el.getBoundingClientRect();
+				if (el.matches(".standard-actions button, .st-page-utility-actions button") &&
+					(r.width < 39 || r.height < 39)) issues.push(["small target",el.className,r.width,r.height]);
 				if (r.width < 1 || r.left < -1 || r.right > innerWidth + 1) issues.push(["outside",el.className,r]);
 				for (const [other,b] of boxes) {
 					if (Math.min(b.right,r.right)-Math.max(b.left,r.left)>1 && Math.min(b.bottom,r.bottom)-Math.max(b.top,r.top)>1)

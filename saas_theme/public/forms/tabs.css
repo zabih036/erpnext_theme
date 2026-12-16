@@ -15,14 +15,18 @@ body .std-form-layout .form-tabs-list {
 	border-radius: 10px !important;
 	background: #fff !important;
 	box-shadow: none !important;
-	overflow: visible !important;
-	scrollbar-width: none !important;
+	max-width: 100% !important;
+	min-width: 0;
+	overflow-x: auto !important;
+	overflow-y: hidden !important;
+	overscroll-behavior-inline: contain;
+	scrollbar-width: thin !important;
 }
 .section-head .collapsible{
 	margin: 0 7px !important;
 }
 
-body .form-tabs-list::-webkit-scrollbar { display: none !important; }
+body .form-tabs-list::-webkit-scrollbar { height: 7px; }
 
 body .form-page .form-tabs-list .form-tabs,
 body .std-form-layout .form-tabs-list .form-tabs,
@@ -165,9 +169,6 @@ body .std-form-layout .form-tab-content {
 [data-theme="dark"] body .form-tabs-list .nav-item > a.active::after { background: #111827 !important; }
 
 @media (max-width: 767px) {
-	body .form-page > .form-tabs-list,
-	body .form-layout .form-tabs-list,
-	body .std-form-layout .form-tabs-list { overflow-x: auto !important; overflow-y: hidden !important; }
 	body .form-page .form-tabs-list .form-tabs,
 	body .std-form-layout .form-tabs-list .form-tabs,
 	body .form-tabs-list .form-tabs,

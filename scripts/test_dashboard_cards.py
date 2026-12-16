@@ -25,7 +25,7 @@ def check_css(name: str, scope: str, component: str, featured: str) -> None:
     selectors = [line.strip() for line in re.findall(r"([^{}]+)\{", no_comments)]
     assert len(selectors) > 35
     for selector in selectors:
-        if selector.startswith("@media"):
+        if selector.startswith(("@media", "@container")):
             continue
         assert scope in selector, f"Style leak outside {name}: {selector}"
     for marker in (

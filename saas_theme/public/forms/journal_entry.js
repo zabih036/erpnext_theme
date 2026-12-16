@@ -16,6 +16,17 @@
 		const submitted = status === 1;
 		const grid = frm.fields_dict?.accounts?.grid;
 		if (!Array.isArray(grid?.visible_columns) || !Array.isArray(grid.grid_rows)) return;
+		// Do not imply a default account currency while a blank draft row
+		// is waiting for the account lookup. Never write to the document.
+		for (const row of grid.grid_rows) {
+			const pending = status === 0 && !!row.doc && !row.doc.account_currency;
+			for (const name of ["debit_in_account_currency", "credit_in_account_currency"]) {
+				const cell = row.columns?.[name]?.[0];
+				if (!cell?.classList) continue;
+				cell.classList.toggle("st-currency-pending", pending);
+				cell.classList.toggle("st-empty-amount", pending && Number(row.doc[name] || 0) === 0);
+			}
+		}
 		if (submitted) {
 			if (grid.display_status !== "Read" || grid.is_editable?.()) return;
 		} else if (status !== 0 || Number(frm.read_only) || !grid.is_editable?.() ||
@@ -199,7 +210,15 @@
 		const onRefresh = frm => {
 			if (frm === window.cur_frm && frm?.doctype === "Journal Entry") scheduleScan();
 		};
-		window.frappe?.ui?.form?.on?.("Journal Entry", "on_submit", onRefresh);
+		window.frappe?.ui?.form?.on?.("Journal Entry", "on_submit", frm => {
+			onRefresh(frm);
+			// Submission may settle after the first paint without a new row event.
+			// Bounded retries still run all read/permission and route checks.
+			for (const delay of [120, 500]) window.setTimeout?.(() => {
+				if (Number(frm?.doc?.docstatus) === 1) onRefresh(frm);
+			}, delay);
+		});
+		window.frappe?.ui?.form?.on?.("Journal Entry Account", "account_currency", onRefresh);
 		window.jQuery(document).on("form-refresh.saasJournalAmounts", (_event, frm) => onRefresh(frm));
 		window.jQuery(document).on("grid-row-render.saasJournalAmounts", (_event, row) => {
 			if (row?.grid === window.cur_frm?.fields_dict?.accounts?.grid &&

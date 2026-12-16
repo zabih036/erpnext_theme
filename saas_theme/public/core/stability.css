@@ -1020,7 +1020,6 @@ button,
 .form-grid {
 	border-color: var(--st-v4-border) !important;
 	box-shadow: var(--st-v4-shadow-sm) !important;
-	overflow: hidden !important;
 }
 
 .form-grid .grid-heading-row,

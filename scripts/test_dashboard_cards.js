@@ -167,7 +167,8 @@ function testScript(filename, kind) {
 	assert.equal(second.card.textContent, original[1], "Original financial value not modified");
 	assert.equal(outside.card.children.length, 2, "Outside page remains unmodified");
 	const expected = decoratorCreated;
-	assert.equal(expected, 6, "Three presentation elements per card");
+	assert.equal(expected, 4, "A neutral tile and native drill-down cue per card");
+	assert.doesNotMatch(source, /kpi-wave|M1 28 H46|m4 16 5-5/, "No hard-coded growth indicators");
 	// Rerunning script is protected by window sentinel.
 	vm.runInNewContext(source, context, {filename});
 	assert.equal(observers.length, 1);
@@ -175,7 +176,7 @@ function testScript(filename, kind) {
 	assert.ok(event);
 	actions[event]();
 	while (timers.length) timers.shift()();
-	assert.equal(decoratorCreated, expected, "No duplicate icon/wave/arrow on refresh");
+	assert.equal(decoratorCreated, expected, "No duplicate icon/arrow on refresh");
 	observers[0].cb([{target: first.card, addedNodes: []}]);
 	while (timers.length) timers.shift()();
 	assert.equal(decoratorCreated, expected, "No duplicate nodes after widget data refresh");

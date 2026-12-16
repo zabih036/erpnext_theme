@@ -18,10 +18,10 @@ def get_company_branding():
     if not company:
         return {"company": None, "company_logo": None}
 
-    return {
-        "company": company,
-        "company_logo": frappe.db.get_value("Company", company, "company_logo"),
-    }
+    logo = frappe.db.get_value("Company", company, "company_logo")
+    if frappe.session.user == "Guest":
+        logo = _safe_public_brand_image(logo)
+    return {"company": company, "company_logo": logo}
 
 
 # Frappe v16's /desk HTML comes from frappe/www/desk.html. Its initial
@@ -29,11 +29,11 @@ def get_company_branding():
 # runs. The Desk-only website-context hook below changes that first response
 # to the logged-in user's default Company, eliminating the Frappe loading tab.
 from html import escape
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 
 def _safe_public_brand_image(raw):
-    """Only return an image that an authenticated Desk page can load safely."""
+    """Allow public site paths and HTTPS branding images."""
     if not isinstance(raw, str):
         return None
     value = raw.strip()
@@ -46,8 +46,8 @@ def _safe_public_brand_image(raw):
                 return None
         elif not value.startswith("/"):
             return None
-        path = parsed.path.lower()
-        if path.startswith("/private/") or "/private/files/" in path:
+        path = unquote(parsed.path).lower().replace(chr(92), "/")
+        if ".." in path.split("/") or "/private/" in path or parsed.username or parsed.password:
             return None
         if path.startswith("/assets/frappe/") and "favicon" in path:
             return None

@@ -84,6 +84,12 @@ frappe.session.user = "Guest"
 context = {"app_name": "Frappe", "favicon": old_frappe}
 branding.update_desk_branding_context(context)
 assert context["app_name"] == "Frappe"
+for path in ("/private/files/company.svg", "/%70rivate/files/company.png",
+             "https://cdn.example.test/private/files/logo.png", "/files/../private/a.png"):
+    current["logo"] = path
+    assert branding.get_company_branding()["company_logo"] is None
+current["logo"] = "/files/site.png"
+assert branding.get_company_branding()["company_logo"] == "/files/site.png"
 frappe.session.user = "staff@example.test"
 
 # Even without a selected company, never show "Frappe" on startup.

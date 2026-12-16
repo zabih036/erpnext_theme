@@ -78,7 +78,7 @@
 	clip-path: circle(155% at 100% 0%) !important;
 }
 [data-page-route="Workspaces"] .widget.number-widget-box.st-ws-kpi-v2 > :is(
-	.widget-head, .widget-body, .widget-footer, .st-ws-kpi-wave, .st-ws-kpi-open
+	.widget-head, .widget-body, .widget-footer, .st-ws-kpi-open
 ) {
 	position: relative !important;
 	z-index: 1 !important;
@@ -191,20 +191,6 @@
 	height: 19px !important;
 	stroke: currentColor !important;
 }
-[data-page-route="Workspaces"] .widget.number-widget-box.st-ws-kpi-v2 .st-ws-kpi-wave {
-	position: absolute !important;
-	inset-block-end: 21px !important;
-	inset-inline-end: 17px !important;
-	color: #4186f1 !important;
-	width: 72px !important;
-	height: 31px !important;
-	opacity: .84 !important;
-	pointer-events: none !important;
-}
-[data-page-route="Workspaces"] .widget.number-widget-box.st-ws-kpi-v2 .st-ws-kpi-wave svg {
-	width: 100%;
-	height: 100%;
-}
 [data-page-route="Workspaces"] .widget.number-widget-box.st-ws-kpi-v2 .st-ws-kpi-open {
 	position: absolute !important;
 	inset-block-end: 12px !important;
@@ -260,13 +246,6 @@
 ) :is(.st-ws-kpi-icon, .st-ws-kpi-open) {
 	background: rgba(255, 255, 255, .14) !important;
 	border-color: rgba(255, 255, 255, .26) !important;
-	color: #fff !important;
-}
-[data-page-route="Workspaces"] .widget.number-widget-box.st-ws-kpi-v2:is(
-	.st-ws-kpi-featured,
-	:not(.st-ws-kpi-featured):hover,
-	:not(.st-ws-kpi-featured):focus-within
-) .st-ws-kpi-wave {
 	color: #fff !important;
 }
 [data-page-route="Workspaces"] .widget.number-widget-box.st-ws-kpi-v2:is(
@@ -432,9 +411,6 @@
 	[data-page-route="Workspaces"] .widget.number-widget-box.st-ws-kpi-v2 .number {
 		font-size: clamp(21px, 5.4vw, 26px) !important;
 	}
-	[data-page-route="Workspaces"] .widget.number-widget-box.st-ws-kpi-v2 .st-ws-kpi-wave {
-		width: 72px !important;
-	}
 	[data-page-route="Workspaces"] .widget.dashboard-widget-box.st-ws-chart-v2 .widget-head {
 		padding: 13px 14px !important;
 	}
@@ -458,7 +434,7 @@
 	transform: none !important;
 }
 [data-page-route="Workspaces"] .widget.number-widget-box.st-ws-kpi-v2.edit-mode :is(
-	.st-ws-kpi-icon, .st-ws-kpi-wave, .st-ws-kpi-open
+	.st-ws-kpi-icon, .st-ws-kpi-open
 ) {
 	display: none !important;
 }

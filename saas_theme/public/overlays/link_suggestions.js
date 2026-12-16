@@ -129,22 +129,26 @@
 	function placement(input, list) {
 		const rect = anchorRect(input);
 		if (!rect.width || !rect.height) return null;
-		const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-		const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
+		// The keyboard and pinch zoom can leave only part of the layout
+		// viewport visible. Fixed menus use layout-viewport coordinates.
+		const view = window.visualViewport;
+		const x = view?.offsetLeft || 0, y = view?.offsetTop || 0;
+		const viewportWidth = view?.width || document.documentElement.clientWidth || window.innerWidth;
+		const viewportHeight = view?.height || document.documentElement.clientHeight || window.innerHeight;
 		const margin = 10, gap = 5;
 		const width = Math.max(1, Math.min(
-			Math.max(190, Math.round(rect.width)), viewportWidth - margin * 2
+			rect.width < 120 ? 190 : Math.round(rect.width), viewportWidth - margin * 2
 		));
 		const rtl = window.getComputedStyle(input).direction === "rtl";
 		const anchorLeft = rtl ? rect.right - width : rect.left;
-		const left = Math.max(margin, Math.min(Math.round(anchorLeft), viewportWidth - width - margin));
-		const below = viewportHeight - rect.bottom - gap - margin;
-		const above = rect.top - gap - margin;
+		const left = Math.max(x + margin, Math.min(Math.round(anchorLeft), x + viewportWidth - width - margin));
+		const below = y + viewportHeight - rect.bottom - gap - margin;
+		const above = rect.top - y - gap - margin;
 		const flip = below < 150 && above > below;
-		const available = Math.max(60, flip ? above : below);
+		const available = Math.max(1, flip ? above : below);
 		const maxHeight = Math.min(300, Math.floor(available));
 		const top = flip
-			? Math.max(margin, Math.round(rect.top - gap - Math.min(list.scrollHeight || 300, maxHeight)))
+			? Math.max(y + margin, Math.round(rect.top - gap - Math.min(list.scrollHeight || 300, maxHeight)))
 			: Math.round(rect.bottom + gap);
 
 		return { width, left, top, maxHeight, rtl };
@@ -419,6 +423,8 @@
 	}
 	window.addEventListener("scroll", repositionOpenMenus, { capture: true, passive: true });
 	window.addEventListener("resize", repositionOpenMenus, { passive: true });
+	window.visualViewport?.addEventListener("resize", repositionOpenMenus, { passive: true });
+	window.visualViewport?.addEventListener("scroll", repositionOpenMenus, { passive: true });
 	document.addEventListener("transitionend", event => {
 		if (event.target?.matches?.(".form-in-grid, .modal-dialog, .section-body")) repositionOpenMenus();
 	}, true);

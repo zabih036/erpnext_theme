@@ -87,7 +87,7 @@ console.log("Expanded Journal Entry amount section and independent field visibil
 // A submit reuses the edited row before a deferred grid render. The form
 // can be read-only even for someone who could write the original draft.
 function submitFixture({masked=[],denied=[],hidden=[],selected=amounts,overrides=[],expanded=false,readOnly=false}={}) {
-	const handlers={}, rendered=[], visible=[], refreshed=[];
+	const handlers={}, rendered=[], visible=[], refreshed=[], retries=[];
 	const meta=fieldname=>({fieldname,fieldtype:"Currency",permlevel:0});
 	const original=Object.fromEntries(amounts.map(n=>[n,{...meta(n),hidden:Number(hidden.includes(n))}]));
 	const doc={name:"row",docstatus:0,debit_in_account_currency:125,credit_in_account_currency:0};
@@ -112,8 +112,8 @@ function submitFixture({masked=[],denied=[],hidden=[],selected=amounts,overrides
 		toggle_display(){assert.fail("posted amounts must not enable grid editing");}};
 	const frm={doctype:"Journal Entry",doc:{docstatus:0},fields_dict:{accounts:{grid}},
 		get_perm:(level,access)=>level===0 && access==="read"};
-	const window={cur_frm:frm,jQuery:()=>({on(name,fn){handlers[name]=fn;}}),frappe:{
-		ui:{form:{on(dt,event,fn){assert.equal(dt,"Journal Entry");handlers[event]=fn;}}},
+	const window={cur_frm:frm,setTimeout:fn=>retries.push(fn),jQuery:()=>({on(name,fn){handlers[name]=fn;}}),frappe:{
+		ui:{form:{on(dt,event,fn){assert.equal(dt,event==="account_currency"?"Journal Entry Account":"Journal Entry");handlers[event]=fn;}}},
 		get_meta:()=>({masked_fields:masked}),meta:{docfield_map:{"Journal Entry Account":original}},
 		perm:{get_field_display_status:df=>denied.includes(df.fieldname)?"None":"Read"}}};
 	vm.runInNewContext(source,{window,document:{}});
@@ -131,6 +131,11 @@ function submitFixture({masked=[],denied=[],hidden=[],selected=amounts,overrides
 			columns[name].field.df.read_only=1;
 			fields[name].df.read_only=1;
 		}
+	}
+	assert.equal(retries.length,2);
+	retries.forEach(fn=>fn());
+	if (!masked.length && !denied.length && !hidden.length && !overrides.length && selected.length) {
+		assert.equal(rendered.length,2,"late submit settles even without another grid event");
 	}
 	handlers["form-refresh.saasJournalAmounts"](null,frm);
 	handlers["grid-row-render.saasJournalAmounts"](null,{...row,grid});

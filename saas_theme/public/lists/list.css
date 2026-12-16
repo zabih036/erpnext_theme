@@ -251,6 +251,60 @@
 	opacity: 0.18 !important;
 }
 
+/* Use one scroll surface for the header, virtual rows and activity.
+   Frappe measures --list-right-width after assignments and counts load.
+   The native mobile card layout and explicit column widths stay in control. */
+@media (min-width: 768px) {
+	.list-view .result .list-row-container :is(.list-row, .list-row-head) > .level-left {
+		min-width: 0 !important;
+		flex: 1 1 auto;
+	}
+
+	.list-view .result .list-row-container :is(.list-row, .list-row-head) > .level-right {
+		position: relative !important;
+		inset-inline: auto !important;
+		flex: 0 0 auto;
+		min-width: var(--list-right-width, 154px);
+		margin-inline-start: 8px;
+	}
+
+	.list-view:not(.disable-scrolling) .frappe-list .result .list-row-container .level-left {
+		min-width: min-content !important;
+	}
+
+	.list-view:not(.disable-scrolling) .frappe-list .result .list-row-container .level-left .list-row-col[data-fieldname]:not([style*="width"]) {
+		min-width: 116px;
+	}
+
+	.list-view:not(.disable-scrolling) .frappe-list .result .list-row-container .level-left .list-row-col[data-fieldname="name"]:not([style*="width"]) {
+		min-width: 194px;
+	}
+
+	/* For a manually narrowed ID keep its distinguishing numeric suffix. */
+	.list-view .list-row:not(.list-row-head) [data-fieldname="name"] > span.ellipsis {
+		display: block;
+		direction: rtl;
+		text-align: left;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	:dir(rtl).list-view .list-row:not(.list-row-head) [data-fieldname="name"] > span.ellipsis {
+		text-align: right;
+	}
+
+	.list-view .list-row-head .list-row-col:not(.list-subject) > span[data-sort-by] {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		white-space: normal;
+		overflow: hidden;
+		line-height: 1.25;
+		padding-inline-end: 8px;
+	}
+}
+
 /* =========================================================
    DATA ROWS
    ========================================================= */

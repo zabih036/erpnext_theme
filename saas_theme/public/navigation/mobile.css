@@ -318,13 +318,22 @@
 		margin-inline-start: auto !important;
 	}
 
-	.page-head .st-top-action,
-	.page-head .st-top-profile-button {
-		width: 32px !important;
-		height: 32px !important;
-		min-width: 32px !important;
-		min-height: 32px !important;
-		border-radius: 8px !important;
+	/* Keep the action group on a separate wrapping line. Let labels
+	   expand vertically instead of pushing the utilities off the edge. */
+	body .page-container .page-head .standard-items-section .page-actions :is(.btn, .icon-btn) {
+		min-height: 40px !important;
+		min-width: 40px !important;
+		max-width: 100% !important;
+		height: auto !important;
+		white-space: normal !important;
+		overflow-wrap: anywhere;
+	}
+	body .page-container .page-head .st-page-utility-actions :is(#small-search-button, .st-top-action, .st-top-profile-button) {
+		width: 40px !important;
+		height: 40px !important;
+		min-width: 40px !important;
+		min-height: 40px !important;
+		border-radius: 9px !important;
 	}
 
 	.page-head .st-top-profile-button .avatar,
@@ -384,14 +393,6 @@
 }
 
 @media (max-width: 420px) {
-	.page-head .st-top-action,
-	.page-head .st-top-profile-button {
-		width: 30px !important;
-		height: 30px !important;
-		min-width: 30px !important;
-		min-height: 30px !important;
-	}
-
 	.page-head .st-top-action svg {
 		width: 16px !important;
 		height: 16px !important;
