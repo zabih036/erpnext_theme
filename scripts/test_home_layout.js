@@ -30,6 +30,8 @@ const sales = vm.runInNewContext(heatmap + "\nheatmap_html(source);", {
 });
 assert.equal((sales.match(/class="st-v10-sales-day"/g) || []).length, 7);
 assert.match(sales, /9AM · Sun: 1/);
+inputs.times.forEach((time, i) => assert.ok(sales.includes(
+    'bucket-' + i + '"></i><bdi dir="ltr">' + time + '</bdi>'), time));
 assert.match(sales, /3<\/strong>/);
 assert.match(sales, /5<\/strong>/);
 assert.doesNotMatch(sales, /undefined|NaN|Revenue \$|Trade/);

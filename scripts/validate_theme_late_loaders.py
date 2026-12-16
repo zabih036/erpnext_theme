@@ -7,14 +7,14 @@ from theme_assets import PUBLIC, PREFIX, theme_hooks
 PRIORITY = {"overlays/priority.css", "forms/tabs.css"}
 LATE_LOADERS = {
     "core/late_assets.js": [
-        "core/stability.css?v=2",
+        "core/stability.css?v=3",
         "core/stability.js?v=2",
         "navigation/profile.js?v=1",
-        "grids/child_table.css?v=1",
+        "grids/child_table.css?v=2",
         "grids/child_table.js?v=1",
         "inputs/checkbox_state.css?v=2",
         "navigation/inline_search.css?v=1",
-        "reports/filters.css?v=1",
+        "reports/filters.css?v=2",
         "navigation/inline_search.js?v=1",
         "navigation/search_results.js?v=1",
     ],
@@ -22,7 +22,7 @@ LATE_LOADERS = {
     # The existing-link and new-link branches must agree.
     "navigation/search_results.js": ["core/search_filters.css?v=1", "core/search_filters.css?v=1"],
     # Move the hook link to the end, inserting it only if missing.
-    "core/interactions.js": ["overlays/priority.css?v=14", "forms/tabs.css?v=1"],
+    "core/interactions.js": ["overlays/priority.css?v=14", "forms/tabs.css?v=2"],
 }
 URL = re.compile(r"/assets/saas_theme/([\w./-]+\.(?:css|js)(?:\?[^'\x22\s]+)?)")
 

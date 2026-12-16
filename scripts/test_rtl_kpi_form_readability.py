@@ -77,23 +77,11 @@ def main() -> None:
         assert rule_has(content, card + ":not(." + prefix + "-featured)::after",
                         "clip-path: circle(0% at 0% 0%) !important;")
         assert "clip-path: circle(155% at 0% 0%) !important;" in content
-        for icon in ("icon", "wave", "open"):
+        for icon in ("icon", "open"):
             assert rule_has(content, "." + prefix + "-" + icon,
                             "right: auto !important;"), f"{name} {icon} RTL location"
-        # English sparkline stays right-anchored and rises on the right.
-        # RTL must be the true *mirror*: left:17px + scaleX(-1), with
-        # the rising edge near the left Open icon, safely ABOVE its top.
-        assert rule_has(content, "." + prefix + "-wave", "left: 17px !important;")
-        assert rule_has(content, "." + prefix + "-wave", "inset-inline-end: 17px !important;")
-        assert rule_has(content, "." + prefix + "-wave", "inset-block-end: 27px !important;")
-        assert rule_has(content, "." + prefix + "-wave svg",
-                        "transform: scaleX(-1) !important;")
+        assert "-kpi-wave" not in content
         assert rule_has(content, "." + prefix + "-open", "left: 14px !important;")
-        # At the left edge the path is at SVG y=3/34 of a 31px-high
-        # decoration. The icon occupies [bottom:12px, top:37px].
-        wave_left_tip_from_bottom = 27 + (34 - 3) * 31 / 34
-        open_icon_top_from_bottom = 12 + 25
-        assert wave_left_tip_from_bottom - open_icon_top_from_bottom > 15
         assert rule_has(content, card + " .number",
                         "unicode-bidi: isolate !important;")
         assert rule_has(content, card + " .number",

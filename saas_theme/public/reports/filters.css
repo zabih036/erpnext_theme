@@ -16,6 +16,28 @@
 	box-shadow: var(--st-v6-shadow-sm) !important;
 }
 
+#page-query-report .page-form.st-report-filter-grid > .frappe-control[data-st-report-date] {
+	position: relative;
+}
+#page-query-report .page-form.st-report-filter-grid > .frappe-control[data-st-report-date]::before {
+	content: attr(data-st-report-date);
+	position: absolute;
+	inset-inline-start: 10px;
+	top: -8px;
+	max-width: calc(100% - 20px);
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	padding-inline: 4px;
+	background: var(--st-v6-surface);
+	color: var(--st-rf-text, var(--text-color));
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 15px;
+	z-index: 1;
+	pointer-events: none;
+}
+
 #page-query-report .page-form.st-report-filter-grid > .frappe-control {
 	width: 100% !important;
 	min-width: 0 !important;

@@ -25,6 +25,21 @@
 		});
 	}
 
+	// Move just the strip. scrollIntoView would also jump the Desk page.
+	function revealTab(tab) {
+		const strip = tab?.closest?.(".form-tabs-list");
+		if (!strip || strip.scrollWidth <= strip.clientWidth) return;
+		const bounds = strip.getBoundingClientRect();
+		const link = tab.getBoundingClientRect();
+		const delta = link.left < bounds.left ? link.left - bounds.left :
+			Math.max(0, link.right - bounds.right);
+		if (delta) strip.scrollLeft += delta;
+	}
+
+	document.addEventListener("focusin", event => revealTab(event.target.closest?.(".nav-link")));
+	window.jQuery?.(document).on("shown.bs.tab.saasFormTabs", ".form-tabs-list .nav-link",
+		event => revealTab(event.target));
+
 	function bindScrollContainers(onScroll) {
 		document.querySelectorAll(".main-section").forEach((main) => {
 			if (main.dataset.stV7ScrollBound === "1") return;

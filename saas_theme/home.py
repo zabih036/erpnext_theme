@@ -88,16 +88,12 @@ def _posting_hour(value) -> int:
         return 12
 
 
+# Half-open posting-hour intervals. The legend and the counts share bounds.
+_SALES_HOURS = (0, 11, 14, 17, 20, 24)
+
+
 def _heatmap_bucket(hour: int) -> int:
-    if hour < 11:
-        return 0
-    if hour < 14:
-        return 1
-    if hour < 17:
-        return 2
-    if hour < 20:
-        return 3
-    return 4
+    return next((i for i, end in enumerate(_SALES_HOURS[1:]) if hour < end), len(_SALES_HOURS) - 2)
 
 
 def _read_rows(doctype, fields, filters=None, *, limit=1000, order_by=None):
@@ -327,8 +323,8 @@ def get_dashboard_overview() -> dict:
             ),
         }
         days = [_("Sun"), _("Mon"), _("Tue"), _("Wed"), _("Thu"), _("Fri"), _("Sat")]
-        times = [_("9AM"), _("12PM"), _("3PM"), _("6PM"), _("9PM")]
-        heatmap = [[0 for _ in range(7)] for _ in range(5)]
+        times = [f"{start:02}:00–{end - 1:02}:59" for start, end in zip(_SALES_HOURS, _SALES_HOURS[1:])]
+        heatmap = [[0 for _ in range(7)] for _ in times]
         for row in sales:
             date = getdate(row.posting_date)
             heatmap[_heatmap_bucket(_posting_hour(row.posting_time))][

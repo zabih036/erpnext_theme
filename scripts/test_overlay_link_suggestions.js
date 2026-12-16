@@ -129,6 +129,8 @@ const doc={
 const $=()=>({on(){}});
 let mutationObserver;
 const win={
+	visualViewport:{width:900,height:750,offsetLeft:0,offsetTop:0,
+		addEventListener(name,listener){events.set("visual:"+name,listener);}},
 	innerWidth:900,innerHeight:750,MutationObserver:class{
 		constructor(cb){this.cb=cb;mutationObserver=this;}
 		observe(){}
@@ -211,6 +213,15 @@ async function run(){
 	assert.equal(gridField.ul.style.values.margin[0],"0","popover must not auto-center");
 	assert.equal(gridField.ul.style.values.width[0],"250px","use the real input width");
 	assert.equal(gridField.ul.style.values.left[0],"90px","use viewport input coordinates");
+	Object.assign(win.visualViewport,{width:300,height:210,offsetLeft:80,offsetTop:10});
+	events.get("visual:resize")();
+	flush();
+	assert.equal(gridField.ul.style.values.top[0],"20px","flip above field when keyboard opens");
+	assert.equal(gridField.ul.style.values["max-height"][0],"120px");
+	Object.assign(win.visualViewport,{width:900,height:750,offsetLeft:0,offsetTop:0});
+	events.get("visual:scroll")();
+	flush();
+	assert.equal(gridField.ul.style.values.top[0],"184px","return under the field");
 	gridField.ul.attrs.hidden="";
 	signal("awesomplete-close",gridField.input);
 	assert.equal(gridField.ul.parentNode,gridField.wrapper);

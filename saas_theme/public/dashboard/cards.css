@@ -24,6 +24,24 @@
 	row-gap: 16px !important;
 }
 
+/* Only rebalance groups with four visible KPIs. Use the available space
+   after Desk sidebars, independently of the browser viewport. */
+#page-dashboard-view .dashboard .widget-group:has(> .widget-group-body > .number-widget-box) {
+	container-type: inline-size;
+}
+#page-dashboard-view .dashboard .widget-group .widget-group-body:has(
+	> :nth-child(4 of .number-widget-box:not(.hidden, [hidden])):nth-last-child(1 of .number-widget-box:not(.hidden, [hidden]))
+) {
+	display: grid !important;
+	grid-template-columns: repeat(var(--st-kpi-count, 4), minmax(0, 1fr)) !important;
+}
+@container (max-width: 959px) {
+	#page-dashboard-view .dashboard .widget-group-body { --st-kpi-count: 2; }
+}
+@container (max-width: 475px) {
+	#page-dashboard-view .dashboard .widget-group-body { --st-kpi-count: 1; }
+}
+
 /* DashboardView groups render KPIs directly inside .widget-group-body.
    This class is set on real, visible cards; do not assume :first-child. */
 #page-dashboard-view .dashboard .widget.number-widget-box.st-dv-kpi-v2 {
@@ -82,7 +100,7 @@
 	clip-path: circle(155% at 100% 0%) !important;
 }
 #page-dashboard-view .dashboard .widget.number-widget-box.st-dv-kpi-v2 > :is(
-	.widget-head, .widget-body, .widget-footer, .st-dv-kpi-wave, .st-dv-kpi-open
+	.widget-head, .widget-body, .widget-footer, .st-dv-kpi-open
 ) {
 	position: relative !important;
 	z-index: 1 !important;
@@ -109,6 +127,8 @@
 	font-weight: 720 !important;
 	line-height: 1.35 !important;
 	letter-spacing: -.008em !important;
+	white-space: normal !important;
+	overflow-wrap: anywhere;
 	text-align: start !important;
 }
 #page-dashboard-view .dashboard .widget.number-widget-box.st-dv-kpi-v2 .widget-body {
@@ -148,6 +168,7 @@
 	line-height: 1.15 !important;
 	letter-spacing: -.03em !important;
 	font-variant-numeric: tabular-nums !important;
+	white-space: normal !important;
 	overflow-wrap: anywhere !important;
 	text-align: start !important;
 	margin: 0 !important;
@@ -193,20 +214,6 @@
 	width: 19px !important;
 	height: 19px !important;
 	stroke: currentColor !important;
-}
-#page-dashboard-view .dashboard .widget.number-widget-box.st-dv-kpi-v2 .st-dv-kpi-wave {
-	position: absolute !important;
-	inset-block-end: 25px !important;
-	inset-inline-end: 17px !important;
-	width: 88px !important;
-	height: 31px !important;
-	color: #4186f1 !important;
-	opacity: .84 !important;
-	pointer-events: none !important;
-}
-#page-dashboard-view .dashboard .widget.number-widget-box.st-dv-kpi-v2 .st-dv-kpi-wave svg {
-	width: 100%;
-	height: 100%;
 }
 #page-dashboard-view .dashboard .widget.number-widget-box.st-dv-kpi-v2 .st-dv-kpi-open {
 	position: absolute !important;
@@ -263,12 +270,39 @@
 	border-color: rgba(255, 255, 255, .26) !important;
 	color: #fff !important;
 }
-#page-dashboard-view .dashboard .widget.number-widget-box.st-dv-kpi-v2:is(
-	.st-dv-kpi-featured,
-	:not(.st-dv-kpi-featured):hover,
-	:not(.st-dv-kpi-featured):focus-within
-) .st-dv-kpi-wave {
-	color: #fff !important;
+
+/* Keep native translated state messages. The sample line has no data. */
+#page-dashboard-view .dashboard .dashboard-widget-box .chart-empty-sample {
+	display: none !important;
+}
+#page-dashboard-view .dashboard .dashboard-widget-box :is(.chart-empty-state, .chart-loading-state, .chart-error-state) {
+	color: var(--st-dv2-ink) !important;
+	font-size: 14px;
+	text-align: center;
+}
+#page-dashboard-view .dashboard .dashboard-widget-box .chart-empty-state .empty-state {
+	position: static !important;
+	transform: none !important;
+	color: inherit !important;
+}
+
+/* Paired charts get a dedicated control row so a long filter on one
+   side cannot push down just that plot. Keep native menu overflow. */
+#page-dashboard-view .dashboard .grid-col-2 .dashboard-widget-box.st-dv-chart-v2 .widget-head {
+	display: grid !important;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: auto auto;
+	align-content: start;
+	min-height: 112px !important;
+}
+#page-dashboard-view .dashboard .grid-col-2 .dashboard-widget-box.st-dv-chart-v2 .widget-control {
+	justify-content: flex-start !important;
+	min-width: 0;
+	max-width: 100%;
+}
+#page-dashboard-view .dashboard .dashboard-widget-box .chart-actions {
+	flex-wrap: wrap;
+	max-width: 100%;
 }
 
 /* ---------------- Chart content and filter controls ---------------- */
@@ -452,9 +486,6 @@
 	#page-dashboard-view .dashboard .widget.number-widget-box.st-dv-kpi-v2 .number {
 		font-size: clamp(21px, 5.4vw, 26px) !important;
 	}
-	#page-dashboard-view .dashboard .widget.number-widget-box.st-dv-kpi-v2 .st-dv-kpi-wave {
-		width: 72px !important;
-	}
 	#page-dashboard-view .dashboard .widget.dashboard-widget-box.st-dv-chart-v2 .widget-head {
 		padding: 14px !important;
 	}
@@ -482,7 +513,7 @@
 	transform: none !important;
 }
 #page-dashboard-view .dashboard .widget.number-widget-box.st-dv-kpi-v2.st-dv-kpi-editing :is(
-	.st-dv-kpi-icon, .st-dv-kpi-wave, .st-dv-kpi-open
+	.st-dv-kpi-icon, .st-dv-kpi-open
 ) {
 	display: none !important;
 }

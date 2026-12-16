@@ -24,6 +24,10 @@ async function check(browser, {count, cellHeight, nativeView=false, direction="l
         await page.evaluate(({count,cellHeight,direction,nativeView})=>{
             const columns = Array.from({length:14},(_,i)=>({name:i===0?"Average Rate (Balance Stock)":i===1?"Item Group":"Column "+i,width:i===0?100:145,editable:false}));
             const data = Array.from({length:count},(_,r)=>columns.map((_,c)=>"Row "+(r+1)+" / "+(c+1)));
+            if (!nativeView) {
+                columns[2].width = 90;
+                for (const row of data) row[2] = "16-12-2026 23:45:59";
+            }
             window.dt = new DataTable(document.querySelector("#report"),{columns,data,cellHeight,direction,layout:"fixed",inlineFilters:true,checkboxColumn:nativeView,showTotalRow:false});
         },{count,cellHeight,direction,nativeView});
         await page.waitForFunction(()=>document.querySelector(".dt-scrollable .dt-row .dt-cell__content"));
@@ -45,6 +49,23 @@ async function check(browser, {count, cellHeight, nativeView=false, direction="l
             assert.ok(fitted.width>fitted.old && fitted.width>=240,"long report header must fit: "+JSON.stringify(fitted));
             assert.equal(fitted.width,fitted.stable,"no repeated width changes");
             assert.equal(fitted.manual,fitted.oldManual,"manual column width must remain unchanged");
+        }
+        if (!nativeView) {
+            // The same header survives an async update to the final visible
+            // identifier. Fit it without waiting for a route or filter change.
+            const date = page.locator(".dt-scrollable .dt-cell--col-3 .dt-cell__content").first();
+            assert.ok(await date.evaluate(cell => cell.scrollWidth <= cell.clientWidth + 1), "complete timestamp");
+            const id = page.locator(".dt-scrollable .dt-cell--col-4 .dt-cell__content").last();
+            await id.evaluate(cell => {
+                cell.innerHTML = '<a style="padding-inline-start:22px">MAT-STE-2026-123456789012345</a>';
+            });
+            await page.waitForFunction(() => {
+                const cell = [...document.querySelectorAll(".dt-scrollable .dt-cell--col-4 .dt-cell__content")].at(-1);
+                return cell?.querySelector("a") && cell.scrollWidth <= cell.clientWidth + 1;
+            }, null, {timeout:2500});
+            const after = await id.evaluate(cell => cell.clientWidth);
+            await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+            assert.equal(await id.evaluate(cell => cell.clientWidth), after, "no width drift on remeasurement");
         }
         let info=await page.evaluate(()=>{
             const s=document.querySelector(".dt-scrollable");

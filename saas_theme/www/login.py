@@ -19,7 +19,7 @@ from frappe.utils.oauth import get_oauth2_authorize_url, get_oauth_keys, redirec
 from frappe.utils.password import get_decrypted_password
 from frappe.website.utils import get_home_page
 
-from saas_theme.branding import get_company_branding
+from saas_theme.branding import get_company_branding, _safe_public_brand_image
 
 no_cache = True
 
@@ -51,7 +51,7 @@ def get_context(context):
 	context["disable_signup"] = cint(frappe.get_website_settings("disable_signup"))
 	context["show_footer_on_login"] = cint(frappe.get_website_settings("show_footer_on_login"))
 	context["disable_user_pass_login"] = cint(frappe.get_system_settings("disable_user_pass_login"))
-	context["logo"] = get_app_logo()
+	context["logo"] = _safe_public_brand_image(get_app_logo())
 	context["app_name"] = (
 		frappe.get_website_settings("app_name") or frappe.get_system_settings("app_name") or _("Frappe")
 	)
@@ -73,12 +73,16 @@ def get_context(context):
 		or (configured_name if configured_name != _("Frappe") else _("Production System"))
 	)
 	context["company_initial"] = str(context["company_name"]).strip()[:1].upper() or "P"
-	company_logo = branding.get("company_logo")
-	if company_logo and not str(company_logo).startswith("/private/"):
-		context["company_logo"] = company_logo
-	else:
-		context["company_logo"] = context["logo"] or None
-	context["logo_fallback"] = context["logo"] or None
+	# A private Company file stays private. Prefer a site-specific public
+	# alternative over the framework's default emblem.
+	candidates = [
+		_safe_public_brand_image(branding.get("company_logo")),
+		context["logo"],
+		_safe_public_brand_image(frappe.get_website_settings("favicon")),
+	]
+	public = list(dict.fromkeys(url for url in candidates if url and not url.startswith("/assets/frappe/")))
+	context["company_logo"] = public[0] if public else None
+	context["logo_fallback"] = public[1] if len(public) > 1 else None
 	context["copyright_year"] = frappe.utils.now_datetime().year
 
 	signup_form_template = frappe.get_hooks("signup_form_template")

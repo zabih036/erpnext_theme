@@ -148,6 +148,12 @@ datasets.update({
 })
 overview = home.get_dashboard_overview()
 assert overview["currency"] == "AFN"
+assert overview["heatmap"]["times"] == [
+    "00:00–10:59", "11:00–13:59", "14:00–16:59", "17:00–19:59", "20:00–23:59",
+]
+assert [home._heatmap_bucket(h) for h in (0, 10, 11, 13, 14, 16, 17, 19, 20, 23)] == [
+    0, 0, 1, 1, 2, 2, 3, 3, 4, 4,
+]
 assert "revenue" not in overview["kpis"], "Invoice totals must not masquerade as P&L revenue"
 assert overview["invoices"]["paid_count"] == 1
 assert overview["invoices"]["unpaid_count"] == 0

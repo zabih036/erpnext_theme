@@ -15,6 +15,19 @@
 		if (!$form.length) return;
 		$form.addClass("st-report-filter-grid");
 
+		// Date placeholders disappear as soon as a value is set. Use the
+		// configured translated field label, preserving the native control.
+		for (const control of window.frappe?.query_report?.filters || []) {
+			const df = control.df;
+			const wrapper = control.$wrapper?.[0];
+			const input = control.$input?.[0];
+			if (!wrapper || !input || !["Date", "Datetime", "DateRange"].includes(df?.fieldtype)
+				|| !df.label || !$form[0].contains(wrapper)) continue;
+			const label = __(df.label);
+			if (wrapper.dataset.stReportDate !== label) wrapper.dataset.stReportDate = label;
+			if (!input.hasAttribute("aria-label")) input.setAttribute("aria-label", label);
+		}
+
 		const $check_area = $form.children(".check-filter-area");
 		if ($check_area.length) $check_area.addClass("st-report-check-grid");
 

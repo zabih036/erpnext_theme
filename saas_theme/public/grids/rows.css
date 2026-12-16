@@ -2,8 +2,23 @@
    CHILD TABLE — DISPLAY ROWS
    One consistent row height, border, baseline and hover state.
    ========================================================= */
+/* Frappe listens for scroll on this shared header/body viewport. Keep
+   column widths native and give the action cell its own place in the row. */
 .form-grid {
-	overflow: hidden !important;
+	max-width: 100%;
+	overflow-x: auto !important;
+	overflow-y: hidden !important;
+	overscroll-behavior-inline: contain;
+	scrollbar-width: auto !important;
+}
+
+.form-grid .grid-row > .data-row > .col:last-child:not([data-fieldname], .grid-data-last, .row-check, .row-index) {
+	position: relative !important;
+	inset-inline: auto !important;
+	box-sizing: border-box;
+	flex: 0 0 42px !important;
+	min-width: 42px !important;
+	max-width: 42px !important;
 }
 
 .form-grid .grid-body .grid-row,
@@ -181,6 +196,13 @@
 .form-grid .grid-row-open .grid-static-col[data-fieldtype="Percent"] input {
 	text-align: right !important;
 	font-variant-numeric: tabular-nums !important;
+}
+
+/* The account picker has not supplied a currency yet. Only suppress the
+   default glyph and formatted zero, never a nonzero amount or live input. */
+.form-grid .grid-body .st-currency-pending :is(.grid-currency-prefix, .grid-currency-suffix),
+.form-grid .grid-body .st-currency-pending.st-empty-amount > .static-area {
+	visibility: hidden;
 }
 
 /* Currency prefix/suffix must reserve its own space inside grid editors. */

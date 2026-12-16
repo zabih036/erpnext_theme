@@ -71,15 +71,18 @@
 
 		const mark_loaded = () => frame.classList.toggle("has-logo", image.naturalWidth > 0);
 		image.addEventListener("load", mark_loaded);
-		image.addEventListener("error", () => {
+		const try_fallback = () => {
 			frame.classList.remove("has-logo");
+			image.dataset.stFailedLogo = image.getAttribute("src") || "";
 			const fallback = String(image.dataset.fallbackSrc || "").trim();
 			if (fallback && image.dataset.stFallbackTried !== "1" && fallback !== image.getAttribute("src")) {
 				image.dataset.stFallbackTried = "1";
 				image.src = fallback;
 			}
-		});
-		if (image.complete) mark_loaded();
+		};
+		image.addEventListener("error", try_fallback);
+		// A cached error may fire before the login controller is evaluated.
+		if (image.complete) image.naturalWidth > 0 ? mark_loaded() : try_fallback();
 	}
 
 	function prepare_login_logos() {
@@ -107,10 +110,16 @@
 		/* Public Company logos win; a private file URL is not accessible to
 		   Guest and must never be fetched or proxied on a login page. */
 		if (logo && !logo.startsWith("/private/")) {
-			document.querySelectorAll(".st-login-logo-frame img.app-logo").forEach((image) => {
+			document.querySelectorAll(".st-login-logo-frame").forEach((frame) => {
+				let image = frame.querySelector("img.app-logo");
+				if (!image) {
+					image = new Image();
+					image.className = "app-logo st-login-company-logo";
+					frame.prepend(image);
+				}
 				prepare_company_logo(image);
-				if (image.getAttribute("src") !== logo) {
-					image.dataset.stFallbackTried = "0";
+				if (image.getAttribute("src") !== logo && image.dataset.stFailedLogo !== logo &&
+					image.dataset.stFallbackTried !== "1") {
 					image.closest(".st-login-logo-frame")?.classList.remove("has-logo");
 					image.src = logo;
 				}

@@ -226,7 +226,7 @@
 		return `<svg class="st-v9-kpi-spark" viewBox="0 0 94 34" aria-hidden="true" focusable="false"><path d="${smooth_line_path(points)}"/></svg>`;
 	}
 
-	function trend_chart(data) {
+	function trend_chart(data, available = 560) {
 		const labels = Array.isArray(data?.labels) ? data.labels : [];
 		const series = [
 			{ key: "revenue", title: __("Revenue"), values: data?.revenue },
@@ -237,20 +237,33 @@
 		if (!labels.length || !series.length) return "";
 		const all = series.flatMap((item) => item.values.map(Number));
 		if (!all.length) return "";
-		const width = 800, height = 284, left = 76, right = 22, top = 20, bottom = 42;
-		const plotW = width - left - right, plotH = height - top - bottom;
+		const width = Math.max(240, Math.floor(available));
+		const height = 220, top = 15, bottom = 32;
 		const minValue = Math.min(0, ...all), maxValue = Math.max(0, ...all);
 		const padding = Math.max(1, (maxValue - minValue) * .13);
 		const lo = minValue < 0 ? minValue - padding : 0;
 		const hi = maxValue + padding;
 		const ticks = [0, .25, .5, .75, 1];
-		const grid = ticks.map((ratio) => {
+		const tickLabels = ticks.map(ratio => money(lo + (hi - lo) * ratio));
+		const ctx = typeof document !== "undefined" && document.createElement("canvas").getContext("2d");
+		if (ctx) ctx.font = "500 12px Arial, sans-serif";
+		const measure = text => Math.ceil(ctx ? ctx.measureText(String(text)).width : String(text).length * 8);
+		const monthWidth = Math.max(...labels.map(measure));
+		const right = Math.ceil(monthWidth / 2) + 6;
+		const left = Math.max(right, ...tickLabels.map(measure)) + 22;
+		const plotW = Math.max(1, width - left - right), plotH = height - top - bottom;
+		const grid = ticks.map((ratio, index) => {
 			const y = top + plotH - ratio * plotH;
-			const value = lo + (hi - lo) * ratio;
 			return `<line x1="${left}" x2="${width - right}" y1="${y.toFixed(2)}" y2="${y.toFixed(2)}" class="st-dash-grid-line"/>
-				<text x="${left - 11}" y="${(y + 3).toFixed(2)}" text-anchor="end" class="st-dash-axis">${esc(money(value))}</text>`;
+				<text x="${left - 11}" y="${(y + 3).toFixed(2)}" text-anchor="end" class="st-dash-axis">${esc(tickLabels[index])}</text>`;
 		}).join("");
+		// Retain every data point and tooltip even when labels need thinning.
+		const capacity = Math.max(2, Math.floor(plotW / (monthWidth + 10)) + 1);
+		const shown = Math.min(capacity, labels.length);
+		const monthIndexes = new Set(Array.from({length: shown}, (_, i) =>
+			Math.round(i * (labels.length - 1) / Math.max(1, shown - 1))));
 		const months = labels.map((label, i) => {
+			if (!monthIndexes.has(i)) return "";
 			const x = left + (labels.length === 1 ? plotW / 2 : (i * plotW / (labels.length - 1)));
 			return `<text x="${x.toFixed(2)}" y="${height - 13}" text-anchor="middle" class="st-dash-axis st-dash-month">${esc(label)}</text>`;
 		}).join("");
@@ -266,7 +279,7 @@
 			return `<path class="st-dash-chart-area ${item.key}" d="${areaPath}"/>
 				<path class="st-dash-chart-line ${item.key}" d="${path}"/>${circles}`;
 		}).join("");
-		return `<svg class="st-dash-chart-svg st-v9-trend-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(__("Revenue and expenses by month"))}">
+		return `<svg direction="ltr" class="st-dash-chart-svg st-v9-trend-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(__("Revenue and expenses by month"))}">
 			<defs><linearGradient id="st-home-trend-primary" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1762ca" stop-opacity=".24"/><stop offset="100%" stop-color="#1762ca" stop-opacity=".015"/></linearGradient>
 			<linearGradient id="st-v9-trend-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity=".14"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>
 			${grid}${months}${lines}</svg>`;
@@ -307,7 +320,8 @@
 				<span>${esc(day)}</span></div>`;
 		}).join("");
 		return `<div class="st-v10-sales-chart" role="img" aria-label="${esc(__("Submitted sales invoices by weekday and time of day"))}">${bars}</div>
-			<div class="st-v10-sales-caption">${esc(__("Segment colors represent time-of-day buckets"))}</div>`;
+			<div class="st-v10-sales-caption">${times.map((time, i) =>
+				`<span><i aria-hidden="true" class="st-v10-sales-segment bucket-${i % 5}"></i><bdi dir="ltr">${esc(time)}</bdi></span>`).join("")}</div>`;
 	}
 
 	function invoice_html(data) {
@@ -369,7 +383,23 @@
 			});
 			if (data.trend && (Array.isArray(data.trend.revenue) || Array.isArray(data.trend.expenses))) {
 				$home.find('[data-dashboard-panel="trend"]').removeAttr("hidden");
-				$home.find('[data-dashboard-chart="trend"]').html(trend_chart(data.trend));
+				const panel = $home.find('[data-dashboard-chart="trend"]')[0];
+				if (panel) {
+					let previous = 0;
+					const render = () => {
+						const width = panel.clientWidth;
+						if (width && width !== previous && token === enhance_token) {
+							previous = width;
+							panel.innerHTML = trend_chart(data.trend, width);
+						}
+					};
+					render();
+					panel.stTrendObserver?.disconnect();
+					if (typeof ResizeObserver === "function") {
+						panel.stTrendObserver = new ResizeObserver(render);
+						panel.stTrendObserver.observe(panel);
+					}
+				}
 				const legend = [["revenue", __("Revenue")], ["expenses", __("Expenses")]]
 					.filter(([key]) => Array.isArray(data.trend[key]))
 					.map(([key, label]) => `<span><i class="${key}"></i>${esc(label)}</span>`).join("");

@@ -12,7 +12,7 @@
 
 	const priorityStyles = [
 		["st-ui-consolidation-v7-css", "/assets/saas_theme/overlays/priority.css?v=14"],
-		["st-form-tabs-css", "/assets/saas_theme/forms/tabs.css?v=1"],
+		["st-form-tabs-css", "/assets/saas_theme/forms/tabs.css?v=2"],
 	];
 	let scanRaf = 0;
 	let headTimer = 0;
