@@ -11,19 +11,21 @@ Paths in the last two columns are relative to the linked directory.
 | Surface | Styles | Behavior |
 | --- | --- | --- |
 | [Home](saas_theme/public/home) | `overview.css` for the main screen, `cards.css` for financial KPIs, `charts.css`, `quick_access.css`, `spacing.css` | `overview.js` for navigation, `analytics.js` for financial data and charts, `quick_access.js` for preferences |
-| [Native Workspaces](saas_theme/public/workspaces) | `cards.css` for KPIs, shortcuts and charts, `rtl.css` for mirroring, `widgets.css` for standard widgets | `cards.js` decorates native widgets, `navigation.js` handles the workspace rail, `desktop.js` handles workspace landings |
+| [Native Workspaces](saas_theme/public/workspaces) | `cards.css` for KPIs, shortcuts and charts, `rtl.css` for mirroring, `widgets.css` for standard widgets, `links.css` and `links_mobile.css` for shortcuts, `navigation.css` for reduced motion and dark surfaces | `cards.js` decorates native widgets, `desktop.js` handles workspace landings |
 | [Dashboard View](saas_theme/public/dashboard) | `cards.css` for cards and chart summaries, `widgets.css` for the base layout, `rtl.css` | `cards.js` targets the Dashboard View route |
-| [Forms](saas_theme/public/forms) | `layout.css`, `fields.css`, `sections.css`, `palette.css`, `tabs.css`, `flat.css` for forms without tabs, `sidebar.css` and `sidebar_state.css` | `tabs.js` for scroll state, `sidebar.js` for preferences, `journal_entry.js` for debit and credit field visibility |
-| [Inputs](saas_theme/public/inputs) | `controls.css` for labels, text, date and select fields, `links.css`, `modal_links.css`, `rtl_links.css`, `autocomplete.css`, `checks.css`, `checkbox_state.css` | `datepicker.js` manages the modal datepicker layer, `checks.js` handles native Check field visibility |
-| [Child tables](saas_theme/public/grids) | `rows.css`, `currency.css`, `selection.css`, `child_table.css` for Configure Columns, `editor.css`, `editor_sections.css`, `editor_popover.css` | `editor.js` opens and restores rows and inline menus, `inline_link.js` measures inline options, `external_link.js` handles menus outside expanded editors, `selection.js` and `child_table.js` handle row controls |
+| [Forms](saas_theme/public/forms) | `layout.css`, `fields.css`, `sections.css`, `palette.css`, `tabs.css`, `flat.css` for forms without tabs, `sidebar.css` and `sidebar_state.css`, `connections.css`, `attachments.css` | `attachments.js` for file badges and rows, `tabs.js` for scroll state, `sidebar.js` for preferences, `journal_entry.js` for debit and credit field visibility |
+| [Inputs](saas_theme/public/inputs) | `base.css` for focus and control geometry, `controls.css` for labels, text, date and select fields, `links.css`, `modal_links.css`, `rtl_links.css`, `autocomplete.css`, `checks.css`, `checkbox_state.css` | `datepicker.js` manages the modal datepicker layer, `checks.js` handles native Check field visibility |
+| [Child tables](saas_theme/public/grids) | `row_sheet.css` for the initial editor surface, `rows.css`, `column_picker.css`, `currency.css`, `selection.css`, `child_table.css` for Configure Columns, `editor.css`, `editor_sections.css`, `editor_popover.css` | `editor.js` opens and restores rows and inline menus, `inline_link.js` measures inline options, `external_link.js` handles menus outside expanded editors, `selection.js` and `child_table.js` handle row controls |
 | [Reports](saas_theme/public/reports) | `layout.css` for the panel, `filters.css` for the filter grid, `datatable.css` for rows and scrolling, `responsive.css` for breakpoints | `columns.js` fits rendered text, `filters.js` handles classification, labels and native filter geometry |
-| [Lists and trees](saas_theme/public/lists) | `list.css` for document lists, `tree.css` for Chart of Accounts and trees | `list.js` controls native list filters |
+| [Lists and trees](saas_theme/public/lists) | `surface.css` and `list.css` for document lists, `header.css` and `header_hover.css` for headings, `tree.css` for Chart of Accounts and trees | `list.js` controls native list filters |
+| [Workspace rail and user menu](saas_theme/public/navigation) | `rail.css`, `user_menu.css`, `sidebar_layout.css`, `sidebar_menus.css`, `collapsed_sidebar.css` | `rail.js` handles workspace selection and rail state, `user_menu.js` extends the same sidebar object |
+| [Notifications and dock](saas_theme/public/navigation) | `notifications.css`, `notifications_mobile.css`, `dock.css` | `shell.js` positions the notification panel and disables the native dock |
 | [Navigation](saas_theme/public/navigation) | `sidebar.css`, `navbar.css`, `header.css`, `actions.css`, `mobile.css`, `drawer.css`, `rtl.css`, `command_palette.css`, `inline_search.css` | `sidebar.js` handles sidebar search, `header_search.js` scopes visibility, `inline_search.js` and `search_results.js` handle native search, `profile.js`, `theme_menu.js`, `home_button.js` and `mobile.js` handle navigation |
-| [Desk identity](saas_theme/public/desk) | `branding.css`, `identity.css`, `page_header.css` | `branding.js` handles company logo, profile and both language entry points, `identity.js` handles the browser tab and selected sidebar, `icons_and_charts.js` handles common visuals |
+| [Desk identity](saas_theme/public/desk) | `branding.css`, `identity.css`, `page_header.css`, `layout.css`, `widgets.css`, `module_picker.css` | `branding.js` handles company logo, profile and both language entry points, `identity.js` handles the browser tab and selected sidebar, `icons_and_charts.js` handles common visuals |
 | [Overlays](saas_theme/public/overlays) | `link_suggestions.css`, `popups.css`, `stacking.css`, `priority.css` | `link_suggestions.js` positions native Link results above cards, dialogs and expanded rows |
 | [Custom Pages](saas_theme/public/pages) | `custom.css` for the page surface | `custom.js` marks eligible pages and excludes native views |
 | [Login](saas_theme/public/login) | `base.css`, `branding.css`, `website.css` | `authentication.js` preserves the native sign-in flow |
-| [Shared foundation](saas_theme/public/core) | `base.css`, `dark.css`, `compatibility.css`, `stability.css`, `search_filters.css` | `base.js`, `route_loader.js`, `late_assets.js`, `interactions.js`, `stability.js` |
+| [Shared foundation](saas_theme/public/core) | `base.css` for tokens and buttons, `typography.css`, `surfaces.css`, `palette.css`, `control_colors.css`, `component_colors.css`, `dark.css` | `base.js` registers startup events, `route_loader.js`, `late_assets.js`, `interactions.js`, `stability.js` |
 
 Files ending in `_mobile.css` contain narrow-screen rules at their original
 cascade positions. Home's `widgets.css` and `layout.css` and Workspaces'
@@ -37,12 +39,32 @@ Use the feature's active card or control styles for routine visual work.
 - For the Buying workspace KPI, edit [workspaces/cards.css](saas_theme/public/workspaces/cards.css). The Dashboard View and custom Home KPI each have independent card files.
 - For a missing Journal Entry amount, check [forms/journal_entry.js](saas_theme/public/forms/journal_entry.js). Preserve permission checks, read-only state, dependencies and user-selected columns.
 
+## How Desk loads styles
+
+[assets.py](saas_theme/assets.py) lists the editable CSS files in cascade order.
+Use the feature map above for an edit. A change within a file needs no manifest
+edit. For a new stylesheet, add its path once to `STYLE_GROUPS` and update the
+[order check](scripts/validate_theme_architecture.py). Use root-relative asset
+URLs or data URLs. Directory-relative URLs would resolve under the build directory.
+
+The Frappe `after_build` hook joins adjacent sources without rewriting selectors,
+media conditions or RTL rules. The 113 source files produce 13 generated files
+plus two direct links for overlays and form tabs. The groups preserve the existing
+order across features. Each output has its own content hash. Generated files
+under `saas_theme/public/dist/theme/` are ignored by Git.
+
+On hook load, missing or stale groups fall back to their individual source URLs.
+Run `bench build --app saas_theme` and follow the cache and restart steps in
+the [update procedure](README.md#updating) to serve the grouped files.
+Use `python3 scripts/theme_assets.py --verify-build` to check a completed build.
+
 ## Runtime boundaries
 
-[hooks.py](saas_theme/hooks.py) lists the ordered Desk and website assets.
-Each hook URL gets its own content hash. Changing a directly registered file
-does not require a manual cache bump. Existing DOM IDs, event namespaces,
-CSS classes and storage keys may contain numbers for compatibility.
+[hooks.py](saas_theme/hooks.py) registers the Desk styles, scripts and website
+assets. The rail, user menu and attachments register before [core/base.js](saas_theme/public/core/base.js)
+binds Desk events. Keep that startup sequence. Direct script and website hook
+URLs use content hashes. Existing DOM IDs, event namespaces, CSS classes and
+storage keys may contain numbers for compatibility.
 
 - [core/late_assets.js](saas_theme/public/core/late_assets.js) injects the original stability, profile, child-table, input, search and report assets in order. Checkbox and report functions register before it runs.
 - [grids/inline_link_loader.js](saas_theme/public/grids/inline_link_loader.js) preserves inline Link startup after the form sidebar. [navigation/search_results.js](saas_theme/public/navigation/search_results.js) inserts or updates the shared search and filter stylesheet.
@@ -78,8 +100,10 @@ NODE_PATH="$deps/node_modules" python3 scripts/check_theme.py --browser
 ```
 
 The runner discovers `scripts/test_*.py` and `scripts/test_*.js`.
-Use `_browser.js` for Chromium tests. For a new asset, register the path
-in its hook or loader and the corresponding order check. The audit rejects
+Use `_browser.js` for Chromium tests. The browser suite builds the ignored
+stylesheets, compares the rules Chromium parses from both delivery modes and
+exercises the built links. For a new script, register the path in its hook or
+loader and the corresponding order check. The audit rejects
 unreachable files and unresolved references. The parity test reconstructs
 protected migration payloads. Review an intentional behavior change and its
 regression test before updating a protected hash.
@@ -99,8 +123,11 @@ bash apps/saas_theme/scripts/check_theme_deployment.sh "$PWD" https://YOUR_SITE
 On a staging site check Home, native Workspace and Dashboard, Purchase Invoice
 Item selection, Journal Entry amounts, Stock Ledger scrolling, sidebar search
 and login. Exercise light and dark, desktop and phone widths, English LTR and
-Pashto or Dari RTL. Scroll, reopen the route and hard refresh. Check cold-load
-timing because more feature files now load individually. For rollback restore
+Pashto or Dari RTL. Use the pencil to edit a child row, select a Link result,
+then scroll and reopen the editor. Submit a test Journal Entry and verify both
+read-only amounts before refreshing. On a phone check the header, list actions
+and form toolbar. Check the 15 initial theme stylesheet links separately from
+the late styles and measure cold-load timing on the site. For rollback restore
 the previous app revision and rebuild and refresh the same caches.
 
 ## Migration history
@@ -108,5 +135,12 @@ the previous app revision and rebuild and refresh the same caches.
 The [guide through Phase 4F](https://github.com/zabih036/erpnext_theme/blob/1a2bf910633f3aaef2bb9a3ce6081647ed835675/THEME_MAINTENANCE.md)
 records earlier migrations and incident investigations. The remaining numbered
 stability, inline Link, interaction and overlay files now have feature paths.
-Legacy runtime identifiers and the shared compatibility layers remain where
-Frappe integrations depend on them.
+
+The next cleanup separated the shared Desk foundation, component colors, form
+attachments, rail and menu into the feature files above. The previous
+`workspaces/navigation.js` controller now lives in `navigation/shell.js`.
+
+### Remaining work
+
+- Review [core/stability.css](saas_theme/public/core/stability.css) and [core/search_filters.css](saas_theme/public/core/search_filters.css) separately. These mixed styles load dynamically. Preserve their injection positions and the [protected payload checks](scripts/validate_asset_parity.py) when extracting feature rules.
+- Review script loading after measuring the site. In particular, keep the registration and execution order of the sidebar, search, child editor and late loaders covered by browser tests.
