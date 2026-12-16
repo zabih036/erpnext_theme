@@ -43,3 +43,30 @@
 	color: var(--st-palette-navy) !important;
 	font-weight: 650 !important;
 }
+
+/* Section.set_label replaces the heading contents for currency labels.
+   The click/Enter handlers and the collapsed class stay on the heading. */
+.std-form-layout :is(.form-page, .tab-pane) > .form-section > .section-head.collapsible:focus-visible {
+	outline: 2px solid var(--st-palette-blue);
+	outline-offset: 2px;
+}
+
+.std-form-layout :is(.form-page, .tab-pane) > .form-section > .section-head.collapsible:not(:has(> .collapse-indicator))::after {
+	content: "";
+	box-sizing: border-box;
+	flex: 0 0 8px;
+	height: 8px;
+	margin-inline: 3px;
+	border: solid currentColor;
+	border-width: 0 2px 2px 0;
+	transform: rotate(var(--st-section-angle, 45deg));
+	pointer-events: none;
+}
+
+.std-form-layout .form-section > .section-head.collapsible.collapsed {
+	--st-section-angle: -45deg;
+}
+
+[dir="rtl"] .std-form-layout .form-section > .section-head.collapsible.collapsed {
+	--st-section-angle: 135deg;
+}

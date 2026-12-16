@@ -111,6 +111,7 @@ STYLE_GROUPS = {
 		"home/quick_access.css",
 		"forms/layout.css",
 		"forms/fields.css",
+		"forms/purchase_invoice.css",
 		"grids/rows.css",
 		"navigation/actions.css",
 		"grids/rows_mobile.css",

@@ -93,6 +93,7 @@ EXPECTED_DESK_CSS = [
     "/assets/saas_theme/home/quick_access.css",
     "/assets/saas_theme/forms/layout.css",
     "/assets/saas_theme/forms/fields.css",
+    "/assets/saas_theme/forms/purchase_invoice.css",
     "/assets/saas_theme/grids/rows.css",
     "/assets/saas_theme/navigation/actions.css",
     "/assets/saas_theme/grids/rows_mobile.css",
