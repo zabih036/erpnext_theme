@@ -76,6 +76,8 @@ async function checkLateSection(page, width) {
 			'<div class="form-section"><div id="dynamic" class="section-body">' +
 			column.repeat(4) + '</div></div>');
 		for (const [index, form] of document.querySelectorAll("#dynamic form").entries()) {
+			if (index === 1) form.insertAdjacentHTML("beforebegin", '<label class="column-label">Terms</label>');
+			if (index === 2) form.insertAdjacentHTML("beforebegin", '<p class="form-column-description">Notes</p>');
 			for (let row = 0; row < 5; row++) {
 				const title = index === 1 && row === 2 ? "A very long field label ".repeat(5) : "Label";
 				form.insertAdjacentHTML("beforeend", '<div class="frappe-control"><div class="form-group">' +

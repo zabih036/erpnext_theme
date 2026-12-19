@@ -32,11 +32,12 @@
 		for (const body of pending) {
 			if (!body.isConnected) continue;
 			const columns = Array.from(body.children);
+			const forms = columns.map(col => col.querySelector(":scope > form"));
 			const standard = columns.length > 1 && !body.closest(".form-in-grid") &&
-				body.closest(".form-layout") && columns.every(col =>
-					col.matches(".form-column") && col.childElementCount === 1 &&
-					col.firstElementChild.matches("form"));
-			const rows = standard ? Math.max(...columns.map(col => col.firstElementChild.childElementCount)) : 0;
+				body.closest(".form-layout") && columns.every((col, i) =>
+					col.matches(".form-column") && forms[i] &&
+					!col.querySelector(":scope > :not(form, .column-label, .form-column-description), :scope > form ~ form"));
+			const rows = standard ? Math.max(...forms.map(form => form.childElementCount)) : 0;
 			body.classList.toggle("st-field-rows", rows > 0);
 			if (rows) body.style.setProperty("--st-field-rows", String(rows));
 			else body.style.removeProperty("--st-field-rows");

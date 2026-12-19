@@ -78,6 +78,7 @@
    custom forms, with or without tabs. Child editors own their own layout. */
 .form-layout:not(.form-in-grid *) > .form-page {
 	--st-field-gutter: 8px;
+	--st-card-inset: 0px;
 
 	@media (max-width: 767.98px) {
 		--st-field-gutter: 6px;
@@ -87,7 +88,7 @@
 	& > .form-tab-content > .tab-pane > .form-section {
 		& > .section-head {
 			width: auto !important;
-			margin-inline: var(--st-field-gutter) !important;
+			margin-inline: calc(var(--st-card-inset) + var(--st-field-gutter)) !important;
 		}
 
 		& > .section-body > .form-column {
@@ -112,15 +113,11 @@
 
 /* Single-surface cards have extra body padding from the late card styles.
    Move that inset to the heading as well, including in modal forms. */
-body .form-layout.st-section-card-form:not(.form-in-grid *) > .form-page > .form-section {
+.form-layout.st-section-card-form:not(.form-in-grid *) > .form-page > .form-section {
 	--st-card-inset: 14px;
 
 	@media (max-width: 600px) {
 		--st-card-inset: 9px;
-	}
-
-	& > .section-head {
-		margin-inline: calc(var(--st-card-inset) + var(--st-field-gutter)) !important;
 	}
 
 	& > .section-body {
@@ -138,7 +135,8 @@ body .form-layout.st-section-card-form:not(.form-in-grid *) > .form-page > .form
 			display: grid;
 			grid-auto-flow: column;
 			grid-auto-columns: minmax(0, 1fr);
-			grid-template-rows: repeat(var(--st-field-rows), auto auto);
+			/* The first pair is reserved for optional column headings. */
+			grid-template-rows: auto auto repeat(var(--st-field-rows), auto auto);
 
 			& > .form-column:not(.hide-control, .hide, .hidden, [hidden]),
 			& > .form-column > form {
@@ -148,6 +146,10 @@ body .form-layout.st-section-card-form:not(.form-in-grid *) > .form-page > .form
 				min-width: 0;
 				max-width: none;
 			}
+
+			& > .form-column > .column-label { grid-row: 1; }
+			& > .form-column > .form-column-description { grid-row: 2; }
+			& > .form-column > form { grid-row-start: 3; }
 
 			& > .form-column > form > .frappe-control {
 				grid-row: span 2;
