@@ -6,6 +6,7 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const css = require("./browser_assets");
+const fields = require.resolve("../saas_theme/public/forms/fields.js");
 
 const field = (name, label, hidden = false) => `
 	<div class="frappe-control${hidden ? " hide-control" : ""}" data-fieldname="${name}" data-fieldtype="Currency">
@@ -67,11 +68,32 @@ function markup(dir, theme) {
 	</script></body></html>`;
 }
 
-async function check(browser, width, dir, theme) {
+async function check(browser, width, dir, theme, layout) {
 	const page = await browser.newPage({ viewport: { width, height: 950 } });
 	try {
 		await page.setContent(markup(dir, theme));
 		await page.addStyleTag({ content: css });
+		await page.addScriptTag({ path: fields });
+		await page.evaluate(layout => {
+			const formPage = document.querySelector(".form-page");
+			if (layout !== "Purchase Invoice") {
+				document.querySelector("[data-page-route]").dataset.pageRoute = layout;
+				document.querySelectorAll("[data-fieldname]").forEach((el, i) => {
+					el.dataset.fieldname = "custom_field_" + i;
+				});
+				document.querySelectorAll(".frappe-control").forEach(el => el.dataset.fieldtype = "Data");
+			}
+			if (layout === "Custom DocType" || layout === "Quick Entry") {
+				formPage.replaceChildren(...formPage.querySelectorAll(".tab-pane > .form-section"));
+				formPage.parentElement.classList.add("st-section-card-form");
+			}
+			if (layout === "Quick Entry") {
+				document.querySelector(".std-form-layout").className = "modal-body";
+			}
+			const fields = window.saas_theme.formFields;
+			fields.collectSections(document);
+			fields.alignSections();
+		}, layout);
 		const head = page.locator("#totals .section-head");
 		const body = page.locator("#totals .section-body");
 		const arrow = () => head.evaluate(el => {
@@ -121,16 +143,16 @@ async function check(browser, width, dir, theme) {
 			if (document.documentElement.scrollWidth > innerWidth) issues.push("page overflow");
 			return issues;
 		});
-		assert.deepEqual(issues, [], JSON.stringify({width, dir, issues}));
+		assert.deepEqual(issues, [], JSON.stringify({layout, width, dir, issues}));
 		assert.equal(await page.locator(".hide-control:visible").count(), 0);
 		await head.press("Enter");
 		assert.ok(!(await body.isVisible()));
 		assert.equal(await arrow(), collapsed);
 		await head.evaluate(el => el.append(document.querySelector("#discount .collapse-indicator").cloneNode(true)));
 		assert.equal(await arrow(), null, "Restored native icon must replace the fallback");
-		await page.locator("[data-page-route]").evaluate(el => el.dataset.pageRoute = "Sales Invoice");
-		assert.equal(await page.locator("#items").evaluate(el => getComputedStyle(el).display), "flex");
-		console.log("Purchase Invoice currency labels, native toggles and field geometry passed", width, dir, theme);
+		assert.equal(await page.locator("#items").evaluate(el => getComputedStyle(el).display),
+			width < 768 ? "flex" : "grid");
+		console.log("Form chevrons and field alignment passed", layout, width, dir, theme);
 	} finally {
 		await page.close();
 	}
@@ -140,8 +162,10 @@ async function check(browser, width, dir, theme) {
 	const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || "/usr/bin/google-chrome" });
 	try {
 		for (const width of [1320, 800, 600, 360]) {
-			await check(browser, width, "ltr", "light");
-			await check(browser, width, "rtl", "dark");
+			for (const layout of ["Purchase Invoice", "Sales Invoice", "Custom DocType", "Quick Entry"]) {
+				await check(browser, width, "ltr", "light", layout);
+				await check(browser, width, "rtl", "dark", layout);
+			}
 		}
 	} finally {
 		await browser.close();

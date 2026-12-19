@@ -14,7 +14,7 @@ const scripts = [
 	...hooks.js.slice(hooks.js.indexOf("inputs/checks.js"), hooks.js.indexOf("core/late_assets.js")),
 	...hooks.js.slice(hooks.js.indexOf("grids/editor.js"), hooks.js.indexOf("core/interactions.js") + 1),
 ];
-assert.equal(scripts.length, 8);
+assert.equal(scripts.length, 9);
 const tag = name => '<script src="/assets/saas_theme/' + name + '"></script>';
 const markup = (dir, theme) => `<!doctype html><html dir="${dir}" data-theme="${theme}">
 <head>${hooks.css.map(file => '<link rel="stylesheet" href="/assets/saas_theme/' + file + '?v=cache">').join("")}</head>
@@ -23,7 +23,7 @@ const markup = (dir, theme) => `<!doctype html><html dir="${dir}" data-theme="${
   <div class="checkbox"><div class="input-area"><input type="checkbox" checked></div><div class="disp-area"></div></div>
 </div>
 <div class="main-section" style="height:160px!important;overflow:auto!important">
-  <div class="form-page"><div class="form-tabs-list form-tabs-sticky-down"></div></div>
+  <div class="form-layout"><div class="form-page"><div class="form-tabs-list form-tabs-sticky-down"></div></div></div>
   <div style="height:1400px"></div>
 </div>
 <div class="modal show"><div class="frappe-control" data-fieldtype="Date"><input id="date"></div></div>
@@ -67,6 +67,48 @@ async function checkStyles(browser) {
 	}
 }
 
+// Mount a custom section after Desk startup. Exercise the real observer,
+// including adding and removing fields without a route change.
+async function checkLateSection(page, width) {
+	await page.evaluate(() => {
+		const column = '<div class="form-column"><form></form></div>';
+		document.querySelector(".form-page").insertAdjacentHTML("beforeend",
+			'<div class="form-section"><div id="dynamic" class="section-body">' +
+			column.repeat(4) + '</div></div>');
+		for (const [index, form] of document.querySelectorAll("#dynamic form").entries()) {
+			for (let row = 0; row < 5; row++) {
+				const title = index === 1 && row === 2 ? "A very long field label ".repeat(5) : "Label";
+				form.insertAdjacentHTML("beforeend", '<div class="frappe-control"><div class="form-group">' +
+					'<div class="clearfix"><label class="control-label">' + title + '</label></div>' +
+					'<div class="control-input-wrapper"><input class="form-control" value="Kept"></div></div></div>');
+			}
+		}
+	});
+	const count = n => page.waitForFunction(n =>
+		document.querySelector("#dynamic").style.getPropertyValue("--st-field-rows") === String(n), n);
+	await count(5);
+	if (width >= 768) {
+		const spread = await page.evaluate(() => {
+			const top = el => el.getBoundingClientRect().top;
+			const forms = Array.from(document.querySelectorAll("#dynamic form"));
+			return [0, 1, 2, 3, 4].map(row => {
+				const tops = forms.map(form => top(form.querySelectorAll("input")[row]));
+				return Math.max(...tops) - Math.min(...tops);
+			});
+		});
+		assert.ok(spread.every(n => n < 1), JSON.stringify(spread));
+	}
+	await page.evaluate(() => {
+		const form = document.querySelector("#dynamic form");
+		form.append(form.firstElementChild.cloneNode(true));
+	});
+	await count(6);
+	await page.evaluate(() => document.querySelector("#dynamic form").lastElementChild.remove());
+	await count(5);
+	assert.equal(await page.locator("#dynamic input").first().inputValue(), "Kept");
+	await page.evaluate(() => document.querySelector("#dynamic").parentElement.remove());
+}
+
 async function check(browser, dir, theme, width) {
 	const page = await browser.newPage({ viewport: { width, height: 800 } });
 	const errors = [];
@@ -80,6 +122,7 @@ async function check(browser, dir, theme, width) {
 			return route.fulfill({ path: path.join(root, name) });
 		});
 		await page.goto("https://desk.test/desk");
+		await checkLateSection(page, width);
 		for (let pass = 0; pass < 2; pass++) {
 			if (pass) await page.reload();
 			assert.deepEqual(errors, []);

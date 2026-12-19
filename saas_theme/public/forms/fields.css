@@ -73,3 +73,102 @@
 	width: 100% !important;
 	min-width: 0 !important;
 }
+
+/* Frappe uses the same direct section and column wrappers in native and
+   custom forms, with or without tabs. Child editors own their own layout. */
+.form-layout:not(.form-in-grid *) > .form-page {
+	--st-field-gutter: 8px;
+
+	@media (max-width: 767.98px) {
+		--st-field-gutter: 6px;
+	}
+
+	& > .form-section,
+	& > .form-tab-content > .tab-pane > .form-section {
+		& > .section-head {
+			width: auto !important;
+			margin-inline: var(--st-field-gutter) !important;
+		}
+
+		& > .section-body > .form-column {
+			box-sizing: border-box;
+			min-width: 0;
+			padding-inline: var(--st-field-gutter) !important;
+		}
+
+		& > .section-body > .form-column > form > .frappe-control > .form-group > .clearfix > .control-label {
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+
+		@media (max-width: 767.98px) {
+			& > .section-body > .form-column {
+				flex: 0 0 100%;
+				max-width: 100%;
+			}
+		}
+	}
+}
+
+/* Single-surface cards have extra body padding from the late card styles.
+   Move that inset to the heading as well, including in modal forms. */
+body .form-layout.st-section-card-form:not(.form-in-grid *) > .form-page > .form-section {
+	--st-card-inset: 14px;
+
+	@media (max-width: 600px) {
+		--st-card-inset: 9px;
+	}
+
+	& > .section-head {
+		margin-inline: calc(var(--st-card-inset) + var(--st-field-gutter)) !important;
+	}
+
+	& > .section-body {
+		box-sizing: border-box;
+		padding-inline: var(--st-card-inset) !important;
+	}
+}
+
+/* Each field shares a label track and a value track with its neighbours.
+   This lets a wrapped label, textarea or help text grow without moving
+   later inputs out of line. Keep the native columns on older browsers. */
+@media (min-width: 768px) {
+	@supports (grid-template-rows: subgrid) {
+		.section-body.st-field-rows:not(.hide, .hidden, .hide-control, [hidden]) {
+			display: grid;
+			grid-auto-flow: column;
+			grid-auto-columns: minmax(0, 1fr);
+			grid-template-rows: repeat(var(--st-field-rows), auto auto);
+
+			& > .form-column:not(.hide-control, .hide, .hidden, [hidden]),
+			& > .form-column > form {
+				display: grid;
+				grid-row: 1 / -1;
+				grid-template-rows: subgrid;
+				min-width: 0;
+				max-width: none;
+			}
+
+			& > .form-column > form > .frappe-control {
+				grid-row: span 2;
+				min-width: 0;
+			}
+
+			/* Checks, tables and custom widgets keep their own inner layout. */
+			& > .form-column > form > .frappe-control:not(.hide-control, .hide, .hidden, [hidden]):has(> .form-group:not(.horizontal) > .clearfix + .control-input-wrapper) {
+				display: grid;
+				grid-template-rows: subgrid;
+
+				& > .form-group {
+					display: grid;
+					grid-row: 1 / -1;
+					grid-template-rows: subgrid;
+					min-width: 0;
+
+					& > .clearfix { align-self: end; }
+					& > .control-input-wrapper { grid-row: 2; }
+				}
+			}
+		}
+	}
+}
