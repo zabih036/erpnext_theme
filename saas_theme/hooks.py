@@ -42,6 +42,7 @@ app_include_js = [_assets.asset_url(path) for path in (
 	"home/quick_access.js",
 	"grids/editor.js",
 	"forms/tabs.js",
+	"forms/fields.js",
 	"inputs/datepicker.js",
 	"forms/journal_entry.js",
 	"reports/columns.js",

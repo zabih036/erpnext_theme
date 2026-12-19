@@ -5,7 +5,7 @@
 	if (window.__saas_theme_ui_consolidation_v7__) return;
 	window.__saas_theme_ui_consolidation_v7__ = true;
 
-	const { gridEditor, formTabs, modalDate, journalEntry, reportColumns } = window.saas_theme;
+	const { gridEditor, formTabs, formFields, modalDate, journalEntry, reportColumns } = window.saas_theme;
 	const { patchLinkSelector, scanEditors, restoreAllEditors, syncModalLayers,
 		isInlineGridInput, scanGridPopups, repositionGridPopups, restoreAllGridPopups } = gridEditor;
 	const { bindScrollContainers, syncTabsAtTop } = formTabs;
@@ -67,6 +67,7 @@
 
 	function scan() {
 		scanRaf = 0;
+		formFields.alignSections();
 		patchLinkSelector();
 		scanEditors();
 		journalEntry.refresh();
@@ -86,6 +87,7 @@
 	function setupBodyObserver() {
 		if (!document.body || bodyObserver) return;
 		bodyObserver = new MutationObserver((mutations) => {
+			formFields.collectChanges(mutations);
 			const relevant = mutations.some((mutation) => {
 				if (mutation.type === "childList") return mutation.addedNodes.length || mutation.removedNodes.length;
 				if (mutation.type === "attributes") {
@@ -131,6 +133,7 @@
 		document.getElementById("saas-theme-inline-grid-popup-v5-css")?.remove();
 		setupStyleOrderGuard();
 		setupBodyObserver();
+		formFields.collectSections(document);
 		scan();
 		setTimeout(scan, 120);
 		setTimeout(scan, 500);

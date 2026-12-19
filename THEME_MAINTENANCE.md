@@ -13,7 +13,7 @@ Paths in the last two columns are relative to the linked directory.
 | [Home](saas_theme/public/home) | `overview.css` for the main screen, `cards.css` for financial KPIs, `charts.css`, `quick_access.css`, `spacing.css` | `overview.js` for navigation, `analytics.js` for financial data and charts, `quick_access.js` for preferences |
 | [Native Workspaces](saas_theme/public/workspaces) | `cards.css` for KPIs, shortcuts and charts, `rtl.css` for mirroring, `widgets.css` for standard widgets, `links.css` and `links_mobile.css` for shortcuts, `navigation.css` for reduced motion and dark surfaces | `cards.js` decorates native widgets, `desktop.js` handles workspace landings |
 | [Dashboard View](saas_theme/public/dashboard) | `cards.css` for cards and chart summaries, `widgets.css` for the base layout, `rtl.css` | `cards.js` targets the Dashboard View route |
-| [Forms](saas_theme/public/forms) | `layout.css`, `fields.css`, `sections.css`, `palette.css`, `tabs.css`, `flat.css` for forms without tabs, `sidebar.css` and `sidebar_state.css`, `connections.css`, `attachments.css` | `attachments.js` for file badges and rows, `tabs.js` for scroll state, `sidebar.js` for preferences, `journal_entry.js` for debit and credit field visibility |
+| [Forms](saas_theme/public/forms) | `layout.css`, `fields.css`, `sections.css`, `palette.css`, `tabs.css`, `flat.css` for forms without tabs, `sidebar.css` and `sidebar_state.css`, `connections.css`, `attachments.css` | `fields.js` for column row counts, `attachments.js` for file badges and rows, `tabs.js` for scroll state, `sidebar.js` for preferences, `journal_entry.js` for debit and credit field visibility |
 | [Inputs](saas_theme/public/inputs) | `base.css` for focus and control geometry, `controls.css` for labels, text, date and select fields, `links.css`, `modal_links.css`, `rtl_links.css`, `autocomplete.css`, `checks.css`, `checkbox_state.css` | `datepicker.js` manages the modal datepicker layer, `checks.js` handles native Check field visibility |
 | [Child tables](saas_theme/public/grids) | `row_sheet.css` for the initial editor surface, `rows.css`, `column_picker.css`, `currency.css`, `selection.css`, `child_table.css` for Configure Columns, `editor.css`, `editor_sections.css`, `editor_popover.css` | `editor.js` opens and restores rows and inline menus, `inline_link.js` measures inline options, `external_link.js` handles menus outside expanded editors, `selection.js` and `child_table.js` handle row controls |
 | [Reports](saas_theme/public/reports) | `layout.css` for the panel, `filters.css` for the filter grid, `datatable.css` for rows and scrolling, `responsive.css` for breakpoints | `columns.js` fits rendered text, `filters.js` handles classification, labels and native filter geometry |
@@ -35,7 +35,7 @@ Use the feature's active card or control styles for routine visual work.
 ## Examples
 
 - For section arrows after a currency change, see [forms/collapsible.css](saas_theme/public/forms/collapsible.css). Frappe replaces the contents of the heading when it updates the label. The fallback follows the native collapsed class and yields to the native indicator.
-- For Purchase Invoice totals, see [forms/purchase_invoice.css](saas_theme/public/forms/purchase_invoice.css). Test both transaction and company currency, hidden controls, long labels and narrow screens. Keep the native amount fields and their permissions intact.
+- For alignment in any DocType or Quick Entry dialog, edit [forms/fields.css](saas_theme/public/forms/fields.css). [forms/fields.js](saas_theme/public/forms/fields.js) counts fields in the longest column using the shared Desk observer. CSS pairs label and value rows when supported. Avoid route and field-name filters. Keep expanded child row layout in `grids/` and preserve hidden controls.
 - For a wider Stock Ledger header, inspect [reports/columns.js](saas_theme/public/reports/columns.js). For header colors or row typography, edit [reports/datatable.css](saas_theme/public/reports/datatable.css).
 - For an RTL Link icon covering text, start in [inputs/rtl_links.css](saas_theme/public/inputs/rtl_links.css). Check the standard form and the expanded child row separately.
 - For the Buying workspace KPI, edit [workspaces/cards.css](saas_theme/public/workspaces/cards.css). The Dashboard View and custom Home KPI each have independent card files.
@@ -50,7 +50,7 @@ edit. For a new stylesheet, add its path once to `STYLE_GROUPS` and update the
 URLs or data URLs. Directory-relative URLs would resolve under the build directory.
 
 The Frappe `after_build` hook joins adjacent sources without rewriting selectors,
-media conditions or RTL rules. The 114 source files produce 13 generated files
+media conditions or RTL rules. The 113 source files produce 13 generated files
 plus two direct links for overlays and form tabs. The groups preserve the existing
 order across features. Each output has its own content hash. Generated files
 under `saas_theme/public/dist/theme/` are ignored by Git.
