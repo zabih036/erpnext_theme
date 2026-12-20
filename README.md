@@ -145,6 +145,7 @@ Edit the feature sources under `saas_theme/public/`. The normal Bench build gene
 | --- | --- |
 | `saas_theme/hooks.py` | Frappe app metadata, build hook and ordered Desk and website assets |
 | [saas_theme/assets.py](saas_theme/assets.py) | Desk CSS source order, content hashes and grouping during `bench build` |
+| [saas_theme/late_styles.py](saas_theme/late_styles.py) | Late stylesheet assembly and cache keys for the two dynamic loaders |
 | `saas_theme/public/<feature>/` | Styles and behavior together by feature. See the [maintenance guide](THEME_MAINTENANCE.md) for the file map. |
 | `saas_theme/screenshots/` | Images used in this README |
 | `THEME_MAINTENANCE.md` | Technical notes and change-safety guidance |

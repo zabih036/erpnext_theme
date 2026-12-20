@@ -203,11 +203,13 @@ RETIRED_ASSETS = {
 }
 
 REQUIRED_RUNTIME_GUARDS = {
-    "core/stability.css": [
-        "SaaS Theme — Stability Refinement v3",
-        "SaaS Theme — UI Precision v4",
-        ".form-layout.st-section-card-form",
-    ],
+    "core/surface_tokens.css": ["SaaS Theme — Stability Refinement v3"],
+    "core/typography_tokens.css": ["SaaS Theme — UI Precision v4"],
+    "forms/section_cards.css": [".form-layout.st-section-card-form"],
+    "forms/activity.css": [".form-footer .new-timeline"],
+    "navigation/search_results.css": [".page-head .st-v62-search-results"],
+    "overlays/autocomplete.css": [".form-page .awesomplete"],
+    "reports/column_filters.css": ["#page-query-report .report-wrapper .dt-row-filter"],
     "dashboard/widgets.css": [
         ".dashboard-page .dashboard-view",
         ".widget.number-widget-box",

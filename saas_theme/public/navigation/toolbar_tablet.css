@@ -1,0 +1,30 @@
+.page-head .page-title {
+	max-width: 34vw !important;
+}
+
+.page-head .page-actions,
+.page-head .standard-actions,
+.page-head .custom-actions,
+.page-head .st-page-utility-actions {
+	gap: 3px !important;
+}
+
+.page-head .btn,
+.page-head .dropdown-toggle,
+.page-head .st-top-action,
+.page-head .st-top-profile-button {
+	height: 32px !important;
+	min-height: 32px !important;
+}
+
+.page-head .icon-btn,
+.page-head .st-top-action,
+.page-head .st-top-profile-button {
+	width: 32px !important;
+	min-width: 32px !important;
+}
+
+.page-head .btn:not(.btn-primary) {
+	padding-left: 7px !important;
+	padding-right: 7px !important;
+}

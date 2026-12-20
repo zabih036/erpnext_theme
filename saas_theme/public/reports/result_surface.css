@@ -1,0 +1,25 @@
+/* =========================================================
+   6. REPORT RESULT SURFACES
+   ========================================================= */
+
+.page-container:has(.report-wrapper) .chart-wrapper,
+.page-container:has(.report-wrapper) .report-summary,
+.page-container:has(.report-wrapper) .report-wrapper {
+	border-color: var(--st-v3-border) !important;
+	background: var(--st-v3-surface) !important;
+	box-shadow: var(--st-v3-shadow-sm) !important;
+}
+
+/* =========================================================
+   7. RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1200px) {
+	.page-container:has(.report-wrapper) .page-form {
+		grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+	}
+
+	.page-container:has(.report-wrapper) .page-form .check-filter-area:not([style*="display: none"]) {
+		grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+	}
+}

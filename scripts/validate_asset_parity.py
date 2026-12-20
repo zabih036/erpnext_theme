@@ -8,7 +8,7 @@ Runtime URLs, injection order and event behavior are independently tested.
 """
 
 from hashlib import sha1
-from theme_assets import PUBLIC
+from theme_assets import PUBLIC, late_styles
 
 PROTECTED = {
     "overlays/popups.css": "b66a0d4331b8decd856ae5e8a55b5eafeca6c7cc",
@@ -36,6 +36,8 @@ def part(path, start, end):
 
 def original_payload(name):
     """Restore original boundaries for moved sections before hashing."""
+    if name in late_styles.INDEXES:
+        return late_styles.bundle(PUBLIC, name)
     data = (PUBLIC / name).read_bytes()
     if name == "overlays/priority.css":
         return data + b"\n" + (PUBLIC / "forms/tabs.css").read_bytes() + b"\n"
@@ -57,7 +59,7 @@ def original_payload(name):
         filters = part("reports/filters.js", b"\t// Frappe DataTable", b"\ttheme.reportFilters =")
         imports = part(name, b"\tconst { repair_report_filter_row }", b"\tfunction refresh(")
         data = data.replace(imports, filters)
-        return data.replace(b"/core/search_filters.css?", b"/css/search_report_refinements.css?")
+        return data.replace(b"/core/search_filters.css?v=2", b"/css/search_report_refinements.css?v=1")
     return data
 
 

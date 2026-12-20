@@ -1,0 +1,46 @@
+/* Report result header/table: cleaner contrast, tighter geometry. */
+.page-container:has(.report-wrapper) .datatable,
+.page-container:has(.report-wrapper) .dt-scrollable {
+	border-color: var(--st-v4-border) !important;
+}
+
+.page-container:has(.report-wrapper) .dt-header,
+.page-container:has(.report-wrapper) .dt-row-header,
+.page-container:has(.report-wrapper) .dt-cell--header {
+	background: var(--st-v4-soft-blue) !important;
+	color: var(--st-v4-text) !important;
+}
+
+.page-container:has(.report-wrapper) .dt-row-header,
+.page-container:has(.report-wrapper) .dt-cell--header {
+	min-height: 40px !important;
+	border-color: var(--st-v4-border) !important;
+}
+
+.page-container:has(.report-wrapper) .dt-cell--header .dt-cell__content,
+.page-container:has(.report-wrapper) .dt-header .dt-cell__content {
+	padding-top: 10px !important;
+	padding-bottom: 9px !important;
+	color: var(--st-v4-text) !important;
+	font-size: 12.5px !important;
+	font-weight: 650 !important;
+	line-height: 1.25 !important;
+	letter-spacing: 0 !important;
+}
+
+.page-container:has(.report-wrapper) .dt-row-filter,
+.page-container:has(.report-wrapper) .dt-row-filter .dt-cell {
+	background: var(--st-v4-surface) !important;
+	border-color: var(--st-v4-border) !important;
+}
+
+.page-container:has(.report-wrapper) .dt-row-filter input,
+.page-container:has(.report-wrapper) .dt-filter {
+	height: 30px !important;
+	min-height: 30px !important;
+	border: 1px solid var(--st-v4-border) !important;
+	border-radius: 7px !important;
+	background: var(--st-v4-soft) !important;
+	box-shadow: none !important;
+	font-size: 12px !important;
+}

@@ -1,0 +1,57 @@
+/* =========================================================
+   5. RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 900px) {
+	.page-head .standard-items-section {
+		max-width: calc(100% - 72px) !important;
+	}
+
+	.page-head .btn,
+	.page-head .dropdown-toggle,
+	.page-head .actions-btn-group .btn,
+	.page-head .secondary-action,
+	.page-head .primary-action {
+		font-size: 12px !important;
+	}
+
+	.page-head .navbar-breadcrumbs,
+	.page-head .navbar-breadcrumbs li,
+	.page-head .navbar-breadcrumbs a,
+	.page-head .title-area {
+		font-size: 14px !important;
+	}
+
+	.page-head .navbar-breadcrumbs li:last-child,
+	.page-head .navbar-breadcrumbs li:last-child a,
+	.page-head .title-area .title-text {
+		font-size: 15px !important;
+	}
+}
+
+@media (max-width: 600px) {
+	.body-sidebar .sidebar-item,
+	.body-sidebar .sidebar-item a,
+	.body-sidebar .sidebar-item-label,
+	.body-sidebar .standard-sidebar-item,
+	.body-sidebar .desk-sidebar-item {
+		font-size: 13px !important;
+	}
+
+	.page-head .st-top-profile-button {
+		width: 32px !important;
+		height: 32px !important;
+		min-width: 32px !important;
+		min-height: 32px !important;
+	}
+
+	.page-head .st-top-profile-button .avatar,
+	.page-head .st-top-profile-button .avatar-frame,
+	.page-head .st-top-profile-button img,
+	.page-head .st-profile-fallback-avatar {
+		width: 28px !important;
+		height: 28px !important;
+		min-width: 28px !important;
+		min-height: 28px !important;
+	}
+}

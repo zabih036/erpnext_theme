@@ -1,0 +1,8 @@
+.form-footer {
+	padding: 8px 6px 16px !important;
+}
+
+.form-footer .after-save {
+	padding: 13px 12px 11px !important;
+	border-radius: 9px !important;
+}

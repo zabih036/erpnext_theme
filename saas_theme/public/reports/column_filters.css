@@ -1,0 +1,104 @@
+/* Query/Script Report table */
+#page-query-report .report-wrapper .datatable {
+	border: 1px solid #dbe3ed !important;
+	border-radius: 12px !important;
+	background: #ffffff !important;
+	box-shadow: 0 4px 14px rgba(15, 23, 42, .05) !important;
+	overflow: hidden !important;
+}
+
+#page-query-report .report-wrapper .dt-row-header,
+#page-query-report .report-wrapper .dt-row-header .dt-cell,
+#page-query-report .report-wrapper .dt-cell--header {
+	height: 44px !important;
+	min-height: 44px !important;
+	background: #eef3f8 !important;
+	border-color: #dbe3ed !important;
+}
+
+#page-query-report .report-wrapper .dt-row-header .dt-cell__content,
+#page-query-report .report-wrapper .dt-cell--header .dt-cell__content {
+	display: flex !important;
+	align-items: center !important;
+	height: 44px !important;
+	min-height: 44px !important;
+	padding: 0 12px !important;
+	color: #14213d !important;
+	font-size: 13.5px !important;
+	font-weight: 650 !important;
+	line-height: 1.2 !important;
+	white-space: nowrap !important;
+	overflow: hidden !important;
+	text-overflow: ellipsis !important;
+}
+
+#page-query-report .report-wrapper .dt-row-filter,
+#page-query-report .report-wrapper .dt-row-filter > .dt-cell {
+	height: 44px !important;
+	min-height: 44px !important;
+	background: #ffffff !important;
+	border-color: #dbe3ed !important;
+	box-sizing: border-box !important;
+}
+
+/* A DataTable .dt-cell is sized by its .dt-cell__content--col-N child.
+   Earlier report-shell CSS added 7px side padding to each *outer* filter cell,
+   causing cumulative drift from the header/data columns. */
+#page-query-report .report-wrapper .dt-row-filter > .dt-cell {
+	padding: 0 !important;
+}
+
+#page-query-report .report-wrapper .dt-row-filter .dt-cell__content {
+	display: flex !important;
+	align-items: center !important;
+	height: 44px !important;
+	min-height: 44px !important;
+	margin: 0 !important;
+	padding: 5px 7px !important;
+	box-sizing: border-box !important;
+	overflow: hidden !important;
+}
+
+#page-query-report .report-wrapper .dt-row-filter input.dt-filter,
+#page-query-report .report-wrapper .dt-row-filter input.dt-input,
+#page-query-report .report-wrapper .dt-row-filter input {
+	display: block !important;
+	flex: 1 1 0 !important;
+	width: 100% !important;
+	min-width: 0 !important;
+	max-width: 100% !important;
+	height: 32px !important;
+	min-height: 32px !important;
+	margin: 0 !important;
+	padding: 5px 9px !important;
+	border: 1px solid #d7e0eb !important;
+	border-radius: 6px !important;
+	background: #f8fafc !important;
+	color: #14213d !important;
+	box-shadow: none !important;
+	font-size: 13px !important;
+	font-weight: 500 !important;
+	line-height: 1.2 !important;
+	box-sizing: border-box !important;
+	outline: none !important;
+}
+
+#page-query-report .report-wrapper .dt-row-filter input::placeholder {
+	color: #98a2b3 !important;
+	opacity: 1 !important;
+}
+
+#page-query-report .report-wrapper .dt-row-filter input:focus {
+	border-color: #064adb !important;
+	background: #ffffff !important;
+	box-shadow: 0 0 0 2px rgba(6, 74, 219, .10) !important;
+}
+
+#page-query-report .report-wrapper .dt-row-filter .st-v62-filter-utility input {
+	display: none !important;
+}
+
+#page-query-report .report-wrapper .dt-row:not(.dt-row-header):not(.dt-row-filter) .dt-cell__content {
+	font-size: 13.5px !important;
+	line-height: 1.35 !important;
+}

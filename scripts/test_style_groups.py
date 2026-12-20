@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from theme_assets import PREFIX, PUBLIC, assets, theme_hooks
+from theme_assets import PREFIX, PUBLIC, assets, late_styles, theme_hooks
 
 
 def relative(url):
@@ -72,7 +72,8 @@ def check_build(root, linked):
 
 
 assert theme_hooks()["after_build"] == "saas_theme.assets.build_stylesheets"
-for group in assets.STYLE_GROUPS.values():
+late_groups = [[path for path, _ in late_styles.imports(PUBLIC, index)] for index in late_styles.INDEXES]
+for group in [*assets.STYLE_GROUPS.values(), *late_groups]:
     if len(group) == 1:
         continue
     for file in group:

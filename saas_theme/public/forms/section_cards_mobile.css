@@ -1,0 +1,8 @@
+.form-layout.st-section-card-form > .form-page {
+	padding: 8px 6px 12px !important;
+}
+
+.form-layout.st-section-card-form > .form-page > .form-section > .section-body {
+	padding-left: 9px !important;
+	padding-right: 9px !important;
+}

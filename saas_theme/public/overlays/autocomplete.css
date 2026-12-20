@@ -1,0 +1,64 @@
+/* =========================================================
+   DROPDOWN LAYERING
+   Frappe's Link / Autocomplete fields use Awesomplete. Several polished
+   theme cards intentionally clip their contents for rounded corners, which
+   can hide the suggestion menu behind the next section or a child table.
+
+   Only lift/unwrap the relevant ancestors while an Awesomplete menu is open.
+   This preserves the normal card clipping when no dropdown is active.
+   ========================================================= */
+.form-page .form-tabs-list,
+.std-form-layout .form-tabs-list,
+.form-tabs-list {
+	position: relative !important;
+	z-index: 1 !important;
+}
+
+.form-page .awesomplete {
+	position: relative !important;
+	z-index: 5100 !important;
+}
+
+.form-page .awesomplete > ul {
+	z-index: 5200 !important;
+	box-shadow: 0 16px 34px rgba(15, 23, 42, .14), 0 4px 12px rgba(15, 23, 42, .07) !important;
+}
+
+/* Modern browsers used by Frappe support :has(); scope overflow changes only
+   to the branch that currently contains an open suggestion list. */
+.form-page .form-layout:has(.awesomplete > ul:not([hidden])),
+.form-page .form-section:has(.awesomplete > ul:not([hidden])),
+.form-page .section-body:has(.awesomplete > ul:not([hidden])),
+.form-page .form-column:has(.awesomplete > ul:not([hidden])),
+.form-page .frappe-control:has(.awesomplete > ul:not([hidden])),
+.form-page .control-input-wrapper:has(.awesomplete > ul:not([hidden])),
+.form-page .form-grid:has(.awesomplete > ul:not([hidden])),
+.form-page .grid-body:has(.awesomplete > ul:not([hidden])),
+.form-page .grid-row:has(.awesomplete > ul:not([hidden])),
+.form-page .data-row:has(.awesomplete > ul:not([hidden])) {
+	overflow: visible !important;
+}
+
+.form-page .form-section:has(.awesomplete > ul:not([hidden])),
+.form-page .form-column:has(.awesomplete > ul:not([hidden])),
+.form-page .frappe-control:has(.awesomplete > ul:not([hidden])),
+.form-page .form-grid:has(.awesomplete > ul:not([hidden])),
+.form-page .grid-row:has(.awesomplete > ul:not([hidden])) {
+	position: relative !important;
+	z-index: 5000 !important;
+}
+
+/* A child-table card normally uses overflow:hidden for its rounded outline.
+   While suggestions are open, let that menu escape the card instead of being
+   cut off; the normal overflow rule resumes immediately when the menu closes. */
+.form-layout .frappe-control[data-fieldtype="Table"] .form-grid:has(.awesomplete > ul:not([hidden])),
+.form-layout .frappe-control[data-fieldtype="Table MultiSelect"] .form-grid:has(.awesomplete > ul:not([hidden])) {
+	overflow: visible !important;
+	z-index: 5000 !important;
+}
+
+[data-theme="dark"] .form-page .awesomplete > ul {
+	border-color: #334155 !important;
+	background: #111827 !important;
+	box-shadow: 0 18px 40px rgba(0, 0, 0, .34) !important;
+}

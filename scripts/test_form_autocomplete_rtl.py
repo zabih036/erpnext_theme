@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FORM = ROOT / "saas_theme/public/inputs/autocomplete.css"
 RTL = ROOT / "saas_theme/public/navigation/rtl.css"
-CARD = ROOT / "saas_theme/public/core/stability.css"
+CARD = ROOT / "saas_theme/public/forms/section_cards.css"
 NAV = ROOT / "saas_theme/public/navigation/navbar.css"
 SHELL = ROOT / "saas_theme/public/navigation/mobile.js"
 HOOKS = ROOT / "saas_theme/hooks.py"

@@ -4,6 +4,8 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from saas_theme import late_styles
+
 PUBLIC = Path(__file__).parent / "public"
 
 # Group only contiguous sources. Their order, including mobile and RTL rules,
@@ -186,6 +188,22 @@ def desk_styles():
 	return urls
 
 
+def desk_script(path):
+	"""Fall back to the original loader if any of its generated dependencies is stale."""
+	if path != late_styles.LOADER:
+		return asset_url(path)
+	built = late_styles.OUTPUTS[path]
+	if (PUBLIC / built).is_file():
+		try:
+			files = late_styles.outputs(PUBLIC, asset_url)
+			if all((PUBLIC / name).read_bytes() == data for name, data in files.items()):
+				return asset_url(built, files[built])
+		except FileNotFoundError:
+			# A concurrent Bench rebuild can temporarily remove dist.
+			pass
+	return asset_url(path)
+
+
 def _write_changed(output, content):
 	if output.is_file() and output.read_bytes() == content:
 		return
@@ -207,6 +225,9 @@ def write_stylesheets(served=None):
 			content = group_content(paths)
 			for root in roots:
 				_write_changed(root / group_path(name), content)
+	for path, content in late_styles.outputs(PUBLIC, asset_url).items():
+		for root in roots:
+			_write_changed(root / path, content)
 
 
 def build_stylesheets():

@@ -1,0 +1,9 @@
+.page-container:has(.report-wrapper) .page-form {
+	grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+	margin-left: 8px !important;
+	margin-right: 8px !important;
+}
+
+.page-container:has(.report-wrapper) .page-form .check-filter-area:not([style*="display: none"]) {
+	grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}

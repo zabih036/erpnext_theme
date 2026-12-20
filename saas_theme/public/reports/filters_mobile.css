@@ -1,0 +1,9 @@
+.page-container:has(.report-wrapper) .page-form {
+	grid-template-columns: 1fr !important;
+	padding: 10px !important;
+	gap: 8px !important;
+}
+
+.page-container:has(.report-wrapper) .page-form .check-filter-area:not([style*="display: none"]) {
+	grid-template-columns: 1fr !important;
+}

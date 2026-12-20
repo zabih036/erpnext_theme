@@ -1,0 +1,5 @@
+@media (max-width: 980px) {
+	.page-head .st-v62-search-results {
+		display: none !important;
+	}
+}

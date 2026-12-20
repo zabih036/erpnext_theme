@@ -1,0 +1,106 @@
+/* =========================================================
+   2. PAGE HEADER — NEVER LOSE PROFILE / UTILITIES
+   ========================================================= */
+
+.page-head .page-head-content {
+	display: flex !important;
+	align-items: center !important;
+	flex-wrap: nowrap !important;
+	width: 100% !important;
+	gap: 6px !important;
+}
+
+.page-head .page-title {
+	flex: 1 1 0 !important;
+	min-width: 0 !important;
+	max-width: none !important;
+	overflow: hidden !important;
+}
+
+.page-head .standard-items-section {
+	display: flex !important;
+	align-items: center !important;
+	justify-content: flex-end !important;
+	flex: 0 0 auto !important;
+	min-width: 0 !important;
+	max-width: calc(100% - 120px) !important;
+	margin-left: auto !important;
+	gap: 4px !important;
+	overflow: visible !important;
+}
+
+.page-head .page-actions,
+.page-head .standard-actions,
+.page-head .custom-actions,
+.page-head .custom-mobile-actions {
+	min-width: 0 !important;
+	flex: 0 1 auto !important;
+	gap: 4px !important;
+}
+
+.page-head .st-page-utility-actions {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: flex-end !important;
+	flex: 0 0 auto !important;
+	order: 999 !important;
+	min-width: max-content !important;
+	margin-left: 4px !important;
+	gap: 3px !important;
+	visibility: visible !important;
+	opacity: 1 !important;
+	overflow: visible !important;
+}
+
+.page-head .st-top-profile,
+.page-head .st-top-profile-button,
+.page-head .st-top-notification,
+.page-head .st-top-search,
+.page-head #small-search-button {
+	display: inline-flex !important;
+	visibility: visible !important;
+	opacity: 1 !important;
+	flex: 0 0 auto !important;
+}
+
+.page-head .st-top-profile {
+	position: relative !important;
+	z-index: 3 !important;
+}
+
+.page-head .st-top-profile-button {
+	width: 34px !important;
+	height: 34px !important;
+	min-width: 34px !important;
+	min-height: 34px !important;
+	padding: 0 !important;
+	border-radius: 50% !important;
+	overflow: visible !important;
+}
+
+.page-head .st-top-profile-button .avatar,
+.page-head .st-top-profile-button .avatar-frame,
+.page-head .st-top-profile-button img,
+.page-head .st-profile-fallback-avatar {
+	width: 30px !important;
+	height: 30px !important;
+	min-width: 30px !important;
+	min-height: 30px !important;
+	border-radius: 50% !important;
+}
+
+.page-head .st-profile-fallback-avatar {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	background: #CFF5DD !important;
+	color: #087443 !important;
+	font-size: 12px !important;
+	font-weight: 700 !important;
+	line-height: 1 !important;
+}
+
+[data-theme="dark"] .page-head .st-profile-fallback-avatar {
+	background: #164E3B !important;
+	color: #A7F3D0 !important;
+}

@@ -1,0 +1,103 @@
+/* =========================================================
+   3. QUERY / SCRIPT REPORT FILTERS
+   Inputs and checks share one calm, aligned filter card.
+   ========================================================= */
+
+.page-container:has(.report-wrapper) .page-form {
+	margin: 12px 14px 14px !important;
+	padding: 14px !important;
+	display: grid !important;
+	grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+	gap: 10px 14px !important;
+	align-items: end !important;
+	border: 1px solid var(--st-v3-border) !important;
+	border-radius: 12px !important;
+	background: var(--st-v3-surface) !important;
+	box-shadow: var(--st-v3-shadow-sm) !important;
+}
+
+.page-container:has(.report-wrapper) .page-form > .frappe-control,
+.page-container:has(.report-wrapper) .page-form > .form-group {
+	width: 100% !important;
+	min-width: 0 !important;
+	max-width: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	float: none !important;
+}
+
+.page-container:has(.report-wrapper) .page-form .input-max-width,
+.page-container:has(.report-wrapper) .page-form .control-input,
+.page-container:has(.report-wrapper) .page-form .control-value,
+.page-container:has(.report-wrapper) .page-form .form-control,
+.page-container:has(.report-wrapper) .page-form .input-with-feedback,
+.page-container:has(.report-wrapper) .page-form .like-disabled-input {
+	width: 100% !important;
+	max-width: none !important;
+	min-width: 0 !important;
+}
+
+.page-container:has(.report-wrapper) .page-form .form-control,
+.page-container:has(.report-wrapper) .page-form .input-with-feedback,
+.page-container:has(.report-wrapper) .page-form .like-disabled-input {
+	height: 38px !important;
+	min-height: 38px !important;
+	padding: 8px 11px !important;
+	border: 1px solid var(--st-v3-border) !important;
+	border-radius: 9px !important;
+	background: var(--st-v3-soft) !important;
+	color: var(--st-v3-text) !important;
+	font-size: 12.75px !important;
+	font-weight: 520 !important;
+	box-shadow: none !important;
+}
+
+.page-container:has(.report-wrapper) .page-form .form-control:focus,
+.page-container:has(.report-wrapper) .page-form .input-with-feedback:focus {
+	border-color: var(--st-v3-primary) !important;
+	background: var(--st-v3-surface) !important;
+	box-shadow: var(--st-v3-focus) !important;
+	outline: none !important;
+}
+
+.page-container:has(.report-wrapper) .page-form .check-filter-area[style*="display: none"] {
+	display: none !important;
+}
+
+.page-container:has(.report-wrapper) .page-form .check-filter-area:not([style*="display: none"]) {
+	grid-column: 1 / -1 !important;
+	display: grid !important;
+	grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+	gap: 4px 16px !important;
+	margin: 2px 0 0 !important;
+	padding: 10px 0 0 !important;
+	border: 0 !important;
+	border-top: 1px solid var(--st-v3-border) !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+}
+
+.page-container:has(.report-wrapper) .check-filter-area .frappe-control,
+.page-container:has(.report-wrapper) .check-filter-area .checkbox {
+	width: 100% !important;
+	min-width: 0 !important;
+	max-width: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.page-container:has(.report-wrapper) .check-filter-area .checkbox > label {
+	width: 100% !important;
+	min-height: 30px !important;
+	padding: 3px 2px !important;
+	border: 0 !important;
+	border-radius: 6px !important;
+	background: transparent !important;
+	font-size: 12.5px !important;
+	font-weight: 500 !important;
+	white-space: normal !important;
+}
+
+.page-container:has(.report-wrapper) .check-filter-area .checkbox > label:hover {
+	background: var(--st-v3-hover) !important;
+}
