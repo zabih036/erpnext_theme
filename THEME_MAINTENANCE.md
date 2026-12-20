@@ -36,6 +36,11 @@ Use the feature's active card or control styles for routine visual work.
 
 - For section arrows after a currency change, see [forms/collapsible.css](saas_theme/public/forms/collapsible.css). Frappe replaces the contents of the heading when it updates the label. The fallback follows the native collapsed class and yields to the native indicator.
 - For alignment in any DocType or Quick Entry dialog, edit [forms/fields.css](saas_theme/public/forms/fields.css). [forms/fields.js](saas_theme/public/forms/fields.js) counts fields in the longest column using the shared Desk observer. CSS pairs label and value rows when supported. Avoid route and field-name filters. Keep expanded child row layout in `grids/` and preserve hidden controls.
+- For Stock Entry movement columns, BOM Exploded Items, or keyboard access to
+  the row pencil, start in [grids/rows.css](saas_theme/public/grids/rows.css)
+  and [grids/selection.js](saas_theme/public/grids/selection.js). Compact
+  widths do not alter field order, visibility, or saved GridView settings.
+  Pinned columns and the Full Widths option retain native sizing.
 - For a wider Stock Ledger header, inspect [reports/columns.js](saas_theme/public/reports/columns.js). For header colors or row typography, edit [reports/datatable.css](saas_theme/public/reports/datatable.css).
 - For an RTL Link icon covering text, start in [inputs/rtl_links.css](saas_theme/public/inputs/rtl_links.css). Check the standard form and the expanded child row separately.
 - For the Buying workspace KPI, edit [workspaces/cards.css](saas_theme/public/workspaces/cards.css). The Dashboard View and custom Home KPI each have independent card files.
