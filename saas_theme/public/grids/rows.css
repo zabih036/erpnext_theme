@@ -403,3 +403,82 @@
 	background: var(--st-ga-soft) !important;
 	color: var(--st-ga-primary) !important;
 }
+
+/* Keep the native pencil visible when tabbing to it, including dark mode. */
+.form-grid .grid-row .btn-open-row[data-st-row-action]:focus-visible {
+	outline: 2px solid var(--st-ga-primary, #2863d6) !important;
+	outline-offset: 2px !important;
+	background: var(--st-ga-soft, #edf3fd) !important;
+	color: var(--st-ga-primary, #2863d6) !important;
+}
+
+/* Widths are a presentation profile for these two grids, not DocField or
+   GridView edits. Field order, visibility and native scrolling stay intact. */
+.form-grid-container[data-st-column-profile] {
+	container: st-transaction-grid / inline-size;
+	min-inline-size: 0;
+}
+
+/* Frappe may restore an inline min-width after closing a row on a phone.
+   Keep overflow in these grid viewports instead of on the whole page. */
+.form-grid-container[data-st-column-profile] > .form-grid {
+	min-inline-size: 0 !important;
+}
+
+.form-grid-container > .st-grid-density-toggle {
+	display: none;
+}
+
+@container st-transaction-grid (width <= 850px) {
+	.form-grid-container[data-st-column-profile] > .st-grid-density-toggle {
+		display: block;
+		margin-block: 0 6px;
+		margin-inline: auto 0;
+		min-block-size: 28px;
+	}
+
+	.form-grid-container[data-st-column-profile]:not([data-st-full-widths]) > .form-grid > .grid-heading-row {
+		height: auto !important;
+		min-height: 42px !important;
+	}
+
+	.form-grid-container[data-st-column-profile]:not([data-st-full-widths]) > .form-grid > .grid-heading-row .grid-static-col {
+		height: auto !important;
+		padding-block: 6px !important;
+	}
+
+	.form-grid-container[data-st-column-profile]:not([data-st-full-widths]) > .form-grid > .grid-heading-row .grid-static-col :is(.static-area, .static-area .ellipsis) {
+		overflow: visible !important;
+		white-space: normal !important;
+		overflow-wrap: anywhere;
+	}
+
+	:where(.form-grid-container[data-st-column-profile="stock-movements"]:not([data-st-full-widths])) > .form-grid > :is(.grid-heading-row, .grid-body)
+		.data-row > .grid-static-col:not(.form-in-grid *):is([data-fieldname="s_warehouse"], [data-fieldname="t_warehouse"]) { --st-fit-column: 94px; }
+	:where(.form-grid-container[data-st-column-profile="stock-movements"]:not([data-st-full-widths])) > .form-grid > :is(.grid-heading-row, .grid-body)
+		.data-row > .grid-static-col:not(.form-in-grid *)[data-fieldname="item_code"] { --st-fit-column: 135px; }
+	:where(.form-grid-container[data-st-column-profile="stock-movements"]:not([data-st-full-widths])) > .form-grid > :is(.grid-heading-row, .grid-body)
+		.data-row > .grid-static-col:not(.form-in-grid *):is([data-fieldname="qty"], [data-fieldname="uom"]) { --st-fit-column: 64px; }
+	:where(.form-grid-container[data-st-column-profile="stock-movements"]:not([data-st-full-widths])) > .form-grid > :is(.grid-heading-row, .grid-body)
+		.data-row > .grid-static-col:not(.form-in-grid *):is([data-fieldname="amount"], [data-fieldname="valuation_rate"]) { --st-fit-column: 84px; }
+
+	:where(.form-grid-container[data-st-column-profile="bom-exploded"]:not([data-st-full-widths])) > .form-grid > :is(.grid-heading-row, .grid-body)
+		.data-row > .grid-static-col:not(.form-in-grid *):is([data-fieldname="item_code"], [data-fieldname="item_name"], [data-fieldname="qty_consumed_per_unit"]) { --st-fit-column: 106px; }
+	:where(.form-grid-container[data-st-column-profile="bom-exploded"]:not([data-st-full-widths])) > .form-grid > :is(.grid-heading-row, .grid-body)
+		.data-row > .grid-static-col:not(.form-in-grid *)[data-fieldname="description"] { --st-fit-column: 128px; }
+	:where(.form-grid-container[data-st-column-profile="bom-exploded"]:not([data-st-full-widths])) > .form-grid > :is(.grid-heading-row, .grid-body)
+		.data-row > .grid-static-col:not(.form-in-grid *):is([data-fieldname="stock_qty"], [data-fieldname="rate"]) { --st-fit-column: 80px; }
+
+	.form-grid-container[data-st-column-profile="stock-movements"]:not([data-st-full-widths]) > .form-grid > :is(.grid-heading-row, .grid-body)
+		.data-row > .grid-static-col:not(.form-in-grid *):is([data-fieldname="s_warehouse"], [data-fieldname="t_warehouse"], [data-fieldname="item_code"],
+			[data-fieldname="qty"], [data-fieldname="uom"], [data-fieldname="amount"], [data-fieldname="valuation_rate"]),
+	.form-grid-container[data-st-column-profile="bom-exploded"]:not([data-st-full-widths]) > .form-grid > :is(.grid-heading-row, .grid-body)
+		.data-row > .grid-static-col:not(.form-in-grid *):is([data-fieldname="item_code"], [data-fieldname="item_name"], [data-fieldname="description"],
+			[data-fieldname="stock_qty"], [data-fieldname="rate"], [data-fieldname="qty_consumed_per_unit"]) {
+		box-sizing: border-box !important;
+		inline-size: var(--st-fit-column) !important;
+		min-inline-size: var(--st-fit-column) !important;
+		max-inline-size: var(--st-fit-column) !important;
+		flex: 0 0 var(--st-fit-column) !important;
+	}
+}
