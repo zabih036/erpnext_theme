@@ -17,7 +17,7 @@
 	if (!document.getElementById(scriptId)) {
 		const script = document.createElement("script");
 		script.id = scriptId;
-		script.src = "/assets/saas_theme/grids/inline_link.js?v=5";
+		script.src = "/assets/saas_theme/grids/inline_link.js?v=6";
 		script.async = false;
 		document.head.appendChild(script);
 	}
