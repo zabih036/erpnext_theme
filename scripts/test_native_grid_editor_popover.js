@@ -109,7 +109,17 @@ assert.ok(editor.owner.classList.contains("st-v7-grid-owner"));
 vm.runInNewContext(functions+"\nscanEditors();", {...context,editor});
 assert.equal(editor.calls,1,"Repeated DOM observer passes must not re-open editor");
 
-currentModals=[{querySelector(){return null;}}];
+const ownerDialog=new FakeElement();
+ownerDialog.querySelector=()=>null;
+ownerDialog.contains=node=>node===editor.owner;
+currentModals=[ownerDialog];
+vm.runInNewContext(functions+"\nsyncModalLayers();", {...context,editor});
+assert.equal(editor.open,true,"A grid inside the foreground modal stays visible");
+
+const selectorDialog=new FakeElement();
+selectorDialog.querySelector=()=>null;
+selectorDialog.contains=()=>false;
+currentModals=[ownerDialog,selectorDialog];
 vm.runInNewContext(functions+"\nsyncModalLayers();", {...context,editor});
 assert.equal(editor.open,false,"Advanced Search modal outranks editor popover");
 assert.equal(editor.style.getPropertyValue("visibility"),"hidden");
@@ -117,7 +127,7 @@ assert.equal(editor.hideCalls,1);
 vm.runInNewContext(functions+"\nscanEditors();", {...context,editor});
 assert.equal(context.editorPortals.size,1,"Temporary dialog must not tear down the open row");
 
-currentModals=[];
+currentModals=[ownerDialog];
 vm.runInNewContext(functions+"\nsyncModalLayers();", {...context,editor});
 assert.equal(editor.open,true,"Editor reopens when Link Selector dialog closes");
 assert.equal(editor.calls,2);

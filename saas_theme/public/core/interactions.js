@@ -117,6 +117,8 @@
 	document.addEventListener("awesomplete-close", () => setTimeout(scheduleScan, 0), true);
 	window.addEventListener("resize", () => { repositionGridPopups(); syncTabsAtTop(); }, { passive: true });
 	window.addEventListener("scroll", repositionGridPopups, { passive: true, capture: true });
+	window.visualViewport?.addEventListener("resize", repositionGridPopups, { passive: true });
+	window.visualViewport?.addEventListener("scroll", repositionGridPopups, { passive: true });
 
 	if (window.jQuery) {
 		journalEntry.bind(scheduleScan);

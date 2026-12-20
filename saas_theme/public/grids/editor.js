@@ -165,10 +165,22 @@
 		// Hide only the expanded row's top-layer presentation while a real
 		// dialog is active, so native Link Selector / Advanced Search remains
 		// clickable; restore it after that dialog is dismissed.
-		const dialogOpen = modals.some((modal) => !modal.querySelector(".navbar-modal-wrapper"));
+		let topDialog, topZ = -Infinity;
+		for (const modal of modals) {
+			if (modal.querySelector(".navbar-modal-wrapper")) continue;
+			const z = Number(window.getComputedStyle(modal).zIndex) || 0;
+			if (z >= topZ) {
+				topDialog = modal;
+				topZ = z;
+			}
+		}
 		for (const [editor, meta] of editorPortals) {
 			if (!meta.popover || !editor.isConnected) continue;
-			if (dialogOpen) {
+			// The dialog containing this grid owns its editor. Only a
+			// different foreground dialog should cover the grid popover.
+			const ownerDialog = meta.owner?.closest(".modal");
+			const ownerClosed = ownerDialog && !ownerDialog.classList.contains("show");
+			if (ownerClosed || (topDialog && !topDialog.contains(meta.owner))) {
 				if (editor.matches(":popover-open")) editor.hidePopover();
 				editor.style.setProperty("visibility", "hidden", "important");
 			} else if (meta.owner?.classList.contains("grid-row-open")) {
@@ -217,23 +229,50 @@
 		["position", "top", "left", "right", "bottom", "width", "min-width", "max-width", "max-height", "transform", "translate", "margin"].forEach((property) => list.style.removeProperty(property));
 	}
 
+	// Frappe can briefly expose a narrow picker input. Use the larger
+	// visible control/cell when present, without moving the native input.
+	function inlineAnchorRect(input) {
+		for (const selector of [".control-input-wrapper", ".frappe-control", ".grid-field", ".grid-static-col"]) {
+			const rect = input.closest(selector)?.getBoundingClientRect();
+			if (rect && rect.width >= 160 && rect.height > 0 && rect.height < 140) return rect;
+		}
+		return input.getBoundingClientRect();
+	}
+
 	function positionGridPopup(list, meta) {
 		const input = meta?.input;
 		if (!input?.isConnected || !listIsOpen(list)) return;
-		const rect = input.getBoundingClientRect();
+		const rect = inlineAnchorRect(input);
 		if (!rect.width || !rect.height) return;
-		const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-		const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
+
+		const layoutHeight = document.documentElement.clientHeight || window.innerHeight;
+		const view = window.visualViewport;
+		const x = view?.offsetLeft || 0, y = view?.offsetTop || 0;
+		const viewportWidth = view?.width || document.documentElement.clientWidth || window.innerWidth;
+		const viewportHeight = view?.height || layoutHeight;
 		const gap = 5;
 		const edge = 10;
-		const width = Math.max(1, Math.round(rect.width));
-		const left = Math.max(edge, Math.min(Math.round(rect.left), viewportWidth - width - edge));
-		const maxHeight = Math.min(300, Math.max(100, Math.floor(viewportHeight - rect.bottom - gap - edge)));
+		const width = Math.max(1, Math.min(Math.max(180, Math.round(rect.width)), viewportWidth - 2 * edge));
+		const rtl = window.getComputedStyle(input).direction === "rtl";
+		const left = Math.max(x + edge, Math.min(Math.round(rtl ? rect.right - width : rect.left), x + viewportWidth - width - edge));
+
+		// Fixed coordinates are relative to the layout viewport. The visual
+		// viewport is the part still visible after zoom or the phone keyboard.
+		const firstY = y + edge;
+		const lastY = Math.max(firstY, y + viewportHeight - edge);
+		const clampY = value => Math.max(firstY, Math.min(value, lastY));
+		const belowTop = clampY(Math.round(rect.bottom + gap));
+		const aboveBottom = clampY(Math.round(rect.top - gap));
+		const below = lastY - belowTop;
+		const above = aboveBottom - firstY;
+		const flip = below < Math.min(list.scrollHeight || 150, 150) && above > below;
+		const maxHeight = Math.max(0, Math.min(300, Math.floor(flip ? above : below)));
+
 		setImportant(list, "position", "fixed");
-		setImportant(list, "top", `${Math.round(rect.bottom + gap)}px`);
+		setImportant(list, "top", flip ? "auto" : `${belowTop}px`);
 		setImportant(list, "left", `${left}px`);
 		setImportant(list, "right", "auto");
-		setImportant(list, "bottom", "auto");
+		setImportant(list, "bottom", flip ? `${layoutHeight - aboveBottom}px` : "auto");
 		setImportant(list, "width", `${width}px`);
 		setImportant(list, "min-width", `${width}px`);
 		setImportant(list, "max-width", `${width}px`);
@@ -297,6 +336,7 @@
 	}
 
 	theme.gridEditor = {
+		ownsInlinePopupGeometry: true,
 		patchLinkSelector, scanEditors, restoreAllEditors, syncModalLayers,
 		isInlineGridInput, scanGridPopups, repositionGridPopups, restoreAllGridPopups,
 	};

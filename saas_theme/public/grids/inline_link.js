@@ -64,6 +64,10 @@
 	function correctGeometry() {
 		frame = 0;
 
+		// Keep compatibility with older editor builds, but never overwrite
+		// the visible-viewport placement from the current grid owner.
+		if (window.saas_theme?.gridEditor?.ownsInlinePopupGeometry) return;
+
 		const input = document.activeElement;
 		if (!isActiveInlineLink(input)) return;
 

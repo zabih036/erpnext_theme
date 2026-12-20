@@ -2,7 +2,7 @@
 """Check the protected Phase 3/4 payloads against Git blobs from main (1a2bf91).
 
 Whole bundle hashes include the original ordered blocks and separators.
-Rebaseline only the audited grid scroll, form tabs and report label payloads.
+Rebaseline only the audited grid scroll, form tabs, inline Link compatibility and report label payloads.
 The control stylesheet includes the cache correction already on main.
 Runtime URLs, injection order and event behavior are independently tested.
 """
@@ -23,7 +23,7 @@ PROTECTED = {
     "core/search_filters.css": "1df7506690a3216642dd4aa2029120a35043fa84",
     "navigation/search_results.js": "78e2fd7f965ede4bd6d06c6426626f6c4174ffe2",
     "grids/inline_link.css": "be981b6831b2465fe835ab8387d52bdcab63b48e",
-    "grids/inline_link.js": "6801d1249978c4d1ea088421e521639b64f2ab03",
+    "grids/inline_link.js": "f33bd77b0b6df8280bd0dd3ff4a13dff4317279e",
     "grids/editor_sections.css": "6b8abe5ebb533adf03047bea0b1ee55abc806d4b",
     "overlays/priority.css": "d6115f063b3b344168369cea15a107107e8bb245",
 }

@@ -18,7 +18,7 @@ LATE_LOADERS = {
         "navigation/inline_search.js?v=1",
         "navigation/search_results.js?v=2",
     ],
-    "grids/inline_link_loader.js": ["grids/inline_link.css?v=5", "grids/inline_link.js?v=5"],
+    "grids/inline_link_loader.js": ["grids/inline_link.css?v=5", "grids/inline_link.js?v=6"],
     # The existing-link and new-link branches must agree.
     "navigation/search_results.js": ["core/search_filters.css?v=2", "core/search_filters.css?v=2"],
     # Move the hook link to the end, inserting it only if missing.
