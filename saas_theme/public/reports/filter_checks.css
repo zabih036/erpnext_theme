@@ -1,0 +1,73 @@
+/* =========================================================
+   3. REPORT FILTERS — RELIABLE NATIVE CHECKBOXES
+   ========================================================= */
+
+/* Undo custom checkbox painting. Native browser/Frappe rendering is reliable,
+   while accent-color gives us the theme color without breaking checked state. */
+.page-container:has(.report-wrapper) .frappe-control[data-fieldtype="Check"] .checkbox,
+.page-container:has(.report-wrapper) .frappe-control[data-fieldtype="Check"] .checkbox > label {
+	margin: 0 !important;
+}
+
+.page-container:has(.report-wrapper) .frappe-control[data-fieldtype="Check"] .checkbox > label {
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 8px !important;
+	min-height: 28px !important;
+	padding: 2px 1px !important;
+	font-size: 12.5px !important;
+	font-weight: 500 !important;
+	line-height: 1.35 !important;
+	cursor: pointer !important;
+}
+
+.page-container:has(.report-wrapper) .frappe-control[data-fieldtype="Check"] .input-area {
+	width: 16px !important;
+	height: 16px !important;
+	min-width: 16px !important;
+	min-height: 16px !important;
+	flex: 0 0 16px !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.page-container:has(.report-wrapper) .frappe-control[data-fieldtype="Check"] input[type="checkbox"] {
+	-webkit-appearance: checkbox !important;
+	appearance: auto !important;
+	accent-color: var(--st-v4-primary) !important;
+	width: 16px !important;
+	height: 16px !important;
+	min-width: 16px !important;
+	min-height: 16px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: initial !important;
+	border-radius: 4px !important;
+	background: initial !important;
+	background-image: none !important;
+	box-shadow: none !important;
+	cursor: pointer !important;
+}
+
+.page-container:has(.report-wrapper) .frappe-control[data-fieldtype="Check"] input[type="checkbox"]:focus-visible {
+	outline: 2px solid color-mix(in srgb, var(--st-v4-primary) 32%, transparent) !important;
+	outline-offset: 2px !important;
+	box-shadow: none !important;
+}
+
+/* Cleaner report filter card. */
+.page-container:has(.report-wrapper) .page-form {
+	border: 1px solid var(--st-v4-border) !important;
+	border-radius: 12px !important;
+	background: var(--st-v4-surface) !important;
+	box-shadow: var(--st-v4-shadow-sm) !important;
+}
+
+.page-container:has(.report-wrapper) .page-form .check-filter-area:not([style*="display: none"]) {
+	padding-top: 9px !important;
+	border-top: 1px solid var(--st-v4-border) !important;
+	gap: 5px 14px !important;
+}

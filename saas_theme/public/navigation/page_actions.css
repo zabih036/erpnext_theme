@@ -1,0 +1,111 @@
+/* =========================================================
+   1. PAGE HEADER
+   Keep the title compact and preserve the right-side utility cluster.
+   ========================================================= */
+
+.page-head .sidebar-toggle-btn.navbar-brand {
+	display: none !important;
+}
+
+.page-head .page-title .title-area > .more-button {
+	display: none !important;
+}
+
+.page-head > .container,
+.page-head .page-head-content.container,
+.page-head .container-fluid {
+	width: 100% !important;
+	max-width: none !important;
+	padding-left: 8px !important;
+	padding-right: 10px !important;
+}
+
+.page-head .page-head-content,
+.page-head .page-head-content > .row {
+	width: 100% !important;
+	display: flex !important;
+	align-items: center !important;
+	flex-wrap: nowrap !important;
+	gap: 6px !important;
+}
+
+.page-head .page-title {
+	flex: 1 1 auto !important;
+	min-width: 110px !important;
+	margin: 0 !important;
+	gap: 4px !important;
+	overflow: hidden !important;
+}
+
+.page-head .title-area,
+.page-head .navbar-breadcrumbs {
+	min-width: 0 !important;
+	overflow: hidden !important;
+}
+
+.page-head .standard-items-section {
+	flex: 0 0 auto !important;
+	min-width: 0 !important;
+	margin-left: auto !important;
+	gap: 4px !important;
+	overflow: visible !important;
+}
+
+.page-head .page-actions,
+.page-head .standard-actions,
+.page-head .custom-actions,
+.page-head .custom-mobile-actions,
+.page-head .st-page-utility-actions {
+	display: inline-flex !important;
+	align-items: center !important;
+	flex-wrap: nowrap !important;
+	gap: 4px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	overflow: visible !important;
+}
+
+.page-head .page-actions {
+	flex: 0 0 auto !important;
+	justify-content: flex-end !important;
+	white-space: nowrap !important;
+}
+
+.page-head .st-page-utility-actions {
+	flex: 0 0 auto !important;
+	visibility: visible !important;
+	opacity: 1 !important;
+}
+
+.page-head .st-top-profile,
+.page-head .st-top-profile-button,
+.page-head .st-top-notification-host,
+.page-head .st-top-notification-button,
+.page-head .st-top-search,
+.page-head #small-search-button {
+	flex: 0 0 auto !important;
+	visibility: visible !important;
+	opacity: 1 !important;
+}
+
+.page-head .btn,
+.page-head .dropdown-toggle,
+.page-head .st-top-action,
+.page-head .st-top-profile-button {
+	min-height: 34px !important;
+	height: 34px !important;
+	border-radius: 9px !important;
+}
+
+.page-head .btn:not(.btn-primary) {
+	padding-left: 9px !important;
+	padding-right: 9px !important;
+}
+
+.page-head .icon-btn,
+.page-head .st-top-action,
+.page-head .st-top-profile-button {
+	width: 34px !important;
+	min-width: 34px !important;
+	padding: 0 !important;
+}

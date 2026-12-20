@@ -1,0 +1,149 @@
+/* =========================================================
+   5. COMMENTS / ACTIVITY
+   Frappe renders .form-footer outside .form-page, so target it directly.
+   ========================================================= */
+
+.layout-main-section .form-footer,
+.form-footer {
+	width: 100% !important;
+	max-width: none !important;
+	margin: 0 !important;
+	padding: 12px 12px 22px !important;
+	display: block !important;
+	position: relative !important;
+}
+
+.form-footer .after-save {
+	width: 100% !important;
+	max-width: none !important;
+	margin: 0 !important;
+	padding: 16px 18px 14px !important;
+	border: 1px solid var(--st-v3-border) !important;
+	border-radius: 11px !important;
+	background: var(--st-v3-surface) !important;
+	box-shadow: var(--st-v3-shadow-sm) !important;
+}
+
+.form-footer .comment-box {
+	margin-top: 0 !important;
+}
+
+.form-footer .comment-input-wrapper {
+	margin: 0 !important;
+	padding: 0 0 14px !important;
+	border-bottom: 1px solid var(--st-v3-border) !important;
+}
+
+.form-footer .comment-input-header {
+	margin: 0 0 8px !important;
+}
+
+.form-footer .comment-title,
+.form-footer .new-timeline .activity-title h4 {
+	color: var(--st-v3-title) !important;
+	font-size: 14px !important;
+	font-weight: 680 !important;
+	letter-spacing: 0 !important;
+}
+
+.form-footer .comment-input-container {
+	display: flex !important;
+	align-items: center !important;
+	gap: 10px !important;
+}
+
+.form-footer .comment-input-container .avatar,
+.form-footer .comment-input-container .avatar-frame {
+	width: 34px !important;
+	height: 34px !important;
+	min-width: 34px !important;
+}
+
+.form-footer .comment-input-container .frappe-control {
+	flex: 1 1 auto !important;
+	min-width: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.form-footer .comment-input-container .ql-container {
+	min-height: 40px !important;
+	border: 1px solid var(--st-v3-border-strong) !important;
+	border-radius: 9px !important;
+	background: var(--st-v3-soft) !important;
+	box-shadow: none !important;
+}
+
+.form-footer .comment-input-container .ql-container:focus-within {
+	border-color: var(--st-v3-primary) !important;
+	background: var(--st-v3-surface) !important;
+	box-shadow: var(--st-v3-focus) !important;
+}
+
+.form-footer .comment-input-container .ql-editor {
+	min-height: 38px !important;
+	padding: 9px 11px !important;
+	color: var(--st-v3-text) !important;
+	font-size: 12.75px !important;
+	line-height: 1.45 !important;
+}
+
+.form-footer .btn-comment {
+	min-height: 30px !important;
+	margin: 8px 0 0 44px !important;
+	padding: 0 11px !important;
+	border-radius: 7px !important;
+}
+
+.form-footer .new-timeline {
+	position: relative !important;
+	padding-top: 13px !important;
+	color: var(--st-v3-text) !important;
+}
+
+.form-footer .new-timeline .activity-title {
+	min-height: 38px !important;
+	margin: 0 0 7px !important;
+	padding: 0 0 8px !important;
+	border-bottom: 1px solid var(--st-v3-border) !important;
+	background: transparent !important;
+}
+
+.form-footer .new-timeline .timeline-actions,
+.form-footer .new-timeline .action-buttons {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.form-footer .new-timeline .timeline-item:not(.activity-title) {
+	min-height: 34px !important;
+	margin-bottom: 1px !important;
+}
+
+.form-footer .new-timeline .timeline-item:not(.activity-title) > .timeline-content:not(.frappe-card) {
+	padding: 6px 8px !important;
+	border-radius: 6px !important;
+	color: var(--st-v3-text) !important;
+	font-size: 12.75px !important;
+	line-height: 1.4 !important;
+}
+
+.form-footer .new-timeline .timeline-item:not(.activity-title) > .timeline-content:not(.frappe-card):hover {
+	background: var(--st-v3-hover) !important;
+}
+
+.form-footer .new-timeline .timeline-content a {
+	color: var(--st-v3-primary) !important;
+	font-weight: 550 !important;
+	text-decoration: none !important;
+}
+
+.form-footer .new-timeline .timeline-content > span:last-child {
+	color: var(--st-v3-muted) !important;
+	font-size: 11.75px !important;
+}
+
+.form-footer .scroll-to-top {
+	right: 16px !important;
+	bottom: 16px !important;
+}

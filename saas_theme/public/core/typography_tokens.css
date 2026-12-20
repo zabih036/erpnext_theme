@@ -1,0 +1,50 @@
+/*
+ * SaaS Theme — UI Precision v4
+ * Focused final layer for profile/header reliability, report checkbox/header polish,
+ * child-table depth, and typography consistency.
+ */
+
+:root,
+[data-theme="light"] {
+	--st-v4-page: #F7F9FC;
+	--st-v4-surface: #FFFFFF;
+	--st-v4-soft: #F8FAFC;
+	--st-v4-soft-blue: #F5F8FF;
+	--st-v4-text: #101828;
+	--st-v4-body: #344054;
+	--st-v4-muted: #667085;
+	--st-v4-border: #E2E8F0;
+	--st-v4-border-strong: #D0D7E2;
+	--st-v4-primary: #155EEF;
+	--st-v4-shadow-xs: 0 1px 2px rgba(16, 24, 40, .04);
+	--st-v4-shadow-sm: 0 1px 2px rgba(16, 24, 40, .035), 0 4px 12px rgba(16, 24, 40, .045);
+}
+
+[data-theme="dark"] {
+	--st-v4-page: #0B1220;
+	--st-v4-surface: #111827;
+	--st-v4-soft: #172033;
+	--st-v4-soft-blue: #15213A;
+	--st-v4-text: #F8FAFC;
+	--st-v4-body: #D0D8E6;
+	--st-v4-muted: #94A3B8;
+	--st-v4-border: #2B394B;
+	--st-v4-border-strong: #3A4A5F;
+	--st-v4-primary: #6B91FF;
+	--st-v4-shadow-xs: 0 1px 2px rgba(0, 0, 0, .18);
+	--st-v4-shadow-sm: 0 4px 14px rgba(0, 0, 0, .18);
+}
+
+/* =========================================================
+   1. TYPOGRAPHY SYSTEM
+   ========================================================= */
+
+body,
+input,
+select,
+textarea,
+button,
+.form-control,
+.btn {
+	font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+}

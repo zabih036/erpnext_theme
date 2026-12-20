@@ -14,7 +14,7 @@ const start = source.indexOf("\tfunction load_css() {");
 const end = source.indexOf("\n\tfunction clean_text(",start);
 assert.ok(start > 0 && end > start, "Existing final v6.2 CSS loader function disappeared");
 const loader = source.slice(start,end);
-const expected="/assets/saas_theme/core/search_filters.css?v=1";
+const expected="/assets/saas_theme/core/search_filters.css?v=2";
 const old="/assets/saas_theme/ui_precision_v6_2.css?v=3";
 assert.equal(source.split(expected).length-1,2, "Both CSS branches must share one URL");
 assert.ok(!source.includes(old), "Retired CSS URL must not be injected");

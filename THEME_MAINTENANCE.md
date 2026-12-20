@@ -60,6 +60,39 @@ Run `bench build --app saas_theme` and follow the cache and restart steps in
 the [update procedure](README.md#updating) to serve the grouped files.
 Use `python3 scripts/theme_assets.py --verify-build` to check a completed build.
 
+### Styles loaded after Desk startup
+
+For styles that used to share a file, start with the feature below. Paths are
+relative to [saas_theme/public](saas_theme/public).
+
+| Change | Files |
+| --- | --- |
+| Page title, header actions and profile | `navigation/page_actions.css`, `header_utilities.css`, `header_typography.css`, `sidebar_typography.css` |
+| Form cards, labels, comments and activity | `forms/section_cards.css`, `typography.css`, `activity.css` |
+| Native checkboxes and grid cells | `inputs/check_controls.css`, `grids/cell_surface.css` |
+| Report filters and results | `reports/filter_layout.css`, `filter_checks.css`, `result_surface.css`, `table_surface.css` |
+| Inline header search results | `navigation/search_results.css`, `search_results_dark.css`, `search_results_mobile.css` |
+| Open autocomplete menus | `overlays/autocomplete.css` |
+| Query Report column filters | `reports/column_filters.css`, `column_filters_dark.css` |
+| Shared colors and font family | `core/surface_tokens.css`, `typography_tokens.css` |
+
+[core/stability.css](saas_theme/public/core/stability.css) and
+[core/search_filters.css](saas_theme/public/core/search_filters.css) are ordered
+import lists. Each import belongs at its original cascade position. Some
+responsive files inherit their width condition from the import. Check that
+condition before editing tablet and phone rules.
+
+[late_styles.py](saas_theme/late_styles.py) assembles these lists into two
+stylesheets during the normal Bench build. It writes copies of the two loaders
+with content hashes in the generated URLs. Source loaders remain usable if
+any output is stale or missing. Browsers then follow the individual imports,
+so run the deployment check to catch incomplete builds.
+
+For a late style change, edit its feature file and increment the corresponding
+import version for unbuilt checkouts. Keep feature paths out of `STYLE_GROUPS`
+when they are already imported here. The [parity check](scripts/validate_asset_parity.py)
+reconstructs both original sheets, including their media conditions.
+
 ## Runtime boundaries
 
 [hooks.py](saas_theme/hooks.py) registers the Desk styles, scripts and website
@@ -142,7 +175,13 @@ The next cleanup separated the shared Desk foundation, component colors, form
 attachments, rail and menu into the feature files above. The previous
 `workspaces/navigation.js` controller now lives in `navigation/shell.js`.
 
+The shared form alignment work removed the Purchase Invoice stylesheet and
+moved layout rules to `forms/fields.css` and `forms/fields.js`. The late CSS
+cleanup moved both mixed stylesheets into 28 feature sources while keeping
+their two load positions.
+
 ### Remaining work
 
-- Review [core/stability.css](saas_theme/public/core/stability.css) and [core/search_filters.css](saas_theme/public/core/search_filters.css) separately. These mixed styles load dynamically. Preserve their injection positions and the [protected payload checks](scripts/validate_asset_parity.py) when extracting feature rules.
-- Review script loading after measuring the site. In particular, keep the registration and execution order of the sidebar, search, child editor and late loaders covered by browser tests.
+1. Verify the built files on staging with the rollout checks above. Record the cold and warm Desk load times on desktop and mobile.
+2. Review JavaScript loading with those measurements. The current inventory has 37 directly registered Desk scripts and six dynamically inserted scripts. Compare the actual requests, transferred bytes and execution time before changing delivery.
+3. If measurements justify grouping scripts, preserve registration order, failure isolation and the current sidebar, search, child editor and form lifecycles. Run the full browser suite and repeat the staging measurements.

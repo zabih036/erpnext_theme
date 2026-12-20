@@ -16,7 +16,7 @@ categories = ["Customization", "UI/UX"]
 after_build = "saas_theme.assets.build_stylesheets"
 app_include_css = _assets.desk_styles()
 
-app_include_js = [_assets.asset_url(path) for path in (
+app_include_js = [_assets.desk_script(path) for path in (
 	"navigation/rail.js",
 	"navigation/user_menu.js",
 	"forms/attachments.js",

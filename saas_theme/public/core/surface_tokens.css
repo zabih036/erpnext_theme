@@ -1,0 +1,39 @@
+/*
+ * SaaS Theme — Stability Refinement v3
+ * Conservative final override layer.
+ * This file intentionally changes only the surfaces reported as unstable:
+ * page header alignment, report filters/checks, single-surface forms and form footer.
+ */
+
+:root,
+[data-theme="light"] {
+	--st-v3-bg: #F7F9FC;
+	--st-v3-surface: #FFFFFF;
+	--st-v3-soft: #F8FAFC;
+	--st-v3-hover: #F4F7FB;
+	--st-v3-text: #111827;
+	--st-v3-title: #14213D;
+	--st-v3-muted: #667085;
+	--st-v3-border: #DDE5EF;
+	--st-v3-border-strong: #C7D3E2;
+	--st-v3-primary: #064ADB;
+	--st-v3-shadow: 0 1px 2px rgba(20, 33, 61, .035), 0 7px 20px rgba(20, 33, 61, .05);
+	--st-v3-shadow-sm: 0 1px 2px rgba(20, 33, 61, .035), 0 3px 9px rgba(20, 33, 61, .04);
+	--st-v3-focus: 0 0 0 3px rgba(6, 74, 219, .10);
+}
+
+[data-theme="dark"] {
+	--st-v3-bg: #0B1220;
+	--st-v3-surface: #111827;
+	--st-v3-soft: #172033;
+	--st-v3-hover: #1A2536;
+	--st-v3-text: #F8FAFC;
+	--st-v3-title: #FFFFFF;
+	--st-v3-muted: #94A3B8;
+	--st-v3-border: #27364B;
+	--st-v3-border-strong: #34465E;
+	--st-v3-primary: #5E8CFF;
+	--st-v3-shadow: 0 8px 24px rgba(0, 0, 0, .20), 0 1px 2px rgba(0, 0, 0, .15);
+	--st-v3-shadow-sm: 0 3px 10px rgba(0, 0, 0, .18);
+	--st-v3-focus: 0 0 0 3px rgba(94, 140, 255, .15);
+}

@@ -1,0 +1,73 @@
+/* =========================================================
+   4. CHILD TABLES — SUBTLE CELL DEPTH, NOT HEAVY BOXES
+   ========================================================= */
+
+.form-grid {
+	border-color: var(--st-v4-border) !important;
+	box-shadow: var(--st-v4-shadow-sm) !important;
+}
+
+.form-grid .grid-heading-row,
+.form-grid .grid-heading-row .grid-static-col,
+.form-grid .grid-heading-row .row-index,
+.form-grid .grid-heading-row .row-check {
+	background: var(--st-v4-soft-blue) !important;
+	color: var(--st-v4-text) !important;
+	border-color: var(--st-v4-border) !important;
+}
+
+.form-grid .grid-body .grid-row {
+	position: relative !important;
+	background: var(--st-v4-surface) !important;
+	box-shadow: 0 1px 0 rgba(16, 24, 40, .035) !important;
+	transition: background-color .14s ease, box-shadow .14s ease, transform .14s ease !important;
+}
+
+.form-grid .grid-body .grid-static-col,
+.form-grid .grid-body .row-index,
+.form-grid .grid-body .row-check {
+	background: var(--st-v4-surface) !important;
+	border-color: var(--st-v4-border) !important;
+	box-shadow: inset -1px 0 0 rgba(16, 24, 40, .025), inset 0 -1px 0 rgba(16, 24, 40, .025) !important;
+	transition: background-color .14s ease, box-shadow .14s ease !important;
+}
+
+.form-grid .grid-body .grid-row:hover {
+	z-index: 2 !important;
+	box-shadow: 0 3px 10px rgba(16, 24, 40, .07) !important;
+}
+
+.form-grid .grid-body .grid-row:hover .grid-static-col,
+.form-grid .grid-body .grid-row:hover .row-index,
+.form-grid .grid-body .grid-row:hover .row-check {
+	background: #FBFCFE !important;
+}
+
+.form-grid .editable-row .form-control,
+.form-grid .editable-row .input-with-feedback,
+.form-grid .grid-row-open .form-control,
+.form-grid .grid-row-open .input-with-feedback {
+	border-color: var(--st-v4-border-strong) !important;
+	background: var(--st-v4-surface) !important;
+	box-shadow: 0 1px 3px rgba(16, 24, 40, .07) !important;
+}
+
+.form-grid .editable-row .form-control:focus,
+.form-grid .editable-row .input-with-feedback:focus,
+.form-grid .grid-row-open .form-control:focus,
+.form-grid .grid-row-open .input-with-feedback:focus {
+	border-color: var(--st-v4-primary) !important;
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-v4-primary) 10%, transparent), 0 2px 5px rgba(16, 24, 40, .07) !important;
+}
+
+[data-theme="dark"] .form-grid .grid-body .grid-static-col,
+[data-theme="dark"] .form-grid .grid-body .row-index,
+[data-theme="dark"] .form-grid .grid-body .row-check {
+	box-shadow: inset -1px 0 0 rgba(255, 255, 255, .025), inset 0 -1px 0 rgba(255, 255, 255, .02) !important;
+}
+
+[data-theme="dark"] .form-grid .grid-body .grid-row:hover .grid-static-col,
+[data-theme="dark"] .form-grid .grid-body .grid-row:hover .row-index,
+[data-theme="dark"] .form-grid .grid-body .grid-row:hover .row-check {
+	background: #162033 !important;
+}

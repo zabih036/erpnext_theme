@@ -1,0 +1,33 @@
+/* Page breadcrumb/title: compact but still clearly stronger than form text. */
+.page-head .navbar-breadcrumbs,
+.page-head .navbar-breadcrumbs li,
+.page-head .navbar-breadcrumbs a,
+.page-head .title-area {
+	font-size: 15px !important;
+	line-height: 1.3 !important;
+}
+
+.page-head .navbar-breadcrumbs li,
+.page-head .navbar-breadcrumbs a {
+	font-weight: 500 !important;
+}
+
+.page-head .navbar-breadcrumbs li:last-child,
+.page-head .navbar-breadcrumbs li:last-child a,
+.page-head .title-area .title-text {
+	color: var(--st-v4-text) !important;
+	font-size: 16px !important;
+	font-weight: 620 !important;
+	letter-spacing: -.01em !important;
+}
+
+/* Keep action text compact enough that the utility cluster always fits. */
+.page-head .btn,
+.page-head .dropdown-toggle,
+.page-head .actions-btn-group .btn,
+.page-head .secondary-action,
+.page-head .primary-action {
+	font-size: 12.75px !important;
+	font-weight: 560 !important;
+	line-height: 1 !important;
+}

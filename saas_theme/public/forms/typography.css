@@ -1,0 +1,34 @@
+/* Form hierarchy. */
+.form-page .frappe-control .control-label,
+.form-layout .frappe-control .control-label,
+.std-form-layout .frappe-control .control-label {
+	font-size: 12.5px !important;
+	font-weight: 610 !important;
+	line-height: 1.35 !important;
+	letter-spacing: 0 !important;
+}
+
+.form-page .frappe-control .form-control,
+.form-layout .frappe-control .form-control,
+.form-page .frappe-control .input-with-feedback,
+.form-layout .frappe-control .input-with-feedback,
+.form-page .frappe-control .like-disabled-input,
+.form-layout .frappe-control .like-disabled-input {
+	font-size: 13px !important;
+	font-weight: 470 !important;
+	line-height: 1.4 !important;
+}
+
+.form-page .section-head,
+.form-layout .section-head,
+.std-form-layout .section-head {
+	font-size: 13.5px !important;
+	font-weight: 650 !important;
+	line-height: 1.3 !important;
+}
+
+.form-tabs-list .nav-link,
+.form-page .form-tabs-list .nav-link {
+	font-size: 13px !important;
+	font-weight: 590 !important;
+}

@@ -1,0 +1,15 @@
+[data-theme="dark"] .page-head .st-v62-search-results {
+	border-color: #2b394b !important;
+	background: #111827 !important;
+	box-shadow: 0 18px 42px rgba(0, 0, 0, .34) !important;
+}
+
+[data-theme="dark"] .page-head .st-v62-search-result {
+	color: #f8fafc !important;
+}
+
+[data-theme="dark"] .page-head .st-v62-search-result:hover,
+[data-theme="dark"] .page-head .st-v62-search-result.is-active {
+	background: rgba(107, 145, 255, .14) !important;
+	color: #8fb0ff !important;
+}

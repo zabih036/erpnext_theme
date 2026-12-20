@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from saas_theme import assets
+from saas_theme import assets, late_styles
 
 PUBLIC = assets.PUBLIC
 PREFIX = "/assets/saas_theme/"
@@ -22,7 +22,7 @@ def source_files():
             yield file
 
 
-def theme_hooks(*, expand_css=True):
+def theme_hooks(*, expand_sources=True):
     """Check actual cache keys. Expose source order to tests and built URLs to browsers."""
     hooks = run_path(str(ROOT / "saas_theme/hooks.py"))
 
@@ -37,7 +37,10 @@ def theme_hooks(*, expand_css=True):
     for key in ("app_include_css", "app_include_js", "web_include_css", "web_include_js"):
         value = hooks[key]
         hooks[key] = checked(value) if isinstance(value, str) else [checked(url) for url in value]
-    if expand_css:
+    if expand_sources:
+        loader = PREFIX + late_styles.LOADER
+        built = PREFIX + late_styles.OUTPUTS[late_styles.LOADER]
+        hooks["app_include_js"] = [loader if path == built else path for path in hooks["app_include_js"]]
         groups = {
             PREFIX + assets.group_path(name): [PREFIX + path for path in paths]
             for name, paths in assets.STYLE_GROUPS.items() if len(paths) > 1
@@ -53,19 +56,31 @@ def verify_build():
         PREFIX + (assets.group_path(name) if len(paths) > 1 else paths[0])
         for name, paths in assets.STYLE_GROUPS.items()
     ]
-    actual = theme_hooks(expand_css=False)["app_include_css"]
+    hooks = theme_hooks(expand_sources=False)
+    if PREFIX + late_styles.OUTPUTS[late_styles.LOADER] not in hooks["app_include_js"]:
+        raise SystemExit("Missing or stale late styles. Run bench build --app saas_theme.")
+    actual = hooks["app_include_css"]
     if actual != expected:
         missing = [path for path in expected if path not in actual]
         raise SystemExit(f"Missing or stale Desk CSS {missing}. Run bench build --app saas_theme.")
-    print(f"Verified {len(actual)} Desk stylesheet links including the movable links.")
+    print(f"Verified {len(actual)} initial Desk style links and both late bundles and loaders.")
 
 
 if __name__ == "__main__":
     if "--verify-build" in sys.argv:
         verify_build()
     else:
-        hooks = theme_hooks(expand_css="--sources" in sys.argv)
-        print(json.dumps({
+        hooks = theme_hooks(expand_sources="--sources" in sys.argv)
+        paths = {
             kind: [url.removeprefix(PREFIX) for url in hooks["app_include_" + kind]]
             for kind in ("css", "js")
-        }))
+        }
+        if "--late-css" in sys.argv:
+            # An inline <style> fixture cannot use @import after other rules.
+            built = late_styles.OUTPUTS[late_styles.LOADER] in paths["js"]
+            paths["late"] = {
+                index: (PUBLIC / late_styles.OUTPUTS[index]).read_text() if built
+                else late_styles.bundle(PUBLIC, index).decode()
+                for index in late_styles.INDEXES
+            }
+        print(json.dumps(paths))

@@ -11,7 +11,7 @@ const { chromium } = require("playwright");
 const root = path.join(__dirname, "..", "saas_theme", "public");
 const hooks = JSON.parse(execFileSync("python3", [path.join(__dirname, "theme_assets.py"), "desk"]));
 const scripts = [
-	...hooks.js.slice(hooks.js.indexOf("inputs/checks.js"), hooks.js.indexOf("core/late_assets.js")),
+	...hooks.js.slice(hooks.js.indexOf("inputs/checks.js"), hooks.js.findIndex(name => name.endsWith("/late_assets.js"))),
 	...hooks.js.slice(hooks.js.indexOf("grids/editor.js"), hooks.js.indexOf("core/interactions.js") + 1),
 ];
 assert.equal(scripts.length, 9);
