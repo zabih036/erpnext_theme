@@ -22,7 +22,7 @@ def source_files():
             yield file
 
 
-def theme_hooks(*, expand_sources=True):
+def theme_hooks(*, expand_sources=True, keep_versions=False):
     """Check actual cache keys. Expose source order to tests and built URLs to browsers."""
     hooks = run_path(str(ROOT / "saas_theme/hooks.py"))
 
@@ -32,7 +32,7 @@ def theme_hooks(*, expand_sources=True):
         asset = PUBLIC / path.removeprefix(PREFIX)
         expected = sha256(asset.read_bytes()).hexdigest()[:12]
         assert url == f"{path}?v={expected}", f"Wrong cache key for {path}"
-        return path
+        return url if keep_versions else path
 
     for key in ("app_include_css", "app_include_js", "web_include_css", "web_include_js"):
         value = hooks[key]
@@ -67,7 +67,10 @@ def verify_build():
 
 
 if __name__ == "__main__":
-    if "--verify-build" in sys.argv:
+    if "--desk-urls" in sys.argv:
+        hooks = theme_hooks(expand_sources=False, keep_versions=True)
+        print(json.dumps({kind: hooks["app_include_" + kind] for kind in ("css", "js")}))
+    elif "--verify-build" in sys.argv:
         verify_build()
     else:
         hooks = theme_hooks(expand_sources="--sources" in sys.argv)

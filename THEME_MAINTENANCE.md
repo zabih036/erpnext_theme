@@ -135,7 +135,7 @@ executable is required. Set `CHROME_BIN` if it is outside the search path.
 ```bash
 deps=$(mktemp -d)
 npm install --prefix "$deps" --no-package-lock --ignore-scripts \
-  playwright@1.56.1 frappe-datatable@1.22.0 sortablejs@1.15.6
+  playwright@1.56.1 jquery@3.7.1 frappe-datatable@1.22.0 sortablejs@1.15.6
 NODE_PATH="$deps/node_modules" python3 scripts/check_theme.py --browser
 ```
 
