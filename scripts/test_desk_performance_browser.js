@@ -68,9 +68,14 @@ async function measure(context, url, profile, warm) {
 		data.scriptMs = metrics.find(m => m.name === "ScriptDuration").value * 1000;
 		assert.ok(data.readyMs > 0, "Form alignment did not run");
 		assert.equal(await page.locator(".app-logo").getAttribute("src"), "/logo.svg");
+		await page.evaluate(() => { document.title = "Test Item"; });
+		await page.waitForFunction(() => document.title === "Test Item · Fixture", null, { timeout: 3000 });
+		assert.equal(await page.locator('link[rel="icon"]').evaluate(icon => new URL(icon.href).pathname), "/logo.svg");
 		assert.equal(new Set(data.paths).size, data.jsResources, "Duplicate theme script");
 		for (const src of hooks.js) assert.ok(data.paths.includes(src.split("?")[0]), src);
-		assert.equal(data.jsResources, hooks.js.length + 6);
+		assert.equal(data.branding, 1, "Header and tab should share the company response");
+		assert.equal(data.fallback, 0, "Current editor must skip the legacy Link files");
+		assert.equal(data.jsResources, hooks.js.length + 5);
 		assert.equal(data.jsNetwork, warm ? 0 : data.jsResources, "Unexpected HTTP cache behavior");
 		assert.ok(data.jsDecodedBytes > 0);
 		delete data.paths;

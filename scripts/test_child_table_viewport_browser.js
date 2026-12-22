@@ -51,7 +51,7 @@ async function dialogs(browser) {
 	}
 }
 
-async function inline(browser, dir) {
+async function inline(browser, dir, fallback) {
 	const page = await browser.newPage({ viewport: { width: 390, height: 660 } });
 	try {
 		await page.setContent(`<html dir="${dir}"><style>
@@ -72,9 +72,9 @@ async function inline(browser, dir) {
 			});
 		});
 		// The late compatibility script can arrive either side of the owner.
-		if (dir === "ltr") await addScript(page, "grids/inline_link.js");
+		if (fallback === "before") await addScript(page, "grids/inline_link.js");
 		await addScript(page, "grids/editor.js");
-		if (dir === "rtl") await addScript(page, "grids/inline_link.js");
+		if (fallback === "after") await addScript(page, "grids/inline_link.js");
 		await page.locator("#item").focus();
 		await page.evaluate(() => saas_theme.gridEditor.scanGridPopups());
 		const bounds = () => page.evaluate(() => {
@@ -114,7 +114,10 @@ async function inline(browser, dir) {
 	const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || "/usr/bin/google-chrome" });
 	try {
 		await dialogs(browser);
-		for (const dir of ["ltr", "rtl"]) await inline(browser, dir);
+		for (const dir of ["ltr", "rtl"]) {
+			await inline(browser, dir, "none");
+			await inline(browser, dir, dir === "ltr" ? "before" : "after");
+		}
 		console.log("Child editor modal ownership, nested selector, and keyboard viewport passed in LTR and RTL.");
 	} finally {
 		await browser.close();

@@ -15,41 +15,31 @@
 	frappe.provide("saas_theme.brand_shell");
 
 	const state = {
-		logo: undefined,
-		logo_promise: null,
+		branding_promise: null,
 		observer: null,
 		language_dialog: null,
 		language_loading: false,
 		language_saving: false,
 	};
 
-	async function resolve_company_logo() {
-		if (state.logo !== undefined) return state.logo;
-		if (state.logo_promise) return state.logo_promise;
-
-		state.logo_promise = (async () => {
-			let logo = "";
-
-			try {
-				const response = await frappe.call({
-					method: "saas_theme.branding.get_company_branding",
-					type: "GET",
-				});
-				logo = response?.message?.company_logo || "";
-			} catch (e) {
-				// Branding must never block Desk startup. When no company logo can be
-				// resolved, Frappe's current site/app logo remains untouched.
-			}
-
-			state.logo = typeof logo === "string" ? logo : "";
-			return state.logo;
-		})();
-
+	// The header and the tab use different fields from the same Desk response.
+	// Keep one promise on this page, even if the first lookup finishes before
+	// jQuery's ready handlers run. A new page starts with the current company.
+	async function fetch_company_branding() {
 		try {
-			return await state.logo_promise;
-		} finally {
-			state.logo_promise = null;
+			const response = await frappe.call({
+				method: "saas_theme.branding.get_company_branding",
+				type: "GET",
+			});
+			return response?.message || {};
+		} catch {
+			// Keep the site's own logo and let the tab use its local fallback.
+			return {};
 		}
+	}
+
+	function get_company_branding() {
+		return (state.branding_promise ||= fetch_company_branding());
 	}
 
 	function apply_logo_url(logo) {
@@ -94,8 +84,8 @@
 	}
 
 	async function apply_company_logo() {
-		const logo = await resolve_company_logo();
-		apply_logo_url(logo);
+		const { company_logo } = await get_company_branding();
+		if (typeof company_logo === "string") apply_logo_url(company_logo);
 	}
 
 	function normalized_text(element) {
@@ -614,6 +604,7 @@
 
 	// Public helpers are useful for troubleshooting from the browser console.
 	saas_theme.brand_shell.refresh = refresh;
+	saas_theme.brand_shell.get_company_branding = get_company_branding;
 	saas_theme.brand_shell.apply_company_logo = apply_company_logo;
 	saas_theme.brand_shell.update_sidebar_toggle = update_sidebar_toggle;
 
