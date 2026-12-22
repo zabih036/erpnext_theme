@@ -68,6 +68,7 @@ async function measure(context, url, profile, warm) {
 		data.scriptMs = metrics.find(m => m.name === "ScriptDuration").value * 1000;
 		assert.ok(data.readyMs > 0, "Form alignment did not run");
 		assert.equal(await page.locator(".app-logo").getAttribute("src"), "/logo.svg");
+		assert.equal(await page.title(), "Item · Fixture");
 		await page.evaluate(() => { document.title = "Test Item"; });
 		await page.waitForFunction(() => document.title === "Test Item · Fixture", null, { timeout: 3000 });
 		assert.equal(await page.locator('link[rel="icon"]').evaluate(icon => new URL(icon.href).pathname), "/logo.svg");

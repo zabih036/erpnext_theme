@@ -44,7 +44,7 @@ const column = name => `<div class="form-column"><form>
 	</form></div>`;
 const html = `<!doctype html><html><head>
 	<meta name="viewport" content="width=device-width,initial-scale=1">
-	<link rel="icon" href="data:,">
+	<title>Item</title><link rel="icon" href="data:,">
 	${hooks.css.map(url => `<link rel="stylesheet" href="${url}">`).join("\n")}
 	</head><body>
 	<div class="navbar-brand"><img class="app-logo" alt=""></div>
@@ -61,7 +61,7 @@ function createDeskServer() {
 	return createServer((req, res) => {
 		const { pathname } = new URL(req.url, "http://localhost");
 		function send(type, body, headers = {}) {
-			res.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store", ...headers });
+			res.writeHead(200, { "Content-Type": type + "; charset=utf-8", "Cache-Control": "no-store", ...headers });
 			res.end(body);
 		}
 		if (pathname === "/desk/item/TEST") return send("text/html", html);
