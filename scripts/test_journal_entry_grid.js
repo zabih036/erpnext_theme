@@ -113,7 +113,7 @@ function submitFixture({masked=[],denied=[],hidden=[],selected=amounts,overrides
 	const frm={doctype:"Journal Entry",doc:{docstatus:0},fields_dict:{accounts:{grid}},
 		get_perm:(level,access)=>level===0 && access==="read"};
 	const window={cur_frm:frm,setTimeout:fn=>retries.push(fn),jQuery:()=>({on(name,fn){handlers[name]=fn;}}),frappe:{
-		ui:{form:{on(dt,event,fn){assert.equal(dt,event==="account_currency"?"Journal Entry Account":"Journal Entry");handlers[event]=fn;}}},
+		ui:{form:{on(dt,event,fn){assert.equal(dt,["account_currency","accounts_add"].includes(event)?"Journal Entry Account":"Journal Entry");handlers[event]=fn;}}},
 		get_meta:()=>({masked_fields:masked}),meta:{docfield_map:{"Journal Entry Account":original}},
 		perm:{get_field_display_status:df=>denied.includes(df.fieldname)?"None":"Read"}}};
 	vm.runInNewContext(source,{window,document:{}});

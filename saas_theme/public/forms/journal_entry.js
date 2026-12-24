@@ -3,6 +3,59 @@
 	const theme = (window.saas_theme ||= {});
 	if (theme.journalEntry) return;
 
+	const amounts = ["debit_in_account_currency", "credit_in_account_currency"];
+	const rebuilt = new WeakSet();
+
+	function currentJournal(frm) {
+		if (frm !== window.cur_frm || frm?.doctype !== "Journal Entry" || !frm.doc) return false;
+		const route = window.frappe?.get_route?.();
+		return !route || (route[0] === "Form" && route[1] === "Journal Entry");
+	}
+
+	function editing(row) {
+		return window.frappe.ui?.form?.editable_row === row || row.row?.hasClass?.("editable-row");
+	}
+
+	// Frappe caches the column list separately from each document's fields.
+	// Recompute once for a new draft only if a selected, visible column was
+	// omitted. Let Grid apply permissions, saved widths, order and sticky state.
+	function rebuildMissingColumns(frm, grid, original, masked, permitted, flag) {
+		if (!(frm.doc.__islocal || frm.is_new?.()) || rebuilt.has(frm.doc) ||
+			typeof grid.reset_grid !== "function" || !grid.allow_on_grid_editing?.() ||
+			!grid.visible_columns.length || grid.open_grid_row || grid.prevent_build ||
+			grid.grid_rows.some(row => row && editing(row))) return;
+		const saved = window.frappe.get_user_settings?.(frm.doctype, "GridView")?.["Journal Entry Account"];
+		const selections = [saved, grid.user_defined_columns, grid.editable_fields].filter(list => list?.length);
+		const missing = amounts.some(name => {
+			if (grid.visible_columns.some(([df]) => df?.fieldname === name) ||
+				masked.includes(name) || flag(grid.column_disp_overrides?.[name])) return false;
+			const base = original[name];
+			const parent = grid.docfields?.find(df => df.fieldname === name);
+			const configured = selections.length
+				? selections.every(list => list.some(df => df.fieldname === name && !flag(df.hidden)))
+				: flag(base?.in_list_view) && flag(parent?.in_list_view);
+			if (!configured || !base || !parent) return false;
+			const fields = [base, parent, grid.fields_map?.[name] || parent];
+			return fields.every(df => !flag(df.hidden) && permitted(df, frm.doc)) &&
+				grid.grid_rows.every(row => {
+					if (!row?.doc) return true;
+					const df = row.docfields?.find(field => field.fieldname === name);
+					return df && !flag(df.hidden) && permitted(df, row.doc);
+				});
+		});
+		if (!missing) return;
+		rebuilt.add(frm.doc);
+		grid.reset_grid();
+	}
+
+	function staleControl(control, expected) {
+		return control?.disp_status === "None" ||
+			(control?.disp_status === "Read" && expected === "Write") ||
+			(control?.disp_status === "Write" && expected === "Read") ||
+			control?.$wrapper?.hasClass?.("hide-control") ||
+			(expected === "Write" && control?.input_area?.classList?.contains("hide"));
+	}
+
 	/* Journal Entry account amounts: use the same native grid.toggle_display
 	   path that restores the stale per-document metadata in Frappe v16.
 	   The original doctype metadata is the authorization boundary, NOT a
@@ -11,16 +64,20 @@
 	   fields, explicit column overrides or restricted rows. */
 	function repairJournalEntryAmountColumns() {
 		const frm = window.cur_frm;
-		if (frm?.doctype !== "Journal Entry" || frm.doc?.reversal_of) return;
+		if (!currentJournal(frm) || frm.doc.reversal_of) return;
 		const status = Number(frm.doc?.docstatus);
 		const submitted = status === 1;
 		const grid = frm.fields_dict?.accounts?.grid;
 		if (!Array.isArray(grid?.visible_columns) || !Array.isArray(grid.grid_rows)) return;
+		if (grid.last_docname && frm.docname && grid.last_docname !== frm.docname) return;
+		if (grid.grid_rows.some(row => row?.doc?.parent && frm.doc.name &&
+			row.doc.parent !== frm.doc.name)) return;
 		// Do not imply a default account currency while a blank draft row
 		// is waiting for the account lookup. Never write to the document.
 		for (const row of grid.grid_rows) {
+			if (!row) continue;
 			const pending = status === 0 && !!row.doc && !row.doc.account_currency;
-			for (const name of ["debit_in_account_currency", "credit_in_account_currency"]) {
+			for (const name of amounts) {
 				const cell = row.columns?.[name]?.[0];
 				if (!cell?.classList) continue;
 				cell.classList.toggle("st-currency-pending", pending);
@@ -51,7 +108,8 @@
 			if (typeof frappe.perm?.get_field_display_status !== "function") return !submitted;
 			return frappe.perm.get_field_display_status({...df, hidden:0}, doc, frm.perm) === expected;
 		};
-		for (const name of ["debit_in_account_currency", "credit_in_account_currency"]) {
+		if (!submitted) rebuildMissingColumns(frm, grid, original, masked, permitted, flag);
+		for (const name of amounts) {
 			const base = original[name];
 			if (locked(base) || flag(base.hidden) || masked.includes(name) ||
 				!frm.get_perm(base.permlevel || 0, access)) continue;
@@ -87,23 +145,27 @@
 				const metadata = [...new Set([rowDF, column?.df, field?.df, expanded?.df].filter(Boolean))];
 				if (!rowDF || metadata.some(locked)) { allSafe = false; continue; }
 				if (!metadata.every(df => permitted(df, row.doc))) { allSafe = false; continue; }
-				const stale = metadata.some(df => flag(df.hidden)) ||
-					field?.disp_status === "None" || expanded?.disp_status === "None";
-				candidates.push({row, column, field, expanded, metadata, stale});
+				const hidden = metadata.some(df => flag(df.hidden));
+				const active = editing(row);
+				const area = active ? column?.field_area : column?.static_area;
+				const areaHidden = area?.[0]?.style?.display === "none";
+				const stale = hidden || staleControl(field, "Write") || staleControl(expanded, "Write");
+				candidates.push({row, column, field, expanded, metadata, hidden, active, areaHidden, stale});
 			}
 			const gridStale = gridMeta.some(df => flag(df.hidden));
-			if (!candidates.some(item => item.stale) && !gridStale) continue;
+			if (!candidates.some(item => item.stale || item.areaHidden) && !gridStale) continue;
 			// The native API repairs the parent document's metadata AND the
 			// row copies (including newly created rows). Only use it when
 			// every affected row is safe and it cannot mutate original meta.
-			if (allSafe && rows.length && gridMeta.every(df => df !== base) &&
+			if ((gridStale || candidates.some(item => item.hidden)) && allSafe && rows.length &&
+				gridMeta.every(df => df !== base) &&
 				candidates.every(item => item.metadata.every(df => df !== base)) &&
 				typeof grid.toggle_display === "function") {
 				grid.toggle_display(name, true);
 				gridMeta.forEach(df => { df.hidden = 0; });
 			}
 			for (const item of candidates) {
-				if (!item.stale && !gridStale) continue;
+				if (!item.stale && !item.areaHidden && !gridStale) continue;
 				const previous = item.metadata.filter(df => df !== base && flag(df.hidden)).map(df => [df, df.hidden]);
 				previous.forEach(([df]) => { df.hidden = 0; });
 				const controls = [...new Set([item.field, item.expanded].filter(Boolean))];
@@ -112,14 +174,16 @@
 					continue;
 				}
 				for (const control of controls) {
+					// Area visibility alone is independent of the current input value.
+					if (!item.stale && !gridStale) continue;
+					if (control.$input?.[0] && control.$input[0] === window.document?.activeElement) continue;
 					control.refresh?.();
 					if (control === item.field && control.$input) control.$input.addClass?.("input-sm");
 				}
 				if (item.expanded) item.row.grid_form?.layout?.refresh_sections?.();
 				// Restore native inline/static area visibility, not CSS-forced
 				// display. The framework still owns edit mode and input values.
-				const active = frappe.ui?.form?.editable_row === item.row || item.row.row?.hasClass?.("editable-row");
-				if (item.column && active) {
+				if (item.column && item.active) {
 					if (!item.field) item.row.make_control?.(item.column);
 					item.column.static_area?.toggle?.(false);
 					item.column.field_area?.toggle?.(true);
@@ -186,9 +250,8 @@
 				sectionMetadata.some(sectionLocked)) continue;
 			const hiddenSection = sectionMetadata.filter(df => flag(df.hidden));
 			if (hiddenSection.length && (!sectionOriginal || hiddenSection.includes(sectionOriginal))) continue;
-			const stale = metadata.some(df => flag(df.hidden)) || control.disp_status === "None" ||
-				(expected === "Read" && control.disp_status === "Write") ||
-				control.$wrapper?.hasClass?.("hide-control") || section?.classList?.contains("empty-section") ||
+			const stale = metadata.some(df => flag(df.hidden)) || staleControl(control, expected) ||
+				section?.classList?.contains("empty-section") ||
 				hiddenSection.length;
 			if (!stale) continue;
 			const previous = metadata.filter(df => df !== base && flag(df.hidden)).map(df => [df,df.hidden]);
@@ -205,24 +268,35 @@
 		}
 	}
 
-	// Native grid-row-render also fires after deferred grid refreshes.
+	// form-refresh runs before field layout. Save and New can reuse the
+	// same Form and Grid, so delayed work must also match the document.
 	function bind(scheduleScan) {
+		let generation = 0;
 		const onRefresh = frm => {
-			if (frm === window.cur_frm && frm?.doctype === "Journal Entry") scheduleScan();
+			if (currentJournal(frm)) scheduleScan();
 		};
-		window.frappe?.ui?.form?.on?.("Journal Entry", "on_submit", frm => {
-			onRefresh(frm);
-			// Submission may settle after the first paint without a new row event.
-			// Bounded retries still run all read/permission and route checks.
+		function settle(frm) {
+			if (!currentJournal(frm)) return;
+			const batch = ++generation;
+			const { doc } = frm;
+			const name = doc.name;
+			scheduleScan();
 			for (const delay of [120, 500]) window.setTimeout?.(() => {
-				if (Number(frm?.doc?.docstatus) === 1) onRefresh(frm);
+				if (batch === generation && frm.doc === doc && doc.name === name) onRefresh(frm);
 			}, delay);
-		});
-		window.frappe?.ui?.form?.on?.("Journal Entry Account", "account_currency", onRefresh);
+		}
+
+		const form = window.frappe?.ui?.form;
+		for (const event of ["after_save", "refresh", "onload_post_render", "on_submit"]) {
+			form?.on?.("Journal Entry", event, settle);
+		}
+		form?.on?.("Journal Entry", "accounts_on_form_rendered", onRefresh);
+		for (const event of ["accounts_add", "account_currency"]) {
+			form?.on?.("Journal Entry Account", event, onRefresh);
+		}
 		window.jQuery(document).on("form-refresh.saasJournalAmounts", (_event, frm) => onRefresh(frm));
 		window.jQuery(document).on("grid-row-render.saasJournalAmounts", (_event, row) => {
-			if (row?.grid === window.cur_frm?.fields_dict?.accounts?.grid &&
-				window.cur_frm?.doctype === "Journal Entry") scheduleScan();
+			if (row?.grid && row.grid === window.cur_frm?.fields_dict?.accounts?.grid) onRefresh(window.cur_frm);
 		});
 	}
 

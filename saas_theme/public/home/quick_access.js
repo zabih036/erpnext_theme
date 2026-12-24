@@ -10,8 +10,6 @@
 	window.__saas_theme_quick_access_preferences__ = true;
 
 	const STORAGE_PREFIX = "saas_theme.quick_access_sidebars_v1";
-		let refresh_timer = null;
-	let observer = null;
 	let applying = false;
 
 	function esc(value) {
@@ -287,42 +285,10 @@
 		}
 	}
 
-	function schedule(delay = 320) {
-		clearTimeout(refresh_timer);
-		refresh_timer = setTimeout(enhance_quick_access, delay);
-	}
-
+	// The permission check owns readiness. It fires on initial mount, on
+	// return to Home and when Customize rechecks the current catalog.
 	$(document)
 		.off("saas_home_sidebars_ready.saas_quick_access_preferences")
 		.on("saas_home_sidebars_ready.saas_quick_access_preferences", enhance_quick_access);
-
-	$(document)
-		.off("desktop_screen.saas_quick_access_preferences")
-		.on("desktop_screen.saas_quick_access_preferences", () => schedule(320));
-
-	$(document)
-		.off("page-change.saas_quick_access_preferences")
-		.on("page-change.saas_quick_access_preferences", function () {
-			const route = frappe.get_route?.() || [];
-			if (route[0] === "desktop" || route.length === 0) schedule(320);
-		});
-
-	function setup_observer() {
-		if (observer || !window.MutationObserver || !document.body) return;
-		observer = new MutationObserver((mutations) => {
-			if (applying) return;
-			const relevant = mutations.some((mutation) =>
-				Array.from(mutation.addedNodes || []).some((node) =>
-					node.nodeType === 1 && (node.matches?.(".st-home-dashboard") || node.querySelector?.(".st-home-dashboard"))
-				)
-			);
-			if (relevant) schedule(340);
-		});
-		observer.observe(document.body, { childList: true, subtree: true });
-	}
-
-	$(function () {
-		setup_observer();
-		[340, 650].forEach((delay) => setTimeout(enhance_quick_access, delay));
-	});
+	$(enhance_quick_access);
 })();

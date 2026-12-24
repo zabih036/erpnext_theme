@@ -13,6 +13,8 @@
 	const FAVORITES_KEY = "saas_theme_favorite_workspaces_v1";
 	const MAX_RECENT = 6;
 	let clock_timer = null;
+	let activeHome = null;
+	let pendingFrame = null;
 	let allowed_sidebar_names = null;
 	let sidebar_access_request = 0;
 
@@ -244,7 +246,9 @@
 		allowed_sidebar_names = null;
 		// Clear previously rendered shortcuts immediately on revalidation:
 		// a stale card must not survive a network failure or Sidebar delete.
-		$home.find(".st-hub-quick-grid").first().empty();
+		const $quickGrid = $home.find(".st-hub-quick-grid").first();
+		$quickGrid.empty();
+		$quickGrid.removeAttr?.("data-st-quick-mode data-st-quick-signature");
 		$home.find(".st-hub-quick-section").hide();
 		const candidates = get_sidebar_candidates();
 		if (!candidates.length) {
@@ -342,16 +346,49 @@
 		clock_timer = setInterval(update, 30000);
 	}
 
+	function onHome() {
+		const route = frappe.get_route?.() || [];
+		return !route[0] || route[0] === "desktop";
+	}
+
+	function leaveHome() {
+		if (!activeHome) return;
+		clearInterval(clock_timer);
+		clock_timer = null;
+		sidebar_access_request++;
+		allowed_sidebar_names = null;
+		$(document).trigger("saas_home_unmounted", [activeHome]);
+		activeHome = null;
+	}
+
+	function activateHome($home) {
+		activeHome = $home[0];
+		$(document).trigger("saas_home_mounted", [activeHome]);
+		start_clock($home);
+		load_allowed_sidebars($home);
+		if ($home.find(".st-hub-metrics").length) refresh_personal_metrics($home);
+	}
+
 	function render_home_dashboard(desktop) {
-		if (frappe.boot?.desktop_page === "Desktop Icons") return;
+		if (!onHome() || frappe.boot?.desktop_page === "Desktop Icons") return;
 		const $wrapper = $(".desktop-wrapper").last();
 		const $container = $wrapper.find(".desktop-container").first();
 		if (!$container.length) return;
 
+		// page-change and desktop_screen can announce the same container.
+		// The native desktop can also replace it between visits.
+		const $existing = $container.children(".st-home-dashboard").first();
+		if ($existing.length && activeHome === $existing[0]) return;
+		leaveHome();
+		if ($existing.length) {
+			activateHome($existing);
+			return;
+		}
+
 		const workspaces = get_workspaces();
 		if (!workspaces.length) return;
 
-		$container.find(".icons-container, .st-workspace-home, .st-home-dashboard").remove();
+		$container.find(".icons-container, .st-workspace-home").remove();
 		$container.addClass("st-workspace-home-active st-home-dashboard-active");
 
 		const modules = [...new Set(workspaces.map((workspace) => workspace.module).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), undefined, { sensitivity: "base" }));
@@ -372,9 +409,7 @@
 		const $home = $(`<div class="st-home-dashboard"><header class="st-hub-welcome"><div><div class="st-hub-eyebrow">${__("Workspace Home")}</div><h1><span class="st-hub-greeting">${escape_html(greeting_for_hour(parts.hour))}</span>, ${escape_html(name)}</h1><p>${__("Everything you need to continue your work, in one place.")}</p></div><div class="st-hub-workspace-total"><span>${workspaces.length}</span><small>${workspaces.length === 1 ? __("workspace") : __("workspaces")}</small></div></header><div class="st-hub-metrics">${metrics.map(metric_card).join("")}</div><div class="st-hub-layout"><aside class="st-hub-sidebar"><section class="st-hub-clock-card"><div class="st-hub-clock-top"><span class="st-hub-clock-weekday">${escape_html(parts.weekday)}</span><span class="st-hub-live-dot"><i></i>${__("Live")}</span></div><div class="st-hub-clock-time">${escape_html(parts.time)}</div><div class="st-hub-clock-date">${escape_html(parts.date)}</div><div class="st-hub-clock-zone">${escape_html(parts.time_zone)}</div></section><section class="st-hub-side-card"><div class="st-hub-side-head"><div><span>${__("Recent")}</span><small>${__("Continue where you left off")}</small></div></div><div class="st-hub-recent-list">${recent_list(workspaces)}</div></section></aside><main class="st-hub-main"><section class="st-hub-section st-hub-quick-section"><div class="st-hub-section-head"><div><h2>${__("Quick Access")}</h2><p>${__("Your available sidebar modules")}</p></div></div><div class="st-hub-quick-grid">${quick.map(quick_card).join("")}</div></section><section class="st-hub-section st-hub-workspaces-section"><div class="st-hub-section-head st-hub-workspaces-head"><div><h2>${__("All Workspaces")}</h2><p>${__("Navigate to modules, reports and transactions")}</p></div><span class="st-hub-visible-count">${workspaces.length}</span></div><div class="st-hub-search-row"><label class="st-hub-search"><span>${search_icon()}</span><input type="search" autocomplete="off" spellcheck="false" placeholder="${escape_html(__("Search workspaces..."))}"></label></div><div class="st-hub-chips">${chips}</div><div class="st-hub-workspace-grid">${workspaces.map(workspace_card).join("")}</div><div class="st-hub-empty"><span>${icon_html("search")}</span><strong>${__("No matching workspaces")}</strong><small>${__("Try a different search or module filter.")}</small></div></section></main></div></div>`);
 
 		$container.append($home);
-		load_allowed_sidebars($home);
-		start_clock($home);
-		refresh_personal_metrics($home);
+		activateHome($home);
 
 		let active_module = "all";
 		const $search = $home.find(".st-hub-search input");
@@ -407,8 +442,11 @@
 		$home.on("click", ".st-hub-favorite", function (event) {
 			event.preventDefault();
 			event.stopPropagation();
-			toggle_favorite(String($(this).data("favorite-name") || ""));
-			setTimeout(() => render_home_dashboard(desktop), 0);
+			const name = String($(this).data("favorite-name") || "");
+			toggle_favorite(name);
+			const active = is_favorite(name);
+			$(this).toggleClass("active", active).html(star_icon(active))
+				.attr("aria-label", active ? __("Remove from favorites") : __("Add to favorites"));
 		});
 		$home.on("click", ".st-hub-workspace-card, .st-hub-quick-card, .st-hub-recent-item", function () {
 			const name = String($(this).data("workspace-name") || "");
@@ -437,17 +475,22 @@
 	saas_theme.home_dashboard.sidebar_access_ready = sidebar_access_ready;
 	saas_theme.home_dashboard.refresh_sidebar_access = refresh_sidebar_access;
 
-	$(document).off("desktop_screen.saas_home_dashboard").on("desktop_screen.saas_home_dashboard", function (_event, payload) {
-		setTimeout(() => render_home_dashboard(payload?.desktop), 80);
-	});
+	function scheduleHome(_event, payload) {
+		if (!onHome()) {
+			if (pendingFrame !== null) cancelAnimationFrame(pendingFrame);
+			pendingFrame = null;
+			leaveHome();
+			return;
+		}
+		if (pendingFrame !== null) return;
+		pendingFrame = requestAnimationFrame(() => {
+			pendingFrame = null;
+			render_home_dashboard(payload?.desktop || frappe.pages?.desktop?.desktop_page);
+		});
+	}
 
-	$(document).off("page-change.saas_home_dashboard").on("page-change.saas_home_dashboard", function () {
-		const route = frappe.get_route?.() || [];
-		if (route[0] === "desktop" || route.length === 0) setTimeout(() => render_home_dashboard(frappe.pages?.desktop?.desktop_page), 150);
-	});
-
-	$(function () {
-		const route = frappe.get_route?.() || [];
-		if (route[0] === "desktop" || route.length === 0) setTimeout(() => render_home_dashboard(frappe.pages?.desktop?.desktop_page), 220);
-	});
+	$(document)
+		.off("desktop_screen.saas_home_dashboard page-change.saas_home_dashboard")
+		.on("desktop_screen.saas_home_dashboard page-change.saas_home_dashboard", scheduleHome);
+	$(scheduleHome);
 })();

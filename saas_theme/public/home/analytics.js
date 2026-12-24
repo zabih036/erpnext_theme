@@ -504,13 +504,8 @@
 			});
 	}
 
-	function enhance() {
-		const $home = $(".st-home-dashboard").last();
-		if (!$home.length || $home.hasClass("st-dashboard-redesign-v7")) return;
+	function buildDashboard($home) {
 		$home.addClass("st-dashboard-redesign-v5 st-dashboard-redesign-v6 st-dashboard-redesign-v7");
-		document.body.classList.add('st-home-sidebar-ui-active');
-		const token = ++enhance_token;
-
 		organize_existing_sections($home);
 		const name = String(user_name()).trim() || __("User");
 		$home.find(".st-hub-welcome").html(`<div class="st-dash-welcome-group"><button type="button" class="st-home-sidebar-toggle" aria-expanded="true" aria-label="${__("Hide Quick Access")}" title="${__("Hide Quick Access")}"><span class="st-home-sidebar-toggle-bars" aria-hidden="true"><i></i><i></i><i></i></span></button><div class="st-dash-title"><h1>${__("Welcome")}<span></span></h1><p>${esc(greeting())} · ${__("Here is your business overview for today.")}</p></div></div></span>`);
@@ -523,18 +518,34 @@
 		}
 
 		$home.find(".st-dashboard-activity-section").remove();
-		bind_quick_sidebar_toggle();
+	}
+
+	// Revalidate the data on each visit. Ignore requests and chart callbacks
+	// from a previous visit, even when Frappe retains the desktop wrapper.
+	function enhance(_event, home) {
+		const $home = $(home);
+		document.body.classList.add("st-home-sidebar-ui-active");
+		const token = ++enhance_token;
+		if ($home.hasClass("st-dashboard-redesign-v7")) {
+			$home.find(".st-dashboard-v5").replaceWith(dashboard_html());
+		} else {
+			buildDashboard($home);
+		}
 		apply_quick_sidebar_state($home);
 		load_dashboard($home, token);
 		load_recent_activity($home, token);
 	}
 
-	function schedule() { [40, 120, 260].forEach((delay) => setTimeout(enhance, delay)); }
-	$(document).off("desktop_screen.saas_home_analytics").on("desktop_screen.saas_home_analytics", schedule);
-	$(document).off("page-change.saas_home_analytics").on("page-change.saas_home_analytics", function () {
-		const route = frappe.get_route?.() || [];
-		if (route[0] === "desktop" || route.length === 0) schedule();
-		else document.body.classList.remove('st-home-sidebar-ui-active');
-	});
-	$(schedule);
+	function release(_event, home) {
+		enhance_token++;
+		const panel = home.querySelector('[data-dashboard-chart="trend"]');
+		panel?.stTrendObserver?.disconnect();
+		document.body.classList.remove("st-home-sidebar-ui-active");
+	}
+
+	bind_quick_sidebar_toggle();
+	$(document)
+		.off("saas_home_mounted.saas_home_analytics saas_home_unmounted.saas_home_analytics")
+		.on("saas_home_mounted.saas_home_analytics", enhance)
+		.on("saas_home_unmounted.saas_home_analytics", release);
 })();

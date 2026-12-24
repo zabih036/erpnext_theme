@@ -440,7 +440,7 @@
 
 		const $wrapper = $(".desktop-wrapper").last();
 		const $container = $wrapper.find(".desktop-container").first();
-		if (!$container.length) return;
+		if (!$container.length || $container.children(".st-workspace-home").length) return;
 
 		const workspaces = get_workspaces();
 		if (!workspaces.length) return;
@@ -559,27 +559,17 @@
 	saas_theme.professional_ui.render_workspace_home = render_workspace_home;
 	saas_theme.professional_ui.get_workspaces = get_workspaces;
 
-	$(document)
-		.off("desktop_screen.saas_professional_ui")
-		.on("desktop_screen.saas_professional_ui", function (_event, payload) {
-			setTimeout(() => render_workspace_home(payload?.desktop), 0);
-		});
-
-	// Some v16 builds fire the custom event before an app's include file has completed.
-	// Re-check when the page changes; the renderer is idempotent.
-	$(document)
-		.off("page-change.saas_professional_ui")
-		.on("page-change.saas_professional_ui", function () {
-			const route = frappe.get_route?.() || [];
-			if (route[0] === "desktop" || route.length === 0) {
-				setTimeout(() => render_workspace_home(frappe.pages?.desktop?.desktop_page), 60);
-			}
-		});
-
-	$(function () {
+	// Provide workspace data to the custom Home. Render the standalone
+	// landing only if that controller is unavailable.
+	function showFallback(_event, payload) {
+		if (saas_theme.home_dashboard?.render) return;
 		const route = frappe.get_route?.() || [];
-		if (route[0] === "desktop" || route.length === 0) {
-			setTimeout(() => render_workspace_home(frappe.pages?.desktop?.desktop_page), 120);
-		}
-	});
+		if (route[0] && route[0] !== "desktop") return;
+		render_workspace_home(payload?.desktop || frappe.pages?.desktop?.desktop_page);
+	}
+
+	$(document)
+		.off("desktop_screen.saas_professional_ui page-change.saas_professional_ui")
+		.on("desktop_screen.saas_professional_ui page-change.saas_professional_ui", showFallback);
+	$(showFallback);
 })();

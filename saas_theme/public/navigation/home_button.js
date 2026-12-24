@@ -109,7 +109,12 @@
 			event.stopPropagation();
 			if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
 		}
-		window.location.assign(desk_home_url());
+		// Use the root Desk route so Frappe resolves the configured landing
+		// page, manages browser history and keeps the current Desk session.
+		const route = frappe.get_route?.();
+		if (route && (!route[0] || route[0] === "desktop")) return;
+		if (typeof frappe.set_route === "function") return frappe.set_route(desk_home_url());
+		return frappe.router?.set_route?.(desk_home_url());
 	}
 
 	function patch_list_documentation() {
@@ -188,12 +193,9 @@
 
 	function ensure_page_home_button() {
 		const route = frappe.get_route?.() || [];
-		const on_home = route.length === 0 || route[0] === "desktop";
+		const on_home = !route[0] || route[0] === "desktop";
 
-		if (on_home) {
-			$(".st-page-home-button").remove();
-			return;
-		}
+		if (on_home) return;
 
 		$(".page-head:visible .page-title").each(function () {
 			const $title = $(this);
