@@ -150,12 +150,14 @@
 			let company = "";
 			let logo = "";
 			try {
-				const response = await frappe.call({
+				// Older cached Desk pages can still have the previous header script.
+				const getBranding = window.saas_theme?.brand_shell?.get_company_branding;
+				const branding = getBranding ? await getBranding() : (await frappe.call({
 					method: "saas_theme.branding.get_company_branding",
 					type: "GET",
-				});
-				company = String(response?.message?.company || "").trim();
-				logo = safeLogoUrl(response?.message?.company_logo);
+				}))?.message;
+				company = String(branding?.company || "").trim();
+				logo = safeLogoUrl(branding?.company_logo);
 			} catch (_) {
 				// Brand lookup is optional. Never prevent Desk startup.
 			}
