@@ -117,7 +117,10 @@ async function check(page, dir) {
 		const grid={grid_rows:[row],visible_columns:[]};
 		window.cur_frm={doctype:"Journal Entry",doc:{docstatus:0},fields_dict:{accounts:{grid}}};
 		const read=()=>{window.saas_theme.journalEntry.refresh();return getComputedStyle(amount).visibility;};
+		// A cached cur_frm is not authoritative while Dashboard View is active.
 		const result=[read()];
+		window.frappe.get_route=()=>["Form","Journal Entry","new-journal-entry-1"];
+		result.push(read());
 		doc.account_currency="AFN";
 		result.push(read());
 		doc.account_currency="";
@@ -128,7 +131,7 @@ async function check(page, dir) {
 		result.push(read());
 		return result;
 	});
-	assert.deepEqual(states,["hidden","visible","visible","visible"]);
+	assert.deepEqual(states,["visible","hidden","visible","visible","visible"]);
 
 	const source=read("home/analytics.js");
 	await page.addScriptTag({content:source.slice(source.indexOf("\tfunction line_points("),source.indexOf("\n\tfunction production_chart("))});
