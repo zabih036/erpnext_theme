@@ -21,6 +21,7 @@ async function check(browser, prefix, dir, width) {
 		});
 		await page.goto("https://desk.test" + prefix + "/journal-entry/TEST");
 		await page.addScriptTag({ path: require.resolve("jquery") });
+		await page.addStyleTag({ path: join(__dirname, "../saas_theme/public/home/overview.css") });
 		await page.evaluate(prefix => {
 			window.__ = text => text;
 			const route = ["Form", "Journal Entry", "TEST"];
@@ -33,7 +34,7 @@ async function check(browser, prefix, dir, width) {
 				update() {
 					test.builds++;
 					this.page.body.empty().append('<div class="desktop-wrapper"><div class="desktop-navbar"></div>' +
-						'<div class="desktop-container"><div class="icons-container"></div></div></div>');
+						'<div class="desktop-container"><div class="icons-container"><button>Native App</button></div></div></div>');
 					this.wrapper = this.page.body.find(".desktop-container");
 					$(document).trigger("desktop_screen", { desktop: this });
 				},
@@ -66,7 +67,9 @@ async function check(browser, prefix, dir, width) {
 				call: async ({ method }) => {
 					if (method.endsWith("get_home_sidebar_catalog")) {
 						test.catalog++;
-						return { message: { allowed: test.allowed ? ["Buying"] : [] } };
+						const allowed = test.allowed;
+						if (test.delay) await new Promise(resolve => { test.resumeCatalog = resolve; });
+						return { message: { allowed: allowed ? ["Buying"] : [] } };
 					}
 					if (method === "frappe.client.get_list") return { message: [{ name: "Buying" }] };
 					if (method.endsWith("get_dashboard_overview")) {
@@ -76,7 +79,9 @@ async function check(browser, prefix, dir, width) {
 						return { message: allowed ? { kpis: { customers: { value } } } : {} };
 					}
 					if (method.endsWith("get_recent_activity")) {
-						if (!test.allowed) throw Error("Permission denied");
+						const allowed = test.allowed;
+						if (test.delay) await new Promise(resolve => { test.resumeActivity = resolve; });
+						if (!allowed) throw Error("Permission denied");
 						return { message: { items: [{ reference_name: "INV-1", reference_doctype: "Sales Invoice" }] } };
 					}
 					return { message: {} };
@@ -122,16 +127,20 @@ async function check(browser, prefix, dir, width) {
 		await page.waitForSelector(".page-head");
 		await page.evaluate(() => { test.delay = true; });
 		await page.locator(".st-page-home-button").click();
-		await page.waitForFunction(() => !!test.resume);
+		await page.waitForFunction(() => !!test.resume && !!test.resumeCatalog && !!test.resumeActivity);
 		assert.equal(await page.evaluate(() => test.nodes.every(node => node?.isConnected)), true,
 			"page icon reuses Home even while new data is pending");
 		assert.equal(await page.locator('[data-kpi-value="customers"]').isVisible(), false, "old figures stay private");
+		assert.equal(await page.locator('[data-kpi-value="customers"]').textContent(), "");
+		assert.equal(await page.locator(".st-activity-item").count(), 0);
+		assert.equal(await page.locator(".st-hub-quick-card").isVisible(), false);
+		assert.equal(await page.locator("#st-route-loader.is-visible").count(), 0);
 		await page.goBack();
 		await page.waitForSelector(".page-head");
 		await page.evaluate(() => { test.delay = false; test.allowed = false; });
 		await page.locator(".sidebar-header").press("Space");
 		await page.waitForFunction(() => test.catalog === 4);
-		await page.evaluate(() => test.resume());
+		await page.evaluate(() => { test.resume(); test.resumeCatalog(); test.resumeActivity(); });
 		assert.equal(await page.locator(".st-hub-quick-card").count(), 0);
 		assert.equal(await page.locator('[data-dashboard-kpi="customers"]').isVisible(), false,
 			"a late response from an earlier visit must not restore access");
@@ -151,9 +160,20 @@ async function check(browser, prefix, dir, width) {
 			"explicit native update still rebuilds");
 		await page.goBack();
 		await page.waitForSelector(".page-head");
+		await page.evaluate(() => {
+			test.secondHome = document.querySelector(".st-home-dashboard");
+			frappe.session.user = "different@example.com";
+		});
+		await page.locator(".st-page-home-button").click();
+		await page.waitForSelector(".st-home-dashboard .st-quick-access-edit");
+		assert.deepEqual(await page.evaluate(() => [test.builds, test.secondHome.isConnected]), [3, false],
+			"a different user gets a fresh desktop");
+		await page.goBack();
+		await page.waitForSelector(".page-head");
 		await page.evaluate(() => { frappe.boot.desktop_page = "Desktop Icons"; });
 		await page.locator(".st-page-home-button").click();
 		await page.waitForSelector(".icons-container");
+		assert.equal(await page.evaluate(() => test.builds), 4, "Desktop Icons remains native");
 		assert.equal(await page.locator(".st-home-dashboard").count(), 0);
 		assert.equal(documents.length, 1, "Home must not request another document");
 		assert.deepEqual(errors, []);

@@ -109,7 +109,7 @@ storage keys may contain numbers for compatibility.
 - [desk/branding.js](saas_theme/public/desk/branding.js) shares one company lookup per page with [desk/identity.js](saas_theme/public/desk/identity.js). The tab still validates its favicon URL and can start without the header script. Keep company data out of persistent browser storage.
 - [core/late_assets.js](saas_theme/public/core/late_assets.js) injects the original stability, profile, child-table, input, search and report assets in order. Checkbox and report functions register before it runs.
 - [grids/inline_link_loader.js](saas_theme/public/grids/inline_link_loader.js) preserves inline Link startup after the form sidebar. [grids/editor.js](saas_theme/public/grids/editor.js) owns current inline popup geometry and keeps an expanded child row visible in its own dialog. The loader waits for the editor to register. It requests the legacy stylesheet and script only when the editor lacks `ownsInlinePopupGeometry`. [navigation/search_results.js](saas_theme/public/navigation/search_results.js) inserts or updates the shared search and filter stylesheet.
-- [navigation/home_button.js](saas_theme/public/navigation/home_button.js) routes both the page button and sidebar header through Frappe. [home/overview.js](saas_theme/public/home/overview.js) coalesces Desk events and mounts once per native container. Analytics listens to `saas_home_mounted` and `saas_home_unmounted`. Quick Access follows the permission check. Keep the workspace landing as a fallback when custom Home is unavailable.
+- [navigation/home_button.js](saas_theme/public/navigation/home_button.js) routes both Home controls through Frappe. [home/overview.js](saas_theme/public/home/overview.js) retains the connected custom dashboard for the same Desk user. Frappe v16 normally empties the desktop on every page show. Only that show callback is skipped on a valid return. Keep explicit updates, Desktop Icons and the workspace fallback native. Analytics and Quick Access recheck data and access on each visit. [core/route_loader.js](saas_theme/public/core/route_loader.js) skips progress on a retained Home.
 - [forms/journal_entry.js](saas_theme/public/forms/journal_entry.js) checks the active document again after save, native field refresh and row creation. A new draft may ask Frappe to rebuild a missing selected column once, before editing. Preserve native visibility, field access, custom grid choices and posted values.
 - [core/interactions.js](saas_theme/public/core/interactions.js) coordinates one animation-frame scan, route cleanup and event bindings. Register feature logic before this controller. It moves the existing overlay and form-tab links together to the end of the head.
 - Dynamic URLs and the two links in [login.html](saas_theme/www/login.html) retain explicit cache versions. If their contents change, update the corresponding loader URL and its regression expectation. Preserve injection IDs and script timing.
@@ -201,8 +201,9 @@ then scroll and reopen the editor. Save a test Journal Entry and use New twice w
 Verify both amount controls inline and in the row editor after choosing an
 account. Submit a test Journal Entry and verify both read-only amounts before
 refreshing. Return Home with the page button and sidebar, then go Back.
-Check that Desk keeps the same browser document, one dashboard renders per
-visit and Quick Access checks current permissions again. On a phone check the header, list actions
+Check that Desk keeps the same browser document, navbar, dashboard and card
+elements across visits. Confirm fresh data and Quick Access permissions.
+On a phone check the header, list actions
 and form toolbar. Check the 15 initial theme stylesheet links separately from
 the late styles and measure cold-load timing on the site. For rollback restore
 the previous app revision and rebuild and refresh the same caches.
