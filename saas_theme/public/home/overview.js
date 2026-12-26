@@ -15,6 +15,8 @@
 	let clock_timer = null;
 	let activeHome = null;
 	let pendingFrame = null;
+	let visit = 0;
+	const desktopPages = new WeakMap();
 	let allowed_sidebar_names = null;
 	let sidebar_access_request = 0;
 
@@ -163,7 +165,7 @@
 
 	function map_recent_to_workspaces(workspaces) {
 		const by_name = new Map(workspaces.map((workspace) => [workspace.name, workspace]));
-		return get_recent().map((item) => by_name.get(item.name) || item).filter((item) => item?.name && item?.route);
+		return get_recent().map((item) => by_name.get(item.name)).filter((item) => item?.name && item?.route);
 	}
 
 	function get_sidebar_candidates() {
@@ -244,18 +246,19 @@
 		// checked server-side. That field is absent from Frappe boot sidebars.
 		const request = ++sidebar_access_request;
 		allowed_sidebar_names = null;
-		// Clear previously rendered shortcuts immediately on revalidation:
-		// a stale card must not survive a network failure or Sidebar delete.
 		const $quickGrid = $home.find(".st-hub-quick-grid").first();
-		$quickGrid.empty();
-		$quickGrid.removeAttr?.("data-st-quick-mode data-st-quick-signature");
-		$home.find(".st-hub-quick-section").hide();
-		const candidates = get_sidebar_candidates();
-		if (!candidates.length) {
+		const $section = $home.find(".st-hub-quick-section");
+		// Reserve the existing grid's space during validation. No retained
+		// link is visible or interactive before both server checks complete.
+		$section.attr("inert", "");
+		function clearShortcuts() {
 			allowed_sidebar_names = new Set();
+			$quickGrid.empty().removeAttr("data-st-quick-mode data-st-quick-signature");
+			$section.hide().removeAttr("inert");
 			$(document).trigger("saas_home_sidebars_ready");
-			return;
 		}
+		const candidates = get_sidebar_candidates();
+		if (!candidates.length) return clearShortcuts();
 		try {
 			const [response, records] = await Promise.all([
 				frappe.call({ method: "saas_theme.home.get_home_sidebar_catalog" }),
@@ -270,16 +273,19 @@
 			// a shortcut. Keep the same verified list for the picker.
 			allowed_sidebar_names = new Set(names.filter(name => records.has(name)));
 			const current = get_quick_access();
-			$home.find(".st-hub-quick-grid").first().html(current.map(quick_card).join(""));
-			$home.find(".st-hub-quick-section").toggle(current.length > 0);
+			if (!current.length) return clearShortcuts();
+			// The preferences controller reconciles its own selection on ready.
+			// Populate the fallback grid only if that controller hasn't taken over.
+			if ($quickGrid.attr("data-st-quick-mode") !== "sidebars") {
+				$quickGrid.html(current.map(quick_card).join(""));
+			}
 			$(document).trigger("saas_home_sidebars_ready");
+			$section.show().removeAttr("inert");
 		} catch (error) {
 			if (request !== sidebar_access_request) return;
 			// Fail closed and notify the picker, never reuse stale cards or
 			// cached names from a previous selection on network errors.
-			allowed_sidebar_names = new Set();
-			$home.find(".st-hub-quick-section").hide();
-			$(document).trigger("saas_home_sidebars_ready");
+			clearShortcuts();
 		}
 	}
 
@@ -309,7 +315,7 @@
 		$home.find(`[data-metric-value="${key}"]`).text(value == null ? "—" : value);
 	}
 
-	async function refresh_personal_metrics($home) {
+	async function refresh_personal_metrics($home, token) {
 		const user = frappe.session?.user;
 		if (!user) return;
 
@@ -327,7 +333,7 @@
 			count("Notification Log", { for_user: user, read: 0 }),
 		]);
 
-		if (!$home.closest("body").length) return;
+		if (token !== visit || !$home.closest("body").length) return;
 		update_metric($home, "tasks", tasks);
 		update_metric($home, "notifications", unread);
 	}
@@ -351,12 +357,50 @@
 		return !route[0] || route[0] === "desktop";
 	}
 
+	function canResumeHome() {
+		const page = frappe.pages?.desktop;
+		const saved = desktopPages.get(page);
+		return !!saved?.user && saved.user !== "Guest" && saved.desktop === page.desktop_page &&
+			saved.user === frappe.session?.user && saved.boot === frappe.boot &&
+			saved.mode === frappe.boot?.desktop_page && saved.home.isConnected &&
+			saved.home.parentElement === saved.desktop.wrapper?.[0] && page.contains(saved.home);
+	}
+
+	// Frappe v16 keeps the page, but its desktop on_page_show calls update(),
+	// which empties the entire body. Reuse only this page's live custom Home.
+	// Leave explicit desktop.update(), page.refresh and Desktop Icons native.
+	function retainDesktop(desktop, home) {
+		const page = frappe.pages?.desktop;
+		if (!desktop || desktop !== page?.desktop_page || !page.contains?.(home) ||
+			typeof page.on_page_show !== "function" || desktop.wrapper?.[0] !== home.parentElement) return;
+
+		if (!desktopPages.has(page)) {
+			const show = page.on_page_show;
+			page.on_page_show = function (...args) {
+				if (!onHome() || !canResumeHome() || page !== frappe.pages.desktop) {
+					return show.apply(this, args);
+				}
+				const current = page.desktop_page;
+				current.page?.page_head?.hide();
+				current.setup_navbar?.();
+				$(document).trigger("desktop_screen", { desktop: current });
+			};
+		}
+		desktopPages.set(page, {
+			desktop, home, user: frappe.session?.user, boot: frappe.boot, mode: frappe.boot?.desktop_page,
+		});
+	}
+
 	function leaveHome() {
 		if (!activeHome) return;
+		visit++;
 		clearInterval(clock_timer);
 		clock_timer = null;
 		sidebar_access_request++;
 		allowed_sidebar_names = null;
+		$(activeHome).find(".st-hub-quick-section").attr("inert", "");
+		update_metric($(activeHome), "tasks", null);
+		update_metric($(activeHome), "notifications", null);
 		$(document).trigger("saas_home_unmounted", [activeHome]);
 		activeHome = null;
 	}
@@ -366,21 +410,29 @@
 		$(document).trigger("saas_home_mounted", [activeHome]);
 		start_clock($home);
 		load_allowed_sidebars($home);
-		if ($home.find(".st-hub-metrics").length) refresh_personal_metrics($home);
+		if ($home.find(".st-hub-metrics").length) refresh_personal_metrics($home, visit);
 	}
 
 	function render_home_dashboard(desktop) {
-		if (!onHome() || frappe.boot?.desktop_page === "Desktop Icons") return;
-		const $wrapper = $(".desktop-wrapper").last();
+		if (!onHome() || frappe.boot?.desktop_page === "Desktop Icons") {
+			leaveHome();
+			return;
+		}
+		const nativeBody = frappe.pages?.desktop?.desktop_page?.page?.body;
+		const $wrapper = $(nativeBody || document).find(".desktop-wrapper").last();
 		const $container = $wrapper.find(".desktop-container").first();
 		if (!$container.length) return;
 
 		// page-change and desktop_screen can announce the same container.
 		// The native desktop can also replace it between visits.
 		const $existing = $container.children(".st-home-dashboard").first();
-		if ($existing.length && activeHome === $existing[0]) return;
+		const retained = desktopPages.get(frappe.pages?.desktop);
+		const invalid = retained && retained.home === $existing[0] && !canResumeHome();
+		if (!invalid && $existing.length && activeHome === $existing[0]) return;
 		leaveHome();
-		if ($existing.length) {
+		if (invalid) $existing.remove();
+		else if ($existing.length) {
+			$existing.find(".st-hub-recent-list").html(recent_list(get_workspaces()));
 			activateHome($existing);
 			return;
 		}
@@ -409,6 +461,7 @@
 		const $home = $(`<div class="st-home-dashboard"><header class="st-hub-welcome"><div><div class="st-hub-eyebrow">${__("Workspace Home")}</div><h1><span class="st-hub-greeting">${escape_html(greeting_for_hour(parts.hour))}</span>, ${escape_html(name)}</h1><p>${__("Everything you need to continue your work, in one place.")}</p></div><div class="st-hub-workspace-total"><span>${workspaces.length}</span><small>${workspaces.length === 1 ? __("workspace") : __("workspaces")}</small></div></header><div class="st-hub-metrics">${metrics.map(metric_card).join("")}</div><div class="st-hub-layout"><aside class="st-hub-sidebar"><section class="st-hub-clock-card"><div class="st-hub-clock-top"><span class="st-hub-clock-weekday">${escape_html(parts.weekday)}</span><span class="st-hub-live-dot"><i></i>${__("Live")}</span></div><div class="st-hub-clock-time">${escape_html(parts.time)}</div><div class="st-hub-clock-date">${escape_html(parts.date)}</div><div class="st-hub-clock-zone">${escape_html(parts.time_zone)}</div></section><section class="st-hub-side-card"><div class="st-hub-side-head"><div><span>${__("Recent")}</span><small>${__("Continue where you left off")}</small></div></div><div class="st-hub-recent-list">${recent_list(workspaces)}</div></section></aside><main class="st-hub-main"><section class="st-hub-section st-hub-quick-section"><div class="st-hub-section-head"><div><h2>${__("Quick Access")}</h2><p>${__("Your available sidebar modules")}</p></div></div><div class="st-hub-quick-grid">${quick.map(quick_card).join("")}</div></section><section class="st-hub-section st-hub-workspaces-section"><div class="st-hub-section-head st-hub-workspaces-head"><div><h2>${__("All Workspaces")}</h2><p>${__("Navigate to modules, reports and transactions")}</p></div><span class="st-hub-visible-count">${workspaces.length}</span></div><div class="st-hub-search-row"><label class="st-hub-search"><span>${search_icon()}</span><input type="search" autocomplete="off" spellcheck="false" placeholder="${escape_html(__("Search workspaces..."))}"></label></div><div class="st-hub-chips">${chips}</div><div class="st-hub-workspace-grid">${workspaces.map(workspace_card).join("")}</div><div class="st-hub-empty"><span>${icon_html("search")}</span><strong>${__("No matching workspaces")}</strong><small>${__("Try a different search or module filter.")}</small></div></section></main></div></div>`);
 
 		$container.append($home);
+		retainDesktop(frappe.pages?.desktop?.desktop_page || desktop, $home[0]);
 		activateHome($home);
 
 		let active_module = "all";
@@ -471,6 +524,7 @@
 	}
 
 	saas_theme.home_dashboard.render = render_home_dashboard;
+	saas_theme.home_dashboard.canResumeHome = canResumeHome;
 	saas_theme.home_dashboard.get_quick_access = get_quick_access;
 	saas_theme.home_dashboard.sidebar_access_ready = sidebar_access_ready;
 	saas_theme.home_dashboard.refresh_sidebar_access = refresh_sidebar_access;

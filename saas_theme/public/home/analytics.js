@@ -364,9 +364,13 @@
 	}
 
 	async function load_dashboard($home, token) {
+		const $cards = $home.find("[data-dashboard-kpi], [data-dashboard-panel]");
 		try {
 			const response = await frappe.call({ method: "saas_theme.home.get_dashboard_overview" });
 			if (token !== enhance_token || !$home.closest("body").length) return;
+			// Only this response can make a card available. Reconcile in one
+			// turn, keeping the layout in place while the request is pending.
+			$cards.attr("hidden", "hidden");
 			const data = response?.message || {}, kpis = data.kpis || {};
 			home_currency = data.currency || "";
 			const money_keys = new Set(["revenue", "expenses", "stock_value", "cash", "receivables", "payables"]);
@@ -431,7 +435,9 @@
 		} catch (error) {
 			// Do not render permission-denied or incomplete KPI cards as zeroes.
 			if (token !== enhance_token) return;
-			$home.find(".st-dashboard-v8 [data-dashboard-panel]").attr("hidden", "hidden");
+			$cards.attr("hidden", "hidden");
+		} finally {
+			if (token === enhance_token) $cards.removeAttr("inert");
 		}
 	}
 
@@ -440,11 +446,12 @@
 			const response = await frappe.call({ method: "saas_theme.home.get_recent_activity", args: { limit: 9 } });
 			if (token !== enhance_token || !$home.closest("body").length) return;
 			const payload = response?.message || {}, items = Array.isArray(payload.items) ? payload.items : [];
+			$home.find(".st-dash-activity-card").removeAttr("hidden inert");
 			$home.find('.st-dash-activity-card .st-activity-summary').html(activity_summary_html(payload.summary || {}));
 			$home.find('.st-dash-activity-card .st-activity-list').html(items.length ? items.map(activity_item_html).join("") : `<div class="st-dash-empty">${__("No recent user activity is available.")}</div>`);
 		} catch (e) {
 			if (token !== enhance_token || !$home.closest("body").length) return;
-			$home.find('.st-dash-activity-card').remove();
+			$home.find(".st-dash-activity-card").attr("hidden", "hidden");
 		}
 	}
 
@@ -526,11 +533,8 @@
 		const $home = $(home);
 		document.body.classList.add("st-home-sidebar-ui-active");
 		const token = ++enhance_token;
-		if ($home.hasClass("st-dashboard-redesign-v7")) {
-			$home.find(".st-dashboard-v5").replaceWith(dashboard_html());
-		} else {
-			buildDashboard($home);
-		}
+		if (!$home.hasClass("st-dashboard-redesign-v7")) buildDashboard($home);
+		else $home.find(".st-dash-title p").text(greeting() + " · " + __("Here is your business overview for today."));
 		apply_quick_sidebar_state($home);
 		load_dashboard($home, token);
 		load_recent_activity($home, token);
@@ -538,8 +542,21 @@
 
 	function release(_event, home) {
 		enhance_token++;
+		home_currency = "";
 		const panel = home.querySelector('[data-dashboard-chart="trend"]');
 		panel?.stTrendObserver?.disconnect();
+		if (panel) panel.stTrendObserver = null;
+		// Keep the headings, controls and card geometry. Discard financial
+		// values and document links before the retained page can be shown again.
+		const $home = $(home);
+		$home.find("[data-dashboard-kpi], [data-dashboard-panel], .st-dash-activity-card").attr("inert", "");
+		$home.find("[data-kpi-mini]").attr("hidden", "hidden");
+		$home.find([
+			"[data-kpi-value]", "[data-kpi-note]", "[data-kpi-delta]", "[data-kpi-mini]",
+			"[data-dashboard-chart]", "[data-trend-legend]", "[data-sales-heatmap]", "[data-heatmap-total]",
+			"[data-invoice-status]", "[data-production-chart]", "[data-production-total]",
+			".st-activity-summary", ".st-activity-list",
+		].join(", ")).empty();
 		document.body.classList.remove("st-home-sidebar-ui-active");
 	}
 

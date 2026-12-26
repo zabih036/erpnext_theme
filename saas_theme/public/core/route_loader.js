@@ -157,7 +157,8 @@
 			login.setAttribute("aria-hidden", "true");
 		}
 
-		if (!loader) return;
+		// page-change also fires for a retained Home that never started a load.
+		if (!loader?.classList.contains("is-visible")) return;
 		const bar = loader.querySelector(".st-route-loader-bar");
 		loader.classList.add("is-done", "is-visible");
 		if (bar) bar.style.width = "100%";
@@ -166,6 +167,17 @@
 			loader.classList.remove("is-visible", "is-done");
 			if (bar) bar.style.width = "0";
 		}, 190);
+	}
+
+	function returning_home(path) {
+		return typeof path === "string" && /^\/(desk|app)(\/desktop)?\/?$/.test(path) &&
+			window.saas_theme?.home_dashboard?.canResumeHome?.();
+	}
+
+	function clear_home_progress() {
+		clearTimeout(failSafe);
+		clearTimeout(hideTimer);
+		document.getElementById(BAR_ID)?.classList.remove("is-visible", "is-done");
 	}
 
 	function is_internal_navigation(anchor, event) {
@@ -179,6 +191,7 @@
 			const url = new URL(anchor.href, window.location.href);
 			if (url.origin !== window.location.origin) return false;
 			if (url.href === window.location.href) return false;
+			if (returning_home(url.pathname)) return false;
 			return url.pathname.startsWith("/app") || url.hash || document.body.classList.contains("desk");
 		} catch (e) {
 			return false;
@@ -189,7 +202,7 @@
 		if (!window.frappe || typeof frappe.set_route !== "function" || frappe.set_route.__st_loader_wrapped) return;
 		const original = frappe.set_route;
 		const wrapped = function () {
-			start();
+			if (!returning_home(arguments[0])) start();
 			return original.apply(this, arguments);
 		};
 		wrapped.__st_loader_wrapped = true;
@@ -212,14 +225,20 @@
 	}, true);
 
 	window.addEventListener("hashchange", () => start());
-	window.addEventListener("popstate", () => start());
+	window.addEventListener("popstate", () => {
+		if (returning_home(window.location.pathname)) clear_home_progress();
+		else start();
+	});
 	window.addEventListener("pageshow", done);
 	window.addEventListener("load", done);
 
 	if (typeof $ !== "undefined") {
 		$(document)
 			.off("page-change.saas_route_loader")
-			.on("page-change.saas_route_loader", () => setTimeout(done, 40));
+			.on("page-change.saas_route_loader", () => {
+				if (returning_home(window.location.pathname)) clear_home_progress();
+				else setTimeout(done, 40);
+			});
 	}
 
 	if (document.readyState === "loading") {

@@ -151,7 +151,7 @@
 		// Never restore a stale Workspace HTML block or role-restricted link.
 		const permitted = selected_items(items, saved === null ? recommended_names(items) : saved);
 		const chosen = permitted; // An explicit empty selection is intentional.
-		const signature = chosen.map((item) => item.name).join("|");
+		const signature = JSON.stringify(chosen.map(({ name, route, title, icon }) => [name, route, title, icon]));
 		if ($grid.attr("data-st-quick-signature") === signature &&
 			$grid.attr("data-st-quick-mode") === "sidebars") return;
 		$grid.html(chosen.length ? chosen.map(quick_card).join("")

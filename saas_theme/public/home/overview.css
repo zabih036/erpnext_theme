@@ -3,6 +3,12 @@
    Only the redesigned Home dashboard and its own Quick Access dialog.
    All numbers and graphs remain sourced from permitted ERPNext data.
    =============================================================== */
+/* Leave the layout in place while Home rechecks access on return. */
+.st-home-dashboard .st-hub-quick-section[inert] .st-hub-quick-grid,
+.st-home-dashboard [data-dashboard-kpi][inert] .st-kpi-value-row {
+	visibility: hidden;
+}
+
 .st-home-dashboard.st-dashboard-redesign-v7 .st-dashboard-v9 {
 	--st-v9-ink: #1e2542;
 	--st-v9-muted: #748098;

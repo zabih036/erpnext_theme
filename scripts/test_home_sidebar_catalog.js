@@ -32,9 +32,9 @@ const wrapper={
 	closest(selector){assert.equal(selector,"body");return {length:1};},
 	find(selector) {
 		if(selector===".st-hub-quick-grid")
-			return {first(){return {empty(){html.value="";return this;},html(v){html.value=v;return this;}};}};
+			return {first(){return {attr(){},removeAttr(){return this;},empty(){html.value="";return this;},html(v){html.value=v;return this;}};}};
 		if(selector===".st-hub-quick-section")
-			return {hide(){hidden=true;return this;},toggle(v){hidden=!v;return this;}};
+			return {attr(){return this;},removeAttr(){return this;},hide(){hidden=true;return this;},show(){hidden=false;return this;}};
 		throw Error("Unexpected selector "+selector);
 	}
 };
@@ -81,6 +81,9 @@ async function check(){
 	// Boot could be empty on a new user even when old workspace sidebar
 	// cache still has entries. Never revive the retired source.
 	frappe.boot.module_sidebars={};
+	await vm.runInContext("load_allowed_sidebars",ctx)(wrapper);
+	assert.equal(html.value,"");
+	assert.equal(hidden,true);
 	ctx.allowed_sidebar_names=null;
 	assert.deepEqual(Array.from(vm.runInContext(
 		"get_sidebar_candidates().map(x=>x.name)",ctx)),[]);
